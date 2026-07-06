@@ -15,15 +15,28 @@
 	let { chore, onsubmit: onsubmitCb }: { chore?: ChoreDefinition; onsubmit?: () => void } =
 		$props();
 
-	let name = $state(chore?.name ?? '');
-	let description = $state(chore?.description ?? '');
-	let checklist = $state<string[]>(chore?.checklist ? [...chore.checklist] : []);
-	let points = $state(chore?.points ?? 1);
-	let listId = $state<string>(chore?.listId ?? '');
-	let recurrenceKind = $state<RecurrenceKind>(chore?.recurrence.kind ?? 'weekly');
-	let interval = $state(
-		chore?.recurrence.kind !== 'none' && chore?.recurrence.interval ? chore.recurrence.interval : 1
-	);
+	let name = $state('');
+	let description = $state('');
+	let checklist = $state<string[]>([]);
+	let points = $state(1);
+	let listId = $state<string>('');
+	let recurrenceKind = $state<RecurrenceKind>('weekly');
+	let interval = $state(1);
+
+	$effect(() => {
+		if (chore) {
+			name = chore.name;
+			description = chore.description;
+			checklist = chore.checklist ? [...chore.checklist] : [];
+			points = chore.points;
+			listId = chore.listId ?? '';
+			recurrenceKind = chore.recurrence.kind;
+			interval =
+				chore.recurrence.kind !== 'none' && chore.recurrence.interval
+					? chore.recurrence.interval
+					: 1;
+		}
+	});
 
 	const lists = $derived(Object.values(storeCtx.obfuscatedState().choreLists));
 
