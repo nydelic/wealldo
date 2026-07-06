@@ -2,7 +2,7 @@
 	"name": "@nydelic/app",
 	"type": "module",
 	"scripts": {
-		"start": "vite preview --host 0.0.0.0",
+		"start": "HOST=0.0.0.0 node build/index.js",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",

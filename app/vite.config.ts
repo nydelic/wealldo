@@ -5,6 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
+	preview: {
+		allowedHosts: ['chores.ploy.josias.me']
+	},
 
 	test: {
 		expect: { requireAssertions: true },
