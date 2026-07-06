@@ -453,7 +453,7 @@ packages:
     version: 0.0.1
 
   '@nufs/server@file:nufs-server-0.0.1.tgz':
-    resolution: {integrity: sha512-1IZFu4/b3++UzC7pFl9nnDzeUx7B/oJGY+zdq9En6gVsW1JbEfV7hdkixRRux2Abd7UdNtLitMsr+w8gK6n15Q==, tarball: file:nufs-server-0.0.1.tgz}
+    resolution: {integrity: sha512-dKzTCjYsEkicsqZ82atQfXKlYqQZN+2I1ElaaNXA9qqtBD03velhB3PaKUpF0ALDIT9+uzpLUs5243wgpzaZkg==, tarball: file:nufs-server-0.0.1.tgz}
     version: 0.0.1
     peerDependencies:
       '@nufs/common': 0.0.1

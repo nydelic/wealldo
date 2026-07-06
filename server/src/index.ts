@@ -16,6 +16,7 @@ setupWebPush(
 
 const { server, io, start } = createNufsSocketIoServer<NydelicStores>(
 	import.meta.env.VITE_PORT,
+	import.meta.env.VITE_HOST,
 	import.meta.env.VITE_CORS_ORIGINS.split(','),
 	{
 		controlMap: nydelicStoreControlMap,
