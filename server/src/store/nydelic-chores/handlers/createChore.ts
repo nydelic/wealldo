@@ -8,11 +8,13 @@ import { isValidPoints } from '../validators/isValidPoints';
 import { isValidRecurrence } from '../validators/isValidRecurrence';
 import { getLowestRankingPlayer } from '$shared/store/nydelic-chores/aggregators/getLowestRankingPlayer';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
+import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 
 export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores', 'create-chore'>(
 	'create-chore',
 	async ({ validateCommand, commandData, mut, meta, state }) => {
-		validateCommand(isPlayerJoined(meta.playerId));
+		const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
+		validateCommand(isPlayerJoined(userPlayerId));
 		validateCommand(isValidPoints(commandData.points));
 		validateCommand(isValidRecurrence(commandData.recurrence));
 		if (commandData.listId) {
@@ -30,7 +32,7 @@ export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 			recurrence: commandData.recurrence,
 			anchorDate: commandData.anchorDate ?? Date.now(),
 			lastCompletedAt: null,
-			createdBy: meta.playerId as string,
+			createdBy: userPlayerId as string,
 			assignee: lowestRankingPlayer.playerId,
 			checklist: commandData.checklist ?? null
 		};

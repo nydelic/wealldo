@@ -6,11 +6,13 @@ import { isValidPoints } from '../validators/isValidPoints';
 import { isValidRecurrence } from '../validators/isValidRecurrence';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
+import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 
 export const updateChore = createCommandHandler<NydelicStores, 'nydelic-chores', 'update-chore'>(
 	'update-chore',
-	async ({ validateCommand, commandData, mut, meta }) => {
-		validateCommand(isPlayerJoined(meta.playerId));
+	async ({ validateCommand, commandData, mut, meta, state }) => {
+		const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
+		validateCommand(isPlayerJoined(userPlayerId));
 		validateCommand(isExistingChore(commandData.choreId));
 
 		if (commandData.patch.points !== undefined) {
