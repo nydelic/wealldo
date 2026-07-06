@@ -10,6 +10,7 @@ describe('utils', () => {
 
 		it('should handle conditional classes', () => {
 			expect.assertions(1);
+			// eslint-disable-next-line no-constant-binary-expression
 			expect(cn('text-red-500', false && 'bg-blue-500', true && 'text-lg')).toBe(
 				'text-red-500 text-lg'
 			);
