@@ -13,7 +13,7 @@
 	{#if login.result?.success}
 		<Card.Root class="w-full max-w-sm text-center">
 			<Card.Header>
-				<Card.Title>Logged in</Card.Title>
+				<Card.Title role="heading">Logged in</Card.Title>
 				<Card.Description>Successfully logged in!</Card.Description>
 			</Card.Header>
 			<Card.Content>
