@@ -56,6 +56,20 @@
 							</div>
 						</Card.Content>
 					</Card.Root>
+				{:else if event.kind === 'annoy'}
+					<div
+						class="flex flex-col sm:flex-row sm:items-center justify-between py-2.5 px-4 rounded-lg bg-muted/40 text-sm gap-1 border border-destructive/20"
+					>
+						<div>
+							<span class="font-bold text-destructive">🚨 {getPlayerDisplayName(event.actorPlayerId, storeCtx.obfuscatedState())}</span>
+							<span class="text-muted-foreground"> annoyed </span>
+							<span class="font-bold">{getPlayerDisplayName(event.targetPlayerId, storeCtx.obfuscatedState())}</span>
+							<span class="text-muted-foreground"> to do their chore!</span>
+						</div>
+						<span class="text-xs text-muted-foreground whitespace-nowrap"
+							>{formatDate(event.timestamp)}</span
+						>
+					</div>
 				{:else}
 					<div
 						class="flex flex-col sm:flex-row sm:items-center justify-between py-2.5 px-4 rounded-lg bg-muted/40 text-sm gap-1"

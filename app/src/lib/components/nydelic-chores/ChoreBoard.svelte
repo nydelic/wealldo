@@ -11,7 +11,7 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { MoreVertical, Trash2, Info, Check } from '@lucide/svelte';
+	import { MoreVertical, Trash2, Info, Check, Bell } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
@@ -272,6 +272,25 @@
 											<Info class="mr-2 h-4 w-4" />
 											Details
 										</DropdownMenu.Item>
+										{#if scheduled.chore.assignee && scheduled.chore.assignee !== userPlayerId}
+											<DropdownMenu.Item
+												onclick={() => {
+													emitChoreMove(storeCtx, {
+														id: 'annoy-player',
+														data: {
+															targetPlayerId: scheduled.chore.assignee as string,
+															choreId: scheduled.chore.id
+														}
+													});
+												}}
+											>
+												<Bell class="mr-2 h-4 w-4" />
+												Annoy {getPlayerDisplayName(
+													scheduled.chore.assignee,
+													storeCtx.obfuscatedState()
+												)}
+											</DropdownMenu.Item>
+										{/if}
 										<DropdownMenu.Separator />
 										<DropdownMenu.Item
 											class="text-destructive focus:text-destructive"

@@ -71,6 +71,14 @@ export interface StoreCommandMap {
 		};
 	};
 
+	/** Send an annoying push notification to a player for an overdue chore. */
+	'annoy-player': {
+		data: {
+			targetPlayerId: string;
+			choreId: string;
+		};
+	};
+
 	/** Set or update the player's nickname. */
 	'join-project': {
 		data: {

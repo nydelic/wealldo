@@ -119,7 +119,7 @@
 				<h1
 					class="text-6xl md:text-7xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-primary via-primary to-purple-600 drop-shadow-sm pb-2"
 				>
-					Nydelic
+					Just Chores
 				</h1>
 				<p class="text-xl md:text-2xl text-muted-foreground max-w-[600px] mx-auto leading-relaxed">
 					Your ultimate chore and project management solution. Organize your household gracefully.

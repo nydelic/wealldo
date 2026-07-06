@@ -1,6 +1,6 @@
 {
-  "name": "Flat Chores",
-  "short_name": "Flatchoy",
+  "name": "Just Chores",
+  "short_name": "Just Chores",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

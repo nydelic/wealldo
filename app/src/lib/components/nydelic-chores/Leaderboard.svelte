@@ -4,9 +4,27 @@
 
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
+	import { BellOff } from '@lucide/svelte';
+	import { getNotifiableUsers } from './notifications/getNotifiableUsers.remote';
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 
 	const storeCtx = getStoreCtx();
 	const entries = $derived(getLeaderboard(storeCtx.obfuscatedState()));
+	
+	let notifiableUsers: string[] = $state([]);
+	let loading = $state(true);
+
+	onMount(async () => {
+		try {
+			if (page.params.store_id) {
+				notifiableUsers = await getNotifiableUsers({ storeId: page.params.store_id });
+			}
+		} catch (e) {
+			console.error('Failed to fetch notifiable users', e);
+		}
+		loading = false;
+	});
 </script>
 
 <div class="space-y-4">
@@ -19,8 +37,13 @@
 					>
 						#{index + 1}
 					</div>
-					<div class="flex-1 min-w-0">
+					<div class="flex-1 min-w-0 flex items-center gap-2">
 						<p class="font-bold truncate text-[1.05rem]">{entry.player.displayName}</p>
+						{#if !loading && !notifiableUsers.includes(entry.player.user)}
+							<div title="Notifications disabled">
+								<BellOff class="w-4 h-4 text-muted-foreground/50" />
+							</div>
+						{/if}
 					</div>
 					<Badge
 						variant="secondary"
