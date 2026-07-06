@@ -2,6 +2,12 @@
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import type { Recurrence, RecurrenceKind } from '$shared/store/nydelic-chores/types/recurrence';
 	import { emitChoreMove } from './chores';
+	import { X, Plus } from 'lucide-svelte';
+
+	import * as Card from '$lib/components/ui/card';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 
 	const storeCtx = getStoreCtx();
 
@@ -58,159 +64,132 @@
 	}
 </script>
 
-<form class="chore-form" onsubmit={submit} data-testid="chore-form">
-	<h3>Add a chore</h3>
-	<label>
-		Name
-		<input type="text" bind:value={name} data-testid="chore-name" required />
-	</label>
-	<label>
-		Description
-		<textarea bind:value={description} rows="2" data-testid="chore-description"></textarea>
-	</label>
-	<label>
-		Add checklist items (optional)
-		<input
-			placeholder="What needs to be done?"
-			onkeydown={(e) => {
-				if (e.key !== 'Enter') return;
-				e.preventDefault();
-				checklist.push(e.currentTarget.value);
-				e.currentTarget.value = '';
-			}}
-			onblur={(e) => {
-				if (!e.currentTarget.value.trim()) return;
-				checklist.push(e.currentTarget.value);
-				e.currentTarget.value = '';
-			}}
-		/>
-	</label>
-	<ul class="checklist">
-		{#each checklist, idx (idx)}
-			<li>
-				<input
-					type="text"
-					placeholder="What needs to be done?"
-					bind:value={checklist[idx]}
-					onblur={(e) => {
-						if (!e.currentTarget.value.trim()) {
-							removeChecklistItem(idx);
-						}
-					}}
-				/>
-				<button
-					type="button"
-					onclick={() => {
-						removeChecklistItem(idx);
-					}}
-					aria-label="Remove checklist item"
-				>
-					&times;
-				</button>
-			</li>
-		{/each}
-	</ul>
-	<div class="row">
-		<label>
-			Points
-			<input type="number" min="0" step="1" bind:value={points} data-testid="chore-points" />
-		</label>
-		<label>
-			List
-			<select bind:value={listId} data-testid="chore-list">
-				<option value="">Ungrouped</option>
-				{#each lists as list (list.id)}
-					<option value={list.id}>{list.name}</option>
-				{/each}
-			</select>
-		</label>
-	</div>
-	<div class="row">
-		<label>
-			Repeats
-			<select bind:value={recurrenceKind} data-testid="chore-recurrence">
-				<option value="none">Once</option>
-				<option value="daily">Daily</option>
-				<option value="weekly">Weekly</option>
-				<option value="monthly">Monthly</option>
-			</select>
-		</label>
-		{#if recurrenceKind !== 'none'}
-			<label>
-				Every
-				<input type="number" min="1" step="1" bind:value={interval} data-testid="chore-interval" />
-			</label>
-		{/if}
-	</div>
-	<button type="submit" data-testid="chore-submit">Add chore</button>
-</form>
+<Card.Root>
+	<Card.Header>
+		<Card.Title>Add a chore</Card.Title>
+		<Card.Description>Create a new task for the household.</Card.Description>
+	</Card.Header>
+	<form onsubmit={submit} data-testid="chore-form">
+		<Card.Content class="space-y-4">
+			<div class="space-y-2">
+				<Label>Name</Label>
+				<Input type="text" bind:value={name} data-testid="chore-name" required />
+			</div>
 
-<style>
-	.chore-form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		padding: 1rem;
-		border: 1px solid #ddd;
-		border-radius: 0.5rem;
-		background: #fff;
-	}
-	.chore-form h3 {
-		margin: 0;
-	}
-	.chore-form label {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		font-size: 0.85rem;
-	}
-	.row {
-		display: flex;
-		gap: 0.75rem;
-	}
-	.row label {
-		flex: 1;
-	}
-	button {
-		align-self: flex-start;
-		padding: 0.4rem 0.9rem;
-		border-radius: 0.35rem;
-		border: 1px solid #444;
-		background: #2c2c2c;
-		color: white;
-		cursor: pointer;
-	}
+			<div class="space-y-2">
+				<Label>Description</Label>
+				<textarea
+					class="flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+					bind:value={description}
+					rows="2"
+					data-testid="chore-description"></textarea>
+			</div>
 
-	.checklist {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
+			<div class="space-y-2">
+				<Label>Add checklist items (optional)</Label>
+				<div class="flex gap-2">
+					<Input
+						placeholder="What needs to be done?"
+						onkeydown={(e) => {
+							if (e.key !== 'Enter') return;
+							e.preventDefault();
+							if (e.currentTarget.value.trim()) {
+								checklist.push(e.currentTarget.value);
+								e.currentTarget.value = '';
+							}
+						}}
+						onblur={(e) => {
+							if (!e.currentTarget.value.trim()) return;
+							checklist.push(e.currentTarget.value);
+							e.currentTarget.value = '';
+						}}
+					/>
+				</div>
 
-	.checklist li {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.checklist button {
-		padding: 0.1rem 0.4rem;
-		border-radius: 0.35rem;
-		border: 1px solid #444;
-		background: #d9534f;
-		color: white;
-		cursor: pointer;
-		font-size: 0.8rem;
-	}
+				{#if checklist.length > 0}
+					<ul class="space-y-2 mt-2">
+						{#each checklist as item, idx (idx)}
+							<li class="flex items-center gap-2">
+								<Input
+									type="text"
+									placeholder="What needs to be done?"
+									bind:value={checklist[idx]}
+									class="h-8"
+									onblur={(e) => {
+										if (!e.currentTarget.value.trim()) {
+											removeChecklistItem(idx);
+										}
+									}}
+								/>
+								<Button
+									variant="ghost"
+									size="icon"
+									class="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
+									type="button"
+									onclick={() => removeChecklistItem(idx)}
+									aria-label="Remove checklist item"
+								>
+									<X class="w-4 h-4" />
+								</Button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
 
-	.checklist input[type='text'] {
-		flex: 1;
-		padding: 0.25em 0.5em;
-		margin: -0.2em 0;
-		border: none;
-		background: #f5f5f5;
-		border-radius: 0.25rem;
-		font-size: 0.7rem;
-	}
-</style>
+			<div class="grid grid-cols-2 gap-4">
+				<div class="space-y-2">
+					<Label>Points</Label>
+					<Input type="number" min="0" step="1" bind:value={points} data-testid="chore-points" />
+				</div>
+				<div class="space-y-2">
+					<Label>List</Label>
+					<select
+						class="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+						bind:value={listId}
+						data-testid="chore-list"
+					>
+						<option value="">Ungrouped</option>
+						{#each lists as list (list.id)}
+							<option value={list.id}>{list.name}</option>
+						{/each}
+					</select>
+				</div>
+			</div>
+
+			<div class="grid grid-cols-2 gap-4">
+				<div class="space-y-2">
+					<Label>Repeats</Label>
+					<select
+						class="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+						bind:value={recurrenceKind}
+						data-testid="chore-recurrence"
+					>
+						<option value="none">Once</option>
+						<option value="daily">Daily</option>
+						<option value="weekly">Weekly</option>
+						<option value="monthly">Monthly</option>
+					</select>
+				</div>
+				{#if recurrenceKind !== 'none'}
+					<div class="space-y-2">
+						<Label>Every</Label>
+						<Input
+							type="number"
+							min="1"
+							step="1"
+							bind:value={interval}
+							data-testid="chore-interval"
+						/>
+					</div>
+				{/if}
+			</div>
+		</Card.Content>
+		<Card.Footer>
+			<Button type="submit" data-testid="chore-submit" class="w-full sm:w-auto">
+				<Plus class="w-4 h-4 mr-2" />
+				Add chore
+			</Button>
+		</Card.Footer>
+	</form>
+</Card.Root>

@@ -5,6 +5,9 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 
+	import * as Card from '$lib/components/ui/card';
+	import { Badge } from '$lib/components/ui/badge';
+
 	const storeCtx = getStoreCtx();
 	const historyEvents = $derived(getRecentHistory(storeCtx.obfuscatedState(), 10));
 
@@ -13,164 +16,71 @@
 	);
 </script>
 
-<section class="history">
-	<div class="header">
-		<h2>Recent activity</h2>
-		<p>Latest completions and household updates.</p>
+<div class="space-y-4">
+	<div>
+		<h2 class="text-xl font-bold">Recent activity</h2>
+		<p class="text-sm text-muted-foreground">Latest completions and household updates.</p>
 	</div>
+
 	{#if historyEvents.length === 0}
-		<p class="empty">No recent activity.</p>
+		<Card.Root class="bg-muted/30 border-dashed">
+			<Card.Content class="p-6 text-center text-muted-foreground">No recent activity.</Card.Content>
+		</Card.Root>
 	{:else}
-		<ul data-testid="history-list" class="feed">
+		<div data-testid="history-list" class="space-y-3">
 			{#each historyEvents as event (event.id)}
 				{#if event.kind === 'completion'}
-					<li class="item">
-						<div class="item-top">
-							<div class="name-block">
-								<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong>
-								<span class="action">completed</span>
-								<em>{event.choreName}</em>
+					<Card.Root>
+						<Card.Content class="p-4">
+							<div class="flex justify-between items-start gap-4">
+								<div class="space-y-1">
+									<div class="text-sm">
+										<span class="font-bold"
+											>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</span
+										>
+										<span class="text-muted-foreground"> completed </span>
+										<span class="font-semibold">{event.choreName}</span>
+									</div>
+									<div class="text-xs text-muted-foreground flex flex-wrap items-center gap-1">
+										{#if userPlayerId !== event.assigneeId}
+											<span>
+												for <span class="font-medium text-foreground"
+													>{getPlayerDisplayName(
+														event.assigneeId,
+														storeCtx.obfuscatedState()
+													)}</span
+												> &bull;
+											</span>
+										{/if}
+										<span>{formatDate(event.completedAt)}</span>
+									</div>
+								</div>
+								<Badge variant="secondary" class="shrink-0 whitespace-nowrap"
+									>+{event.pointsAwarded} pts</Badge
+								>
 							</div>
-							<span class="points">+{event.pointsAwarded} pts</span>
-						</div>
-						<div class="item-bottom">
-							{#if userPlayerId !== event.assigneeId}
-								<span>
-									for <strong
-										>{getPlayerDisplayName(event.assigneeId, storeCtx.obfuscatedState())}</strong
-									>
-								</span>
-							{/if}
-							<span class="meta">{formatDate(event.completedAt)}</span>
-						</div>
-					</li>
+						</Card.Content>
+					</Card.Root>
 				{:else}
-					<li class="item system-event">
-						<div class="name-block">
-							<strong>{event.nickname}</strong>
+					<div
+						class="flex flex-col sm:flex-row sm:items-center justify-between py-2.5 px-4 rounded-lg bg-muted/40 text-sm gap-1"
+					>
+						<div>
+							<span class="font-bold">{event.nickname}</span>
 							{#if event.kind === 'join'}
-								<span class="action">joined the household</span>
+								<span class="text-muted-foreground"> joined the household</span>
 							{:else if event.kind === 'leave'}
-								<span class="action">left the household</span>
+								<span class="text-muted-foreground"> left the household</span>
 							{:else if event.kind === 'update'}
-								<span class="action">updated their nickname</span>
+								<span class="text-muted-foreground"> updated their nickname</span>
 							{/if}
 						</div>
-						<span class="meta">{formatDate(event.timestamp)}</span>
-					</li>
+						<span class="text-xs text-muted-foreground whitespace-nowrap"
+							>{formatDate(event.timestamp)}</span
+						>
+					</div>
 				{/if}
 			{/each}
-		</ul>
+		</div>
 	{/if}
-</section>
-
-<style>
-	.history {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.header {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-	.header h2 {
-		margin: 0;
-		font-size: 1.15rem;
-	}
-	.header p {
-		margin: 0;
-		font-size: 0.92rem;
-		color: rgba(66, 54, 39, 0.72);
-		line-height: 1.45;
-	}
-	.empty {
-		color: rgba(66, 54, 39, 0.68);
-		font-size: 0.92rem;
-		margin: 0;
-	}
-	.feed {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.55rem;
-	}
-	.item {
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		padding: 0.85rem 0.9rem;
-		border-radius: 1rem;
-		background: rgba(255, 255, 255, 0.94);
-		border: 1px solid rgba(66, 54, 39, 0.12);
-		box-shadow: 0 8px 20px rgba(66, 54, 39, 0.06);
-	}
-	.item-top {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.75rem;
-		align-items: flex-start;
-	}
-	.name-block {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.35rem;
-		align-items: baseline;
-		min-width: 0;
-	}
-	.name-block strong {
-		font-size: 0.96rem;
-	}
-	.action {
-		color: rgba(66, 54, 39, 0.72);
-	}
-	.item em {
-		font-style: normal;
-		font-weight: 700;
-	}
-	.points {
-		white-space: nowrap;
-		padding: 0.3rem 0.55rem;
-		border-radius: 999px;
-		background: rgba(47, 36, 25, 0.08);
-		color: #2f2419;
-		font-weight: 800;
-		font-size: 0.82rem;
-		flex: 0 0 auto;
-	}
-	.item-bottom {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.75rem;
-		align-items: center;
-		font-size: 0.82rem;
-		color: rgba(66, 54, 39, 0.72);
-	}
-	.meta {
-		white-space: nowrap;
-	}
-	.system-event {
-		background: rgba(255, 255, 255, 0.4);
-		flex-direction: row;
-		justify-content: space-between;
-		align-items: center;
-		padding: 0.6rem 0.9rem;
-	}
-	.system-event .name-block {
-		gap: 0.35rem;
-	}
-
-	@media (max-width: 40rem) {
-		.item-top,
-		.item-bottom {
-			flex-direction: column;
-			align-items: flex-start;
-		}
-		.points {
-			align-self: flex-start;
-		}
-	}
-</style>
+</div>

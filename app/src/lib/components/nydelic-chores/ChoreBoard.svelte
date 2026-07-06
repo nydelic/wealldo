@@ -12,7 +12,13 @@
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { type ChoreDefinition } from '$shared/store/nydelic-chores/types/chore-definition';
 	import { emitChoreMove } from './chores';
-	import { MoreVertical } from '@lucide/svelte';
+	import { MoreVertical, Trash2, Info, CheckCircle2 } from 'lucide-svelte';
+
+	import * as Card from '$lib/components/ui/card';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import * as Sheet from '$lib/components/ui/sheet';
+	import { Button } from '$lib/components/ui/button';
+	import { Badge } from '$lib/components/ui/badge';
 
 	const storeCtx = getStoreCtx();
 
@@ -37,23 +43,12 @@
 	let detailedChore = $derived(
 		detailedChoreId ? storeCtx.obfuscatedState().choreDefinitions[detailedChoreId] : null
 	);
-	let openMenuChoreId: string | null = $state(null);
 
 	function showDetails(choreId: string) {
-		if (detailedChoreId === choreId) {
-			detailedChoreId = null;
-			return;
-		}
 		detailedChoreId = choreId;
-		openMenuChoreId = null;
-	}
-
-	function toggleMenu(choreId: string) {
-		openMenuChoreId = openMenuChoreId === choreId ? null : choreId;
 	}
 
 	function deleteChore(choreId: string) {
-		openMenuChoreId = null;
 		if (!confirm('Delete this chore? This cannot be undone.')) {
 			return;
 		}
@@ -61,310 +56,210 @@
 	}
 </script>
 
-{#snippet choreDetails(chore: ChoreDefinition)}
-	<div class="chore-details">
-		<h3>{chore.name} description</h3>
-		<p>{chore.description}</p>
-		<h3>Checklist</h3>
-		{#if chore.checklist && chore.checklist.length > 0}
-			<ul class="details-checklist">
-				{#each chore.checklist as item, idx (idx)}
-					<li>&bullet; {item}</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="empty">No checklist items.</p>
+<Sheet.Root
+	open={!!detailedChoreId}
+	onOpenChange={(open) => {
+		if (!open) detailedChoreId = null;
+	}}
+>
+	<Sheet.Content class="sm:max-w-md overflow-y-auto">
+		<Sheet.Header>
+			<Sheet.Title>{detailedChore?.name}</Sheet.Title>
+			<Sheet.Description>Chore details and checklist</Sheet.Description>
+		</Sheet.Header>
+
+		{#if detailedChore}
+			<div class="mt-6 space-y-6">
+				<div class="space-y-2">
+					<h3 class="text-sm font-medium text-muted-foreground">Description</h3>
+					<p class="text-sm">{detailedChore.description || 'No description provided.'}</p>
+				</div>
+
+				<div class="space-y-3">
+					<h3 class="text-sm font-medium text-muted-foreground">Checklist</h3>
+					{#if detailedChore.checklist && detailedChore.checklist.length > 0}
+						<ul class="space-y-2">
+							{#each detailedChore.checklist as item, idx (idx)}
+								<li class="flex items-start gap-2 text-sm">
+									<CheckCircle2 class="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+									<span>{item}</span>
+								</li>
+							{/each}
+						</ul>
+					{:else}
+						<p class="text-sm text-muted-foreground italic">No checklist items.</p>
+					{/if}
+				</div>
+
+				<div class="pt-6 mt-6 border-t">
+					<Button
+						variant="destructive"
+						class="w-full"
+						onclick={() => {
+							remove(detailedChore!.id);
+							detailedChoreId = null;
+						}}
+					>
+						<Trash2 class="w-4 h-4 mr-2" />
+						Delete Chore
+					</Button>
+				</div>
+			</div>
 		{/if}
-		<button class="ghost" onclick={() => remove(chore.id)}>Delete chore</button>
-	</div>
-{/snippet}
+	</Sheet.Content>
+</Sheet.Root>
 
-<section class="board-section">
-	<h2>Overdue</h2>
-	{#if overdue.length === 0}
-		<p class="empty">Nothing overdue. Nice work!</p>
-	{:else}
-		<ul data-testid="overdue-list">
-			{#each overdue as scheduled (scheduled.chore.id)}
-				<li class="chore overdue">
-					<div class="chore-main">
-						<strong>{scheduled.chore.name}</strong>
-						<span class="meta"
-							>{scheduled.chore.points} pts · due {formatDate(scheduled.dueAt as number)}</span
-						>
-						<span class="assignee"
-							>{getPlayerDisplayName(scheduled.chore.assignee, storeCtx.obfuscatedState())}</span
-						>
-					</div>
-					<div class="chore-actions">
-						<button
-							data-testid={`complete-${scheduled.chore.id}`}
-							onclick={() => complete(scheduled.chore.id)}
-						>
-							{#if userPlayerId === scheduled.chore.assignee}
-								Done
-							{:else}
-								Complete for {getPlayerDisplayName(
-									scheduled.chore.assignee,
-									storeCtx.obfuscatedState()
-								)}
-							{/if}
-						</button>
-						<div class="menu-wrap">
-							<button
-								class="ghost icon-button"
-								type="button"
-								aria-label={`More actions for ${scheduled.chore.name}`}
-								onclick={() => toggleMenu(scheduled.chore.id)}
-							>
-								<MoreVertical size={16} />
-							</button>
-							{#if openMenuChoreId === scheduled.chore.id}
-								<div class="menu" role="menu" aria-label={`Actions for ${scheduled.chore.name}`}>
-									<button
-										type="button"
-										class="menu-item"
-										onclick={() => showDetails(scheduled.chore.id)}
+<div class="space-y-8">
+	<section class="space-y-4">
+		<h2 class="text-xl font-bold flex items-center gap-2">
+			Overdue
+			{#if overdue.length > 0}
+				<Badge variant="destructive" class="rounded-full px-2">{overdue.length}</Badge>
+			{/if}
+		</h2>
+
+		{#if overdue.length === 0}
+			<Card.Root class="bg-muted/30 border-dashed">
+				<Card.Content class="p-6 text-center text-muted-foreground">
+					Nothing overdue. Nice work!
+				</Card.Content>
+			</Card.Root>
+		{:else}
+			<div class="space-y-3" data-testid="overdue-list">
+				{#each overdue as scheduled (scheduled.chore.id)}
+					<Card.Root class="border-destructive/50 bg-destructive/5">
+						<Card.Content class="p-4 flex flex-col sm:flex-row justify-between gap-4">
+							<div class="space-y-1.5">
+								<h3 class="font-semibold leading-none">{scheduled.chore.name}</h3>
+								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+									<Badge
+										variant="outline"
+										class="font-normal text-destructive border-destructive/20"
+										>{scheduled.chore.points} pts</Badge
 									>
-										Details
-									</button>
-									<button
-										type="button"
-										class="menu-item danger"
-										onclick={() => deleteChore(scheduled.chore.id)}
+									<span>due {formatDate(scheduled.dueAt as number)}</span>
+									<span class="px-1.5 py-0.5 rounded-md bg-background border"
+										>{getPlayerDisplayName(
+											scheduled.chore.assignee,
+											storeCtx.obfuscatedState()
+										)}</span
 									>
-										Delete
-									</button>
 								</div>
-							{/if}
-						</div>
-					</div>
-				</li>
-				{#if detailedChoreId === scheduled.chore.id && detailedChore}
-					{@render choreDetails(detailedChore)}
-				{/if}
-			{/each}
-		</ul>
-	{/if}
+							</div>
+							<div class="flex items-center gap-2 self-start sm:self-center">
+								<Button
+									size="sm"
+									variant="default"
+									data-testid={`complete-${scheduled.chore.id}`}
+									onclick={() => complete(scheduled.chore.id)}
+								>
+									{#if userPlayerId === scheduled.chore.assignee}
+										Done
+									{:else}
+										Complete
+									{/if}
+								</Button>
+								<DropdownMenu.Root>
+									<DropdownMenu.Trigger>
+										<Button variant="ghost" size="icon" class="h-8 w-8">
+											<MoreVertical class="h-4 w-4" />
+										</Button>
+									</DropdownMenu.Trigger>
+									<DropdownMenu.Content align="end">
+										<DropdownMenu.Item onclick={() => showDetails(scheduled.chore.id)}>
+											<Info class="mr-2 h-4 w-4" />
+											Details
+										</DropdownMenu.Item>
+										<DropdownMenu.Separator />
+										<DropdownMenu.Item
+											class="text-destructive focus:text-destructive"
+											onclick={() => deleteChore(scheduled.chore.id)}
+										>
+											<Trash2 class="mr-2 h-4 w-4" />
+											Delete
+										</DropdownMenu.Item>
+									</DropdownMenu.Content>
+								</DropdownMenu.Root>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{/each}
+			</div>
+		{/if}
+	</section>
 
-	<h2>Upcoming</h2>
-	{#if upcoming.length === 0}
-		<p class="empty">No upcoming chores.</p>
-	{:else}
-		<ul data-testid="upcoming-list">
-			{#each upcoming as scheduled (scheduled.chore.id)}
-				<li class="chore">
-					<div class="chore-main">
-						<strong>{scheduled.chore.name}</strong>
-						<span class="meta"
-							>{scheduled.chore.points} pts · due {formatDate(scheduled.dueAt as number)}</span
-						>
-						<span class="assignee"
-							>{getPlayerDisplayName(scheduled.chore.assignee, storeCtx.obfuscatedState())}</span
-						>
-					</div>
-					<div class="chore-actions">
-						<button
-							data-testid={`complete-${scheduled.chore.id}`}
-							onclick={() => complete(scheduled.chore.id)}
-						>
-							{#if userPlayerId === scheduled.chore.assignee}
-								Done
-							{:else}
-								Complete for {getPlayerDisplayName(
-									scheduled.chore.assignee,
-									storeCtx.obfuscatedState()
-								)}
-							{/if}
-						</button>
-						<div class="menu-wrap">
-							<button
-								class="ghost icon-button"
-								type="button"
-								aria-label={`More actions for ${scheduled.chore.name}`}
-								onclick={() => toggleMenu(scheduled.chore.id)}
-							>
-								<MoreVertical size={16} />
-							</button>
-							{#if openMenuChoreId === scheduled.chore.id}
-								<div class="menu" role="menu" aria-label={`Actions for ${scheduled.chore.name}`}>
-									<button
-										type="button"
-										class="menu-item"
-										onclick={() => showDetails(scheduled.chore.id)}
+	<section class="space-y-4">
+		<h2 class="text-xl font-bold flex items-center gap-2">
+			Upcoming
+			{#if upcoming.length > 0}
+				<Badge variant="secondary" class="rounded-full px-2">{upcoming.length}</Badge>
+			{/if}
+		</h2>
+
+		{#if upcoming.length === 0}
+			<Card.Root class="bg-muted/30 border-dashed">
+				<Card.Content class="p-6 text-center text-muted-foreground">
+					No upcoming chores.
+				</Card.Content>
+			</Card.Root>
+		{:else}
+			<div class="space-y-3" data-testid="upcoming-list">
+				{#each upcoming as scheduled (scheduled.chore.id)}
+					<Card.Root>
+						<Card.Content class="p-4 flex flex-col sm:flex-row justify-between gap-4">
+							<div class="space-y-1.5">
+								<h3 class="font-semibold leading-none">{scheduled.chore.name}</h3>
+								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+									<Badge variant="secondary" class="font-normal">{scheduled.chore.points} pts</Badge
 									>
-										Details
-									</button>
-									<button
-										type="button"
-										class="menu-item danger"
-										onclick={() => deleteChore(scheduled.chore.id)}
+									<span>due {formatDate(scheduled.dueAt as number)}</span>
+									<span class="px-1.5 py-0.5 rounded-md bg-muted"
+										>{getPlayerDisplayName(
+											scheduled.chore.assignee,
+											storeCtx.obfuscatedState()
+										)}</span
 									>
-										Delete
-									</button>
 								</div>
-							{/if}
-						</div>
-					</div>
-				</li>
-				{#if detailedChoreId === scheduled.chore.id && detailedChore}
-					{@render choreDetails(detailedChore)}
-				{/if}
-			{/each}
-		</ul>
-	{/if}
-</section>
-
-<style>
-	.board-section {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-	h2 {
-		margin: 0.5rem 0 0;
-		font-size: 1.1rem;
-	}
-	.empty {
-		color: #777;
-		font-size: 0.9rem;
-		margin: 0;
-	}
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
-	.chore {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.6rem 0.8rem;
-		border: 1px solid #e0e0e0;
-		border-radius: 0.5rem;
-		background: #fff;
-	}
-	.chore.overdue {
-		border-color: #d9534f;
-		background: #fdf3f2;
-	}
-	.chore-main {
-		display: flex;
-		flex-direction: column;
-		align-items: start;
-		gap: 0.15rem;
-	}
-	.meta {
-		font-size: 0.78rem;
-		color: #666;
-	}
-	.assignee {
-		font-size: 0.8rem;
-		background: #f0f0f0;
-		padding: 0.1rem 0.4rem;
-		border-radius: 0.35rem;
-	}
-	.chore-actions {
-		display: flex;
-		gap: 0.35rem;
-		align-items: center;
-	}
-	.menu-wrap {
-		position: relative;
-	}
-	.menu {
-		position: absolute;
-		top: calc(100% + 0.35rem);
-		right: 0;
-		z-index: 2;
-		display: flex;
-		flex-direction: column;
-		min-width: 8rem;
-		padding: 0.35rem;
-		border-radius: 0.75rem;
-		background: #fff;
-		border: 1px solid rgba(66, 54, 39, 0.15);
-		box-shadow: 0 12px 24px rgba(66, 54, 39, 0.15);
-	}
-	.menu-item {
-		justify-content: flex-start;
-		width: 100%;
-		border: 0;
-		background: transparent;
-		color: rgba(66, 54, 39, 0.9);
-		padding: 0.55rem 0.65rem;
-		border-radius: 0.5rem;
-		font-size: 0.82rem;
-	}
-	.menu-item.danger {
-		color: #b42318;
-	}
-	.chore-details {
-		padding: 0.5rem 0.8rem;
-		border: 1px solid #e0e0e0;
-		border-radius: 0.5rem;
-		background: #f9f9f9;
-		font-size: 0.85rem;
-	}
-	.chore-details h3 {
-		margin-top: 0;
-		font-size: 0.9rem;
-	}
-	.details-checklist {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-	}
-
-	button {
-		padding: 0.35rem 0.7rem;
-		border-radius: 0.35rem;
-		border: 1px solid #2c2c2c;
-		background: #2c2c2c;
-		color: white;
-		cursor: pointer;
-		font-size: 0.8rem;
-	}
-	button.ghost {
-		background: transparent;
-		color: #2c2c2c;
-	}
-	.icon-button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2rem;
-		height: 2rem;
-		padding: 0;
-		border-radius: 999px;
-	}
-	.icon-button :global(svg) {
-		display: block;
-	}
-	button.menu-item:hover,
-	button.menu-item:focus-visible {
-		background: rgba(44, 44, 44, 0.06);
-	}
-	button.menu-item.danger:hover,
-	button.menu-item.danger:focus-visible {
-		background: rgba(180, 35, 24, 0.08);
-	}
-
-	@media (max-width: 40rem) {
-		.chore-actions {
-			flex-wrap: wrap;
-			justify-content: flex-end;
-		}
-		.menu {
-			right: auto;
-			left: 0;
-		}
-	}
-</style>
+							</div>
+							<div class="flex items-center gap-2 self-start sm:self-center">
+								<Button
+									size="sm"
+									variant="default"
+									data-testid={`complete-${scheduled.chore.id}`}
+									onclick={() => complete(scheduled.chore.id)}
+								>
+									{#if userPlayerId === scheduled.chore.assignee}
+										Done
+									{:else}
+										Complete
+									{/if}
+								</Button>
+								<DropdownMenu.Root>
+									<DropdownMenu.Trigger>
+										<Button variant="ghost" size="icon" class="h-8 w-8">
+											<MoreVertical class="h-4 w-4" />
+										</Button>
+									</DropdownMenu.Trigger>
+									<DropdownMenu.Content align="end">
+										<DropdownMenu.Item onclick={() => showDetails(scheduled.chore.id)}>
+											<Info class="mr-2 h-4 w-4" />
+											Details
+										</DropdownMenu.Item>
+										<DropdownMenu.Separator />
+										<DropdownMenu.Item
+											class="text-destructive focus:text-destructive"
+											onclick={() => deleteChore(scheduled.chore.id)}
+										>
+											<Trash2 class="mr-2 h-4 w-4" />
+											Delete
+										</DropdownMenu.Item>
+									</DropdownMenu.Content>
+								</DropdownMenu.Root>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{/each}
+			</div>
+		{/if}
+	</section>
+</div>

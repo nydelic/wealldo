@@ -6,6 +6,11 @@
 	import { generateInvite } from './generateInvite.remote';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
 	import { page } from '$app/state';
+	import { Copy } from 'lucide-svelte';
+
+	import * as Card from '$lib/components/ui/card';
+	import { Input } from '$lib/components/ui/input';
+	import { Button } from '$lib/components/ui/button';
 
 	let { data } = $props();
 
@@ -40,152 +45,99 @@
 	}
 </script>
 
-<section class="page-card">
-	<div class="copy">
-		<p class="eyebrow">Settings</p>
-		<h2>Notifications</h2>
-		<p>Keep the reminders button here so the page stays focused and easy to scan on mobile.</p>
-	</div>
-	<NotificationsToggle />
-</section>
-
-<section class="page-card">
-	<div class="copy">
-		<p class="eyebrow">Profile</p>
-		<h2>Change Nickname</h2>
-		<p>Your current nickname is: <strong>{currentNickname}</strong></p>
-	</div>
-	<form onsubmit={changeNickname} class="action-form">
-		<input type="text" bind:value={nicknameInput} placeholder="New nickname" required />
-		<button type="submit" class="action-btn">Change</button>
-	</form>
-</section>
-
-<section class="page-card">
-	<div class="copy">
-		<p class="eyebrow">Project</p>
-		<h2>Invite Flatmates</h2>
-		<p>Generate a new invite link valid for 7 days.</p>
-	</div>
-
-	{#if data.inviteToken && data.inviteExpiresAt && data.inviteExpiresAt > Date.now()}
-		<div class="invite-link-box">
-			<input
-				type="text"
-				readonly
-				value="{window.location.origin}/invite/{data.inviteToken}"
-				onclick={(e) => e.currentTarget.select()}
-			/>
-			<button
-				type="button"
-				class="action-btn"
-				onclick={() =>
-					navigator.clipboard.writeText(`${window.location.origin}/invite/${data.inviteToken}`)}
+<div class="space-y-6 max-w-2xl mx-auto">
+	<Card.Root>
+		<Card.Header>
+			<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Settings</div>
+			<Card.Title>Notifications</Card.Title>
+			<Card.Description
+				>Keep the reminders button here so the page stays focused and easy to scan on mobile.</Card.Description
 			>
-				Copy
-			</button>
-		</div>
-		<p class="expiry-text">Valid until: {new Date(data.inviteExpiresAt).toLocaleString()}</p>
-	{/if}
+		</Card.Header>
+		<Card.Content>
+			<NotificationsToggle />
+		</Card.Content>
+	</Card.Root>
 
-	<form {...generateInvite} class="action-form">
-		<input type="hidden" name="storeId" value={page.params.store_id} />
-		<button type="submit" class="action-btn">
-			{data.inviteToken ? 'Regenerate Invite Link' : 'Generate Invite Link'}
-		</button>
-	</form>
-</section>
+	<Card.Root>
+		<Card.Header>
+			<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Profile</div>
+			<Card.Title>Change Nickname</Card.Title>
+			<Card.Description
+				>Your current nickname is: <strong class="text-foreground">{currentNickname}</strong
+				></Card.Description
+			>
+		</Card.Header>
+		<Card.Content>
+			<form onsubmit={changeNickname} class="flex gap-3">
+				<Input
+					type="text"
+					bind:value={nicknameInput}
+					placeholder="New nickname"
+					required
+					class="flex-1"
+				/>
+				<Button type="submit">Change</Button>
+			</form>
+		</Card.Content>
+	</Card.Root>
 
-<section class="page-card danger-zone">
-	<div class="copy">
-		<p class="eyebrow">Danger Zone</p>
-		<h2>Leave Project</h2>
-		<p>You will be removed from the project and lose access to all chores.</p>
-	</div>
-	<button onclick={leaveProject} class="danger-btn">Leave Project</button>
-</section>
+	<Card.Root>
+		<Card.Header>
+			<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Project</div>
+			<Card.Title>Invite Flatmates</Card.Title>
+			<Card.Description>Generate a new invite link valid for 7 days.</Card.Description>
+		</Card.Header>
+		<Card.Content class="space-y-4">
+			{#if data.inviteToken && data.inviteExpiresAt && data.inviteExpiresAt > Date.now()}
+				<div class="space-y-2">
+					<div class="flex gap-2">
+						<Input
+							type="text"
+							readonly
+							value="{window.location.origin}/invite/{data.inviteToken}"
+							onclick={(e) => e.currentTarget.select()}
+							class="flex-1 bg-muted/50 font-mono text-sm"
+						/>
+						<Button
+							type="button"
+							variant="secondary"
+							onclick={() =>
+								navigator.clipboard.writeText(
+									`${window.location.origin}/invite/${data.inviteToken}`
+								)}
+						>
+							<Copy class="w-4 h-4 mr-2" />
+							Copy
+						</Button>
+					</div>
+					<p class="text-xs text-muted-foreground">
+						Valid until: {new Date(data.inviteExpiresAt).toLocaleString()}
+					</p>
+				</div>
+			{/if}
 
-<style>
-	.page-card {
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
-		padding: 1rem;
-		border-radius: 1.25rem;
-		background: rgba(255, 255, 255, 0.72);
-		border: 1px solid rgba(66, 54, 39, 0.1);
-		box-shadow: 0 12px 28px rgba(66, 54, 39, 0.08);
-	}
-	.danger-zone {
-		background: rgba(255, 240, 240, 0.72);
-		border-color: rgba(200, 50, 50, 0.2);
-	}
-	.copy {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-	.copy h2 {
-		margin: 0;
-		font-size: 1.15rem;
-	}
-	.copy p {
-		margin: 0;
-		color: rgba(66, 54, 39, 0.72);
-		font-size: 0.92rem;
-		line-height: 1.45;
-	}
-	.eyebrow {
-		text-transform: uppercase;
-		letter-spacing: 0.14em;
-		font-size: 0.68rem;
-		font-weight: 700;
-		color: rgba(130, 95, 49, 0.9);
-	}
-	.action-form {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.action-form input {
-		flex: 1;
-		padding: 0.5rem;
-		border-radius: 0.5rem;
-		border: 1px solid #ccc;
-	}
-	.action-btn {
-		padding: 0.5rem 1rem;
-		border-radius: 0.5rem;
-		border: none;
-		background: #2f2419;
-		color: white;
-		cursor: pointer;
-	}
-	.danger-btn {
-		padding: 0.5rem 1rem;
-		border-radius: 0.5rem;
-		border: none;
-		background: #d9534f;
-		color: white;
-		cursor: pointer;
-		align-self: flex-start;
-	}
-	.invite-link-box {
-		display: flex;
-		gap: 0.5rem;
-		margin-bottom: 0.25rem;
-	}
-	.invite-link-box input {
-		flex: 1;
-		padding: 0.5rem;
-		border-radius: 0.5rem;
-		border: 1px solid #ccc;
-		background: #f8f9fa;
-		color: #333;
-		font-family: monospace;
-	}
-	.expiry-text {
-		font-size: 0.75rem;
-		color: #666;
-		margin-bottom: 1rem;
-	}
-</style>
+			<form {...generateInvite}>
+				<input type="hidden" name="storeId" value={page.params.store_id} />
+				<Button type="submit" variant="outline" class="w-full sm:w-auto">
+					{data.inviteToken ? 'Regenerate Invite Link' : 'Generate Invite Link'}
+				</Button>
+			</form>
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root class="border-destructive/50 bg-destructive/5">
+		<Card.Header>
+			<div class="text-xs font-bold uppercase tracking-wider text-destructive mb-1">
+				Danger Zone
+			</div>
+			<Card.Title class="text-destructive">Leave Project</Card.Title>
+			<Card.Description
+				>You will be removed from the project and lose access to all chores.</Card.Description
+			>
+		</Card.Header>
+		<Card.Content>
+			<Button variant="destructive" onclick={leaveProject}>Leave Project</Button>
+		</Card.Content>
+	</Card.Root>
+</div>

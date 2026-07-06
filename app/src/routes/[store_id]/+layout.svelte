@@ -11,6 +11,7 @@
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import type { LayoutProps } from './$types';
+	import { CheckSquare, Trophy, History as HistoryIcon, Settings } from 'lucide-svelte';
 
 	let { children, params }: LayoutProps = $props();
 
@@ -51,10 +52,10 @@
 	let userPlayerName = $derived(getPlayerDisplayName(userPlayerId, storeCtx.obfuscatedState()));
 
 	const navItems = [
-		{ path: '/[store_id]' as const, label: 'Chores' },
-		{ path: '/[store_id]/leaderboard' as const, label: 'Leaderboard' },
-		{ path: '/[store_id]/history' as const, label: 'History' },
-		{ path: '/[store_id]/settings' as const, label: 'Settings' }
+		{ path: '/[store_id]' as const, label: 'Chores', icon: CheckSquare },
+		{ path: '/[store_id]/leaderboard' as const, label: 'Leaderboard', icon: Trophy },
+		{ path: '/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
+		{ path: '/[store_id]/settings' as const, label: 'Settings', icon: Settings }
 	];
 
 	function isActive(href: string) {
@@ -67,151 +68,108 @@
 </svelte:head>
 
 {#if errorMessage}
-	<div class="shell state-card">
-		<h1>Unable to open chores</h1>
-		<p>{errorMessage}</p>
+	<div class="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/30">
+		<h1 class="text-2xl font-bold text-destructive mb-2">Unable to open chores</h1>
+		<p class="text-muted-foreground">{errorMessage}</p>
 	</div>
 {:else if !connected}
-	<div class="shell state-card loading">
+	<div class="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/30 space-y-4">
 		<Spinner />
-		<p>Joining household...</p>
+		<p class="text-muted-foreground font-medium animate-pulse">Joining household...</p>
 	</div>
 {:else}
-	<div class="shell">
-		<header class="hero">
-			<p class="eyebrow">Good {roughTimeOfDay}, {userPlayerName}!</p>
-			<h1>Chores</h1>
-			<p>One hand-sized view for the main chores, leaderboard, history, and settings.</p>
+	<div class="flex flex-col min-h-screen pb-20 md:pb-0 md:flex-row bg-background">
+		<!-- Mobile Top Header -->
+		<header
+			class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b px-4 py-3 flex items-center justify-between"
+		>
+			<div>
+				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary/80">
+					Good {roughTimeOfDay}, {userPlayerName}!
+				</p>
+				<h1 class="text-xl font-bold leading-tight">Chores</h1>
+			</div>
+			{#if PUBLIC_VAPID_KEY !== 'disabled'}
+				<div
+					class="w-2 h-2 rounded-full bg-green-500 animate-pulse"
+					title="Notifications ready"
+				></div>
+			{/if}
 		</header>
 
-		<nav class="tabs" aria-label="Chores pages">
-			{#each navItems as item (item.path)}
-				<a
-					class:active={isActive(resolve(item.path, { store_id: params.store_id }))}
-					href={resolve(item.path, { store_id: params.store_id })}>{item.label}</a
-				>
-			{/each}
-		</nav>
+		<!-- Desktop Sidebar Nav -->
+		<aside
+			class="hidden md:flex flex-col w-64 border-r bg-muted/20 min-h-screen p-4 sticky top-0 h-screen"
+		>
+			<div class="mb-8">
+				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary/80 mb-1">
+					Good {roughTimeOfDay}, {userPlayerName}!
+				</p>
+				<h1 class="text-3xl font-bold tracking-tight">Chores</h1>
+				<p class="text-xs text-muted-foreground mt-2">Manage your household chores.</p>
+			</div>
 
-		<main class="content">
+			<nav class="flex-1 space-y-2">
+				{#each navItems as item (item.path)}
+					{@const href = resolve(item.path, { store_id: params.store_id })}
+					<a
+						class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-muted hover:text-foreground {isActive(
+							href
+						)
+							? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
+							: 'text-muted-foreground'}"
+						{href}
+					>
+						<item.icon class="w-5 h-5" />
+						{item.label}
+					</a>
+				{/each}
+			</nav>
+
+			{#if PUBLIC_VAPID_KEY !== 'disabled'}
+				<div class="mt-auto pt-4 border-t text-xs text-muted-foreground">
+					<span
+						>{isTestUser || import.meta.env.DEV ? 'Dev tools enabled' : 'Notifications ready'}</span
+					>
+				</div>
+			{/if}
+		</aside>
+
+		<!-- Main Content Area -->
+		<main class="flex-1 flex flex-col w-full min-w-0 max-w-4xl mx-auto p-4 md:p-6 lg:p-8">
 			{@render children()}
 		</main>
 
-		{#if PUBLIC_VAPID_KEY !== 'disabled'}
-			<div class="status-bar">
-				<span>{page.url.pathname === basePath ? 'Main chores' : 'Quick settings'}</span>
-				<span
-					>{isTestUser || import.meta.env.DEV ? 'Dev tools enabled' : 'Notifications ready'}</span
-				>
+		<!-- Mobile Bottom Nav -->
+		<nav
+			class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
+		>
+			<div class="flex justify-around items-center h-16">
+				{#each navItems as item (item.path)}
+					{@const href = resolve(item.path, { store_id: params.store_id })}
+					{@const active = isActive(href)}
+					<a
+						class="flex flex-col items-center justify-center w-full h-full space-y-1 {active
+							? 'text-primary'
+							: 'text-muted-foreground hover:text-foreground transition-colors'}"
+						{href}
+					>
+						<div class="relative">
+							<item.icon class="w-5 h-5" />
+							{#if active}
+								<span
+									class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
+								></span>
+							{/if}
+						</div>
+						<span class="text-[0.65rem] font-medium">{item.label}</span>
+					</a>
+				{/each}
 			</div>
-		{/if}
+		</nav>
 
 		{#if isTestUser || import.meta.env.DEV}
 			<DevTools />
 		{/if}
 	</div>
 {/if}
-
-<style>
-	.shell {
-		min-height: 100vh;
-		padding: 1rem;
-		box-sizing: border-box;
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
-		background:
-			radial-gradient(circle at top left, rgba(231, 206, 166, 0.35), transparent 30%),
-			linear-gradient(180deg, #f6f1e8 0%, #efe7da 100%);
-	}
-	.state-card {
-		justify-content: center;
-		align-items: center;
-		text-align: center;
-	}
-	.loading {
-		gap: 0.75rem;
-	}
-	.hero {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		padding: 0.4rem 0.1rem 0;
-	}
-	.hero h1 {
-		margin: 0;
-		font-size: 1.8rem;
-		line-height: 1;
-	}
-	.hero p {
-		margin: 0;
-		color: rgba(66, 54, 39, 0.72);
-		font-size: 0.95rem;
-		line-height: 1.45;
-		max-width: 34rem;
-	}
-	.eyebrow {
-		margin: 0;
-		text-transform: uppercase;
-		letter-spacing: 0.14em;
-		font-size: 0.7rem;
-		font-weight: 700;
-		color: rgba(130, 95, 49, 0.9);
-	}
-	.tabs {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.5rem;
-		padding: 0.35rem;
-		border-radius: 1rem;
-		background: rgba(255, 255, 255, 0.65);
-		border: 1px solid rgba(66, 54, 39, 0.1);
-		backdrop-filter: blur(12px);
-	}
-	.tabs a {
-		display: inline-flex;
-		justify-content: center;
-		align-items: center;
-		padding: 0.75rem 0.8rem;
-		border-radius: 0.85rem;
-		text-decoration: none;
-		font-weight: 700;
-		color: rgba(66, 54, 39, 0.8);
-		background: transparent;
-		transition:
-			background 0.16s ease,
-			color 0.16s ease,
-			transform 0.16s ease;
-	}
-	.tabs a.active {
-		background: #2f2419;
-		color: #fff;
-		transform: translateY(-1px);
-	}
-	.content {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		min-height: 0;
-	}
-	.status-bar {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		font-size: 0.78rem;
-		color: rgba(66, 54, 39, 0.64);
-		padding: 0.15rem 0.1rem 0.4rem;
-	}
-
-	@media (min-width: 48rem) {
-		.shell {
-			padding: 1.25rem;
-		}
-		.tabs {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-		.hero h1 {
-			font-size: 2.1rem;
-		}
-	}
-</style>

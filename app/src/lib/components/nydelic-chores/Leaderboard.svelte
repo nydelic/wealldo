@@ -2,115 +2,43 @@
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { getLeaderboard } from '$shared/store/nydelic-chores/aggregators/getLeaderboard';
 
+	import * as Card from '$lib/components/ui/card';
+	import { Badge } from '$lib/components/ui/badge';
+
 	const storeCtx = getStoreCtx();
 	const entries = $derived(getLeaderboard(storeCtx.obfuscatedState()));
 </script>
 
-<section class="leaderboard">
-	<div class="header">
-		<h2>Leaderboard</h2>
-		<p>Points earned this week across the household.</p>
+<div class="space-y-4">
+	<div>
+		<h2 class="text-xl font-bold">Leaderboard</h2>
+		<p class="text-sm text-muted-foreground">Points earned this week across the household.</p>
 	</div>
-	<ol data-testid="leaderboard" class="list">
+
+	<div data-testid="leaderboard" class="space-y-3">
 		{#each entries as entry, index (entry.playerId)}
-			<li class="card">
-				<div class="rank">#{index + 1}</div>
-				<div class="details">
-					<span class="name">{entry.player.displayName}</span>
-					<span class="label">Household score</span>
-				</div>
-				<span class="points" data-testid={`points-${entry.playerId}`}
-					>{entry.player.points} pts</span
-				>
-			</li>
+			<Card.Root class={index === 0 ? 'border-primary/50 shadow-sm ring-1 ring-primary/20' : ''}>
+				<Card.Content class="p-4 flex items-center gap-4">
+					<div
+						class="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-sm shrink-0 border border-primary/20"
+					>
+						#{index + 1}
+					</div>
+					<div class="flex-1 min-w-0">
+						<p class="font-bold truncate text-[1.05rem]">{entry.player.displayName}</p>
+						<p class="text-xs text-muted-foreground uppercase tracking-wider font-medium">
+							Household score
+						</p>
+					</div>
+					<Badge
+						variant="secondary"
+						class="shrink-0 font-bold px-3 py-1 text-sm"
+						data-testid={`points-${entry.playerId}`}
+					>
+						{entry.player.points} pts
+					</Badge>
+				</Card.Content>
+			</Card.Root>
 		{/each}
-	</ol>
-</section>
-
-<style>
-	.leaderboard {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.header {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-	.header h2 {
-		margin: 0;
-		font-size: 1.15rem;
-	}
-	.header p {
-		margin: 0;
-		font-size: 0.92rem;
-		color: rgba(66, 54, 39, 0.72);
-		line-height: 1.45;
-	}
-	.list {
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.55rem;
-		list-style: none;
-	}
-	.card {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.85rem 0.9rem;
-		border-radius: 1rem;
-		background: rgba(255, 255, 255, 0.94);
-		border: 1px solid rgba(66, 54, 39, 0.12);
-		box-shadow: 0 8px 20px rgba(66, 54, 39, 0.06);
-	}
-	.rank {
-		min-width: 2.4rem;
-		height: 2.4rem;
-		border-radius: 999px;
-		display: grid;
-		place-items: center;
-		background: #2f2419;
-		color: #fff;
-		font-size: 0.84rem;
-		font-weight: 800;
-		flex: 0 0 auto;
-	}
-	.details {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-		min-width: 0;
-		flex: 1;
-	}
-	.name {
-		font-weight: 800;
-		font-size: 0.98rem;
-		line-height: 1.2;
-	}
-	.label {
-		font-size: 0.76rem;
-		color: rgba(66, 54, 39, 0.68);
-	}
-	.points {
-		font-weight: 800;
-		font-size: 1rem;
-		white-space: nowrap;
-		padding: 0.35rem 0.65rem;
-		border-radius: 999px;
-		background: rgba(47, 36, 25, 0.08);
-		color: #2f2419;
-	}
-
-	@media (max-width: 40rem) {
-		.card {
-			align-items: flex-start;
-			flex-wrap: wrap;
-		}
-		.points {
-			margin-left: auto;
-		}
-	}
-</style>
+	</div>
+</div>

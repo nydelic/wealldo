@@ -1,15 +1,17 @@
-@import "tw-animate-css";
-@import "shadcn-svelte/tailwind.css";
-@import "@fontsource-variable/inter";
+@import "tailwindcss";
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import '@fontsource-variable/inter';
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		border-color: var(--border, #e2e8f0);
 	}
 	body {
-		@apply bg-background text-foreground;
+		background-color: var(--background, #ffffff);
+		color: var(--foreground, #0f172a);
 	}
 	html {
-		@apply font-sans;
+		font-family: 'Inter Variable', sans-serif;
 	}
 }
