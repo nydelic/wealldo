@@ -1,5 +1,6 @@
 [phases.install]
 cmds = [
-  "npm install -g pnpm@11.9.0",
+  "npm install -g corepack@latest",
+  "corepack enable",
   "pnpm i --frozen-lockfile"
 ]
