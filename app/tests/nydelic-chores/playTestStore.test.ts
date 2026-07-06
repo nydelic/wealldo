@@ -51,10 +51,13 @@ test('flatmates can manage and complete chores', async ({ players }) => {
 		expect(dishes.lastCompletedAt).not.toBeNull();
 		expect(player1.latest.storeState.player[player1.playerId].points).toBe(2);
 
-		const completion = player1.latest.storeState.completions.at(-1);
-		expect(completion?.choreId).toBe('chore-dishes');
-		expect(completion?.playerId).toBe(player1.playerId);
-		expect(completion?.pointsAwarded).toBe(2);
+		const completion = player1.latest.storeState.history.at(-1);
+		expect(completion?.kind).toBe('completion');
+		if (completion?.kind === 'completion') {
+			expect(completion.choreId).toBe('chore-dishes');
+			expect(completion.playerId).toBe(player1.playerId);
+			expect(completion.pointsAwarded).toBe(2);
+		}
 	}
 
 	// Completing a missing chore is rejected with a validation error.

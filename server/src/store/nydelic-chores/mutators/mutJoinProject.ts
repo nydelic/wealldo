@@ -12,7 +12,8 @@ interface MutJoinProjectArgs {
  */
 export const mutJoinProject = createMutator<NydelicStores, 'nydelic-chores', MutJoinProjectArgs>(
 	({ stateDraft }, { playerId, userId, nickname }) => {
-		if (stateDraft.player[playerId]) {
+		const isUpdate = !!stateDraft.player[playerId];
+		if (isUpdate) {
 			stateDraft.player[playerId].displayName = nickname;
 		} else {
 			stateDraft.player[playerId] = {
@@ -21,5 +22,12 @@ export const mutJoinProject = createMutator<NydelicStores, 'nydelic-chores', Mut
 				points: 0
 			};
 		}
+		stateDraft.history.push({
+			id: crypto.randomUUID(),
+			kind: isUpdate ? 'update' : 'join',
+			playerId,
+			nickname,
+			timestamp: Date.now()
+		});
 	}
 );

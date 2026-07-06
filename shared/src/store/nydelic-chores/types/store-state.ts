@@ -1,6 +1,6 @@
 import type { ChoreDefinition } from './chore-definition';
 import type { ChoreList } from './chore-list';
-import type { Completion } from './completion';
+import type { HistoryEvent } from './history';
 import type { Player } from './player';
 
 /**
@@ -15,8 +15,8 @@ export interface StoreState {
 	choreLists: {
 		[ListId in string]: ChoreList;
 	};
-	/** Append-only history of chore completions (most recent last). */
-	completions: Completion[];
+	/** Append-only history of chore completions and player updates (most recent last). */
+	history: HistoryEvent[];
 	/** All flatmates in the household indexed by `playerId`. */
 	player: {
 		[PlayerId in string]: Player;

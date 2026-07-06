@@ -32,5 +32,5 @@ export const mutCompleteChore = createMutator<
 	const nextLowestRankingPlayer = getLowestRankingPlayer(stateDraft);
 	chore.assignee = nextLowestRankingPlayer.playerId;
 
-	stateDraft.completions.push(completion);
+	stateDraft.history.push({ ...completion, kind: 'completion' });
 });

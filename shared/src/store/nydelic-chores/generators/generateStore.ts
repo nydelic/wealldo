@@ -1,5 +1,4 @@
 import type { StoreState } from '$shared/store/nydelic-chores/types/store-state';
-import type { NydelicStores } from '$shared/store/nydelic-store-map';
 
 /**
  * Build the initial state for a `nydelic-chores` household.
@@ -17,7 +16,7 @@ export function generateStore(
 		initial: {
 			choreDefinitions: {},
 			choreLists: {},
-			completions: [],
+			history: [],
 			player: playerMap
 		},
 		events: []

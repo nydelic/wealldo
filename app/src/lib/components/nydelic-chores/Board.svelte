@@ -65,7 +65,7 @@
 				</div>
 				<div class="panel-actions">
 					<a
-						href={resolve('/[store_id]/settings', { store_id: page.params.store_id })}
+						href={resolve('/[store_id]/settings', { store_id: page.params.store_id as string })}
 						class="action-button"
 						style="text-decoration: none;">Go to Settings</a
 					>

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
-	import { getRecentCompletions } from '$shared/store/nydelic-chores/aggregators/getRecentCompletions';
+	import { getRecentHistory } from '$shared/store/nydelic-chores/aggregators/getRecentHistory';
 	import { formatDate } from './chores';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 
 	const storeCtx = getStoreCtx();
-	const completions = $derived(getRecentCompletions(storeCtx.obfuscatedState(), 10));
+	const historyEvents = $derived(getRecentHistory(storeCtx.obfuscatedState(), 10));
 
 	let userPlayerId = $derived(
 		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
@@ -16,35 +16,49 @@
 <section class="history">
 	<div class="header">
 		<h2>Recent activity</h2>
-		<p>Latest completions and the points they awarded.</p>
+		<p>Latest completions and household updates.</p>
 	</div>
-	{#if completions.length === 0}
-		<p class="empty">No chores completed yet.</p>
+	{#if historyEvents.length === 0}
+		<p class="empty">No recent activity.</p>
 	{:else}
 		<ul data-testid="history-list" class="feed">
-			{#each completions as completion (completion.id)}
-				<li class="item">
-					<div class="item-top">
-						<div class="name-block">
-							<strong
-								>{getPlayerDisplayName(completion.playerId, storeCtx.obfuscatedState())}</strong
-							>
-							<span class="action">completed</span>
-							<em>{completion.choreName}</em>
+			{#each historyEvents as event (event.id)}
+				{#if event.kind === 'completion'}
+					<li class="item">
+						<div class="item-top">
+							<div class="name-block">
+								<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong>
+								<span class="action">completed</span>
+								<em>{event.choreName}</em>
+							</div>
+							<span class="points">+{event.pointsAwarded} pts</span>
 						</div>
-						<span class="points">+{completion.pointsAwarded} pts</span>
-					</div>
-					<div class="item-bottom">
-						{#if userPlayerId !== completion.assigneeId}
-							<span>
-								for <strong
-									>{getPlayerDisplayName(completion.assigneeId, storeCtx.obfuscatedState())}</strong
-								>
-							</span>
-						{/if}
-						<span class="meta">{formatDate(completion.completedAt)}</span>
-					</div>
-				</li>
+						<div class="item-bottom">
+							{#if userPlayerId !== event.assigneeId}
+								<span>
+									for <strong
+										>{getPlayerDisplayName(event.assigneeId, storeCtx.obfuscatedState())}</strong
+									>
+								</span>
+							{/if}
+							<span class="meta">{formatDate(event.completedAt)}</span>
+						</div>
+					</li>
+				{:else}
+					<li class="item system-event">
+						<div class="name-block">
+							<strong>{event.nickname}</strong>
+							{#if event.kind === 'join'}
+								<span class="action">joined the household</span>
+							{:else if event.kind === 'leave'}
+								<span class="action">left the household</span>
+							{:else if event.kind === 'update'}
+								<span class="action">updated their nickname</span>
+							{/if}
+						</div>
+						<span class="meta">{formatDate(event.timestamp)}</span>
+					</li>
+				{/if}
 			{/each}
 		</ul>
 	{/if}
@@ -137,6 +151,16 @@
 	}
 	.meta {
 		white-space: nowrap;
+	}
+	.system-event {
+		background: rgba(255, 255, 255, 0.4);
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0.6rem 0.9rem;
+	}
+	.system-event .name-block {
+		gap: 0.35rem;
 	}
 
 	@media (max-width: 40rem) {
