@@ -84,7 +84,7 @@
 </script>
 
 <svelte:head>
-	<title>Nydelic Chores</title>
+	<title>Just Chores</title>
 </svelte:head>
 
 {#if errorMessage}

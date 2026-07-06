@@ -14,20 +14,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      E2E_DATABASE_URL: postgresql://postgres-e2e:postgres-e2e@db:5432/postgres-e2e
+      # E2E_DATABASE_URL: postgresql://postgres-e2e:postgres-e2e@db:5432/postgres-e2e
       JWT_SECRET: supersecretfortestingonly
     container:
       image: mcr.microsoft.com/playwright:v1.61.1-noble
       options: --user 1001
-    services:
-      db:
-        image: postgres:latest
-        env:
-          POSTGRES_USER: postgres-e2e
-          POSTGRES_PASSWORD: postgres-e2e
-          POSTGRES_DB: postgres-e2e
-        ports:
-          - 5432:5432
+    # services:
+    #   db:
+    #     image: postgres:latest
+    #     env:
+    #       POSTGRES_USER: postgres-e2e
+    #       POSTGRES_PASSWORD: postgres-e2e
+    #       POSTGRES_DB: postgres-e2e
+    #     ports:
+    #       - 5432:5432
 
     steps:
       - uses: actions/checkout@v6
@@ -45,12 +45,12 @@ jobs:
         run: pnpm test:e2e
         env:
           # /server env vars
-          VITE_DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+          VITE_DATABASE_URL: sqlite://../local.sqlite
           VITE_JWT_SECRET: ${{ env.JWT_SECRET }}
           VITE_PORT: 3033
           VITE_CORS_ORIGINS: http://localhost:5173,http://localhost:4173
           # /app env vars
-          DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+          DATABASE_URL: sqlite://../local.sqlite
           JWT_SECRET: ${{ env.JWT_SECRET }}
           PUBLIC_NUFS_SOCKET_URL: http://localhost:3033
           PUBLIC_VAPID_KEY: disabled
