@@ -19,3 +19,6 @@ catalog:
   vite-node: ^6.0.0
   vitest: ^4.1.9
   zod: ^4.4.3
+
+minimumReleaseAgeExclude:
+  - kysely@0.29.3
