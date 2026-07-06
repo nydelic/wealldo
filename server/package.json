@@ -1,0 +1,46 @@
+{
+	"name": "@nydelic/server",
+	"type": "module",
+	"scripts": {
+		"start": "vite-node src/index.ts",
+		"dev": "pnpx cross-env NODE_ENV=development vite-node --watch src/index.ts",
+		"db:migrate": "kysely migrate:latest --experimental-resolve-tsconfig-paths",
+		"db:types": "kysely-codegen --out-file ../shared/src/database/db.d.ts",
+		"db:seed": "kysely seed:run --experimental-resolve-tsconfig-paths",
+		"db:rollback": "kysely migrate:rollback --all --experimental-resolve-tsconfig-paths",
+		"db:update": "pnpm run db:migrate && pnpm run db:types",
+		"db:reset": "pnpm run db:rollback && pnpm run db:migrate && pnpm run db:seed",
+		"check": "tsc -b",
+		"check:watch": "tsc -b --watch",
+		"debug": "pnpx cross-env DEBUG=* npm run dev",
+		"test": "vitest"
+	},
+	"devDependencies": {
+		"@types/express": "^5.0.6",
+		"@types/jsonwebtoken": "catalog:",
+		"@types/lodash": "catalog:",
+		"@types/node": "catalog:",
+		"@types/pg": "catalog:",
+		"kysely-codegen": "^0.20.0",
+		"kysely-ctl": "^0.21.0",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vite-node": "catalog:",
+		"vitest": "catalog:"
+	},
+	"dependencies": {
+		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
+		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
+		"@types/web-push": "^3.6.4",
+		"express": "^5.2.1",
+		"fastq": "^1.20.1",
+		"immer": "^11.1.8",
+		"jsonwebtoken": "catalog:",
+		"kysely": "catalog:",
+		"lodash": "catalog:",
+		"pg": "catalog:",
+		"socket.io": "^4.8.3",
+		"uuid": "catalog:",
+		"web-push": "^3.6.7"
+	}
+}

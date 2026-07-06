@@ -1,0 +1,77 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"script": "check",
+			"path": "server",
+			"label": "npm: check - server",
+			"problemMatcher": {
+				"base": "$tsc",
+				"fileLocation": [
+					"relative",
+					"${workspaceFolder}/server"
+				]
+			},
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"dependsOn": [
+				"npm: check - shared",
+				"npm: check - app"
+			]
+		},
+		{
+			"type": "npm",
+			"script": "check",
+			"path": "app",
+			// https://github.com/sveltejs/language-tools/issues/1036#issuecomment-2719190844
+			"problemMatcher": {
+				"owner": "svelte-check",
+				"fileLocation": [
+					"absolute"
+				],
+				"pattern": [
+					{
+						"regexp": "^(/[^:]+):(\\d+):(\\d+)\\s*$",
+						"file": 1,
+						"line": 2,
+						"column": 3
+					},
+					{
+						"regexp": "^(Error|Warn):\\s*(.+)$",
+						"severity": 1,
+						"message": 2
+					}
+				],
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^Loading svelte-check in workspace:",
+					"endsPattern": "^(svelte-check found [0-9]+ errors? and [0-9]+ warnings? in [0-9]+ files?|Watching for file changes\\.\\.\\.)"
+				}
+			},
+			"presentation": {
+				"reveal": "never",
+				"panel": "dedicated",
+				"clear": false,
+				"showReuseMessage": false
+			},
+			"label": "npm: check - app",
+			"detail": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+		},
+		{
+			"type": "npm",
+			"script": "check",
+			"path": "shared",
+			"problemMatcher": {
+				"base": "$tsc",
+				"fileLocation": [
+					"relative",
+					"${workspaceFolder}/shared"
+				]
+			},
+			"label": "npm: check - shared",
+		}
+	]
+}

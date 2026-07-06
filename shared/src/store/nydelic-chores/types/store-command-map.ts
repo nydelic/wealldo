@@ -1,0 +1,73 @@
+import type { Recurrence } from './recurrence';
+
+/**
+ * Mapping of command ids to their payload shapes for the `nydelic-chores`
+ * store. Each key describes a move and the expected `data` payload sent by the
+ * client when submitting it.
+ */
+export interface StoreCommandMap {
+	/** Create a new chore definition. */
+	'create-chore': {
+		data: {
+			name: string;
+			description: string;
+			points: number;
+			listId?: string | null;
+			recurrence: Recurrence;
+			/** Epoch ms basis for the recurrence; defaults to "now" if omitted. */
+			anchorDate?: number;
+			checklist: string[] | null;
+		};
+	};
+	/** Update an existing chore definition. */
+	'update-chore': {
+		data: {
+			choreId: string;
+			patch: {
+				name?: string;
+				description?: string;
+				points?: number;
+				listId?: string | null;
+				recurrence?: Recurrence;
+				anchorDate?: number;
+				assignee?: string;
+				checklist?: string[] | null;
+			};
+		};
+	};
+	/** Delete a chore definition. */
+	'delete-chore': {
+		data: {
+			choreId: string;
+		};
+	};
+	/** Mark a chore as completed, awarding points to the acting player. */
+	'complete-chore': {
+		data: {
+			choreId: string;
+		};
+	};
+	/** Create a new chore list. */
+	'create-chore-list': {
+		data: {
+			name: string;
+			description: string;
+		};
+	};
+	/** Update an existing chore list. */
+	'update-chore-list': {
+		data: {
+			listId: string;
+			patch: {
+				name?: string;
+				description?: string;
+			};
+		};
+	};
+	/** Delete a chore list (chores in it become ungrouped). */
+	'delete-chore-list': {
+		data: {
+			listId: string;
+		};
+	};
+}

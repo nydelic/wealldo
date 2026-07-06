@@ -1,0 +1,32 @@
+{
+	"compilerOptions": {
+		"paths": {
+			"$shared": ["../shared/src"],
+			"$shared/*": ["../shared/src/*"],
+			"$server": ["./src"],
+			"$server/*": ["./src/*"]
+		},
+		"allowJs": true,
+		"checkJs": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true,
+		"lib": ["esnext", "DOM", "DOM.Iterable"],
+		"moduleResolution": "bundler",
+		"module": "esnext",
+		"esModuleInterop": true,
+		"verbatimModuleSyntax": true,
+		"target": "es6",
+		"outDir": "./dist",
+		"types": ["node", "vite/client"]
+	},
+	"include": ["./src/**/*.ts", "./.config/**/*.ts"],
+	"exclude": ["../node_modules/**", "./node_modules/**"],
+	"references": [
+		{
+			"path": "../shared"
+		}
+	]
+}

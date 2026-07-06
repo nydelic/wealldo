@@ -1,0 +1,31 @@
+# This workflow will run unit tests
+
+name: Shared Unit Testing CI
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.12.0
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run checks
+        working-directory: ./shared
+        run: pnpm check
+      - name: Run tests
+        working-directory: ./shared
+        run: pnpm test

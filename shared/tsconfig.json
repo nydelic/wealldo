@@ -1,0 +1,26 @@
+{
+	"compilerOptions": {
+		"paths": {
+			"$shared": ["./src"],
+			"$shared/*": ["./src/*"]
+		},
+		"allowJs": true,
+		"checkJs": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true,
+		"lib": ["esnext"],
+		"moduleResolution": "bundler",
+		"module": "esnext",
+		"esModuleInterop": true,
+		"verbatimModuleSyntax": true,
+		"target": "es6",
+		"outDir": "./dist",
+		"types": ["vitest/globals"],
+		"composite": true
+	},
+	"include": ["./src/**/*.ts"],
+	"exclude": ["../node_modules/**", "./node_modules/**", "./dist/**"]
+}
