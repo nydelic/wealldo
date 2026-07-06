@@ -19,7 +19,7 @@
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
-	import type { ChoreDefinition } from '$shared/store/nydelic-chores/schema';
+	import type { ChoreDefinition } from '$shared/store/nydelic-chores/types/chore-definition';
 
 	const storeCtx = getStoreCtx();
 

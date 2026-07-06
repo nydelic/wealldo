@@ -4,7 +4,6 @@
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { setupSocket, setupStore } from '@nufs/client-svelte';
-	import Spinner from '$lib/components/Spinner.svelte';
 	import DevTools from '$lib/components/nydelic-chores/dev-tools/DevTools.svelte';
 	import { getStoreCtx, initStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { getShortLivedToken } from '$lib/utils/token.remote';
@@ -12,6 +11,7 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import type { LayoutProps } from './$types';
 	import { CheckSquare, Trophy, History as HistoryIcon, Settings, ListTodo } from '@lucide/svelte';
+	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 
 	let { children, params }: LayoutProps = $props();
 

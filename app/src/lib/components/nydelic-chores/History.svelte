@@ -31,7 +31,7 @@
 			{#each historyEvents as event (event.id)}
 				{#if event.kind === 'completion'}
 					<Card.Root>
-						<Card.Content class="p-4">
+						<Card.Content>
 							<div class="flex justify-between items-start gap-4">
 								<div class="space-y-1">
 									<div class="text-sm">

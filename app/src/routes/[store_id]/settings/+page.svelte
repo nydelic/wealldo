@@ -6,11 +6,12 @@
 	import { generateInvite } from './generateInvite.remote';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
 	import { page } from '$app/state';
-	import { Copy } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { Button } from '$lib/components/ui/button';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import { CopyButton } from '$lib/components/ui/copy-button';
 
 	let { data } = $props();
 
@@ -23,25 +24,26 @@
 
 	let nicknameInput = $state('');
 
+	let showNicknameConfirm = $state(false);
+	let newNicknameToSubmit = $state('');
+
 	function changeNickname(event: SubmitEvent) {
 		event.preventDefault();
 		if (!nicknameInput.trim()) return;
-		emitChoreMove(storeCtx, {
-			id: 'join-project',
-			data: { nickname: nicknameInput.trim() }
-		});
-		nicknameInput = '';
+		newNicknameToSubmit = nicknameInput.trim();
+		showNicknameConfirm = true;
 	}
 
+	let showLeaveConfirm = $state(false);
+	let showRegenerateConfirm = $state(false);
+
 	function leaveProject() {
-		if (confirm('Are you sure you want to leave this project?')) {
-			emitChoreMove(storeCtx, {
-				id: 'leave-project',
-				data: {}
-			});
-			// SvelteKit will handle the rest if they get disconnected or we can navigate manually
-			window.location.href = '/';
-		}
+		emitChoreMove(storeCtx, {
+			id: 'leave-project',
+			data: {}
+		});
+		// SvelteKit will handle the rest if they get disconnected or we can navigate manually
+		window.location.href = '/';
 	}
 </script>
 
@@ -99,17 +101,12 @@
 							onclick={(e) => e.currentTarget.select()}
 							class="flex-1 bg-muted/50 font-mono text-sm"
 						/>
-						<Button
-							type="button"
+						<CopyButton
+							text={`${window.location.origin}/invite/${data.inviteToken}`}
 							variant="secondary"
-							onclick={() =>
-								navigator.clipboard.writeText(
-									`${window.location.origin}/invite/${data.inviteToken}`
-								)}
 						>
-							<Copy class="w-4 h-4 mr-2" />
 							Copy
-						</Button>
+						</CopyButton>
 					</div>
 					<p class="text-xs text-muted-foreground">
 						Valid until: {new Date(data.inviteExpiresAt).toLocaleString()}
@@ -117,11 +114,22 @@
 				</div>
 			{/if}
 
-			<form {...generateInvite}>
+			<form {...generateInvite} id="invite-form">
 				<input type="hidden" name="storeId" value={page.params.store_id} />
-				<Button type="submit" variant="outline" class="w-full sm:w-auto">
-					{data.inviteToken ? 'Regenerate Invite Link' : 'Generate Invite Link'}
-				</Button>
+				{#if data.inviteToken}
+					<Button
+						type="button"
+						variant="outline"
+						class="w-full sm:w-auto"
+						onclick={() => (showRegenerateConfirm = true)}
+					>
+						Regenerate Invite Link
+					</Button>
+				{:else}
+					<Button type="submit" variant="outline" class="w-full sm:w-auto">
+						Generate Invite Link
+					</Button>
+				{/if}
 			</form>
 		</Card.Content>
 	</Card.Root>
@@ -137,7 +145,76 @@
 			>
 		</Card.Header>
 		<Card.Content>
-			<Button variant="destructive" onclick={leaveProject}>Leave Project</Button>
+			<Button variant="destructive" onclick={() => (showLeaveConfirm = true)}>Leave Project</Button>
 		</Card.Content>
 	</Card.Root>
+
+	<AlertDialog.Root bind:open={showLeaveConfirm}>
+		<AlertDialog.Content>
+			<AlertDialog.Header>
+				<AlertDialog.Title>Leave Project?</AlertDialog.Title>
+				<AlertDialog.Description
+					>Are you sure you want to leave this project? You will lose access to all chores and your
+					data will remain in the project.</AlertDialog.Description
+				>
+			</AlertDialog.Header>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+				<AlertDialog.Action
+					class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+					onclick={() => {
+						showLeaveConfirm = false;
+						leaveProject();
+					}}>Leave Project</AlertDialog.Action
+				>
+			</AlertDialog.Footer>
+		</AlertDialog.Content>
+	</AlertDialog.Root>
+
+	<AlertDialog.Root bind:open={showRegenerateConfirm}>
+		<AlertDialog.Content>
+			<AlertDialog.Header>
+				<AlertDialog.Title>Regenerate Invite Link?</AlertDialog.Title>
+				<AlertDialog.Description
+					>This will invalidate the previous invite link. Anyone who hasn't already joined using the
+					old link will not be able to join until you share the new one.</AlertDialog.Description
+				>
+			</AlertDialog.Header>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+				<AlertDialog.Action
+					class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+					onclick={() => {
+						showRegenerateConfirm = false;
+						const form = document.getElementById('invite-form') as HTMLFormElement;
+						if (form) form.requestSubmit();
+					}}>Regenerate</AlertDialog.Action
+				>
+			</AlertDialog.Footer>
+		</AlertDialog.Content>
+	</AlertDialog.Root>
+
+	<AlertDialog.Root bind:open={showNicknameConfirm}>
+		<AlertDialog.Content>
+			<AlertDialog.Header>
+				<AlertDialog.Title>Change Nickname?</AlertDialog.Title>
+				<AlertDialog.Description
+					>Are you sure you want to change your nickname to "{newNicknameToSubmit}"?</AlertDialog.Description
+				>
+			</AlertDialog.Header>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+				<AlertDialog.Action
+					onclick={() => {
+						showNicknameConfirm = false;
+						emitChoreMove(storeCtx, {
+							id: 'join-project',
+							data: { nickname: newNicknameToSubmit }
+						});
+						nicknameInput = '';
+					}}>Change Nickname</AlertDialog.Action
+				>
+			</AlertDialog.Footer>
+		</AlertDialog.Content>
+	</AlertDialog.Root>
 </div>

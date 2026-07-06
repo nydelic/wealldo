@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolveRoute } from '$app/paths';
-	import Spinner from '$lib/components/Spinner.svelte';
 	import { getLoggedInUser } from '$lib/queries/user.remote';
 	import { getActiveStores } from './activeStores.remote';
 	import { createStore } from './createStore.remote';
@@ -12,6 +11,7 @@
 	// The original used import { resolve } from '$app/paths';
 	// We'll provide a fallback in case resolve is used.
 	import { resolve } from '$app/paths';
+	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 </script>
 
 <svelte:boundary>

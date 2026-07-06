@@ -17,8 +17,6 @@
 			<h2 class="text-xl font-bold flex items-center gap-2">Setup Lists</h2>
 			<p class="text-sm text-muted-foreground">Manage the categories for your chores.</p>
 		</div>
-		<div class="grid gap-4 sm:grid-cols-2">
-			<ChoreLists />
-		</div>
+		<ChoreLists />
 	</section>
 </div>

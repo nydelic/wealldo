@@ -185,7 +185,7 @@
 				{/if}
 			</div>
 		</Card.Content>
-		<Card.Footer>
+		<Card.Footer class="justify-end">
 			<Button type="submit" data-testid="chore-submit" class="w-full sm:w-auto">
 				<Plus class="w-4 h-4 mr-2" />
 				Add chore
