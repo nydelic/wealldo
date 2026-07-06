@@ -42,11 +42,24 @@
 
 	onMount(async () => {
 		try {
+			function onError(err?: Error) {
+				console.error('Socket error:', err);
+			}
+			function onDisconnect() {
+				console.warn('Socket disconnected');
+			}
 			const { token, user } = await authPromise;
-			setupSocket(PUBLIC_NUFS_SOCKET_URL, 'nydelic-chores', token, storeCtx);
-			setupStore('nydelic-chores', user.id, params.store_id, storeCtx, () => {
-				connected = true;
-			});
+			setupSocket(PUBLIC_NUFS_SOCKET_URL, 'nydelic-chores', onError, onDisconnect, token, storeCtx);
+			setupStore(
+				'nydelic-chores',
+				user.id,
+				params.store_id,
+				storeCtx,
+				() => {
+					connected = true;
+				},
+				onError
+			);
 			isTestUser = localStorage.getItem('test_user') === '1';
 
 			// Notifications Banner logic
