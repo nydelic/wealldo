@@ -22,7 +22,7 @@
 		"test:e2e:debug": "pnpm --prefix app  test:e2e:debug"
 	},
 	"engines": {
-		"node": "24.12.0",
+		"node": ">=24.0.0",
 		"pnpm": ">=11.9.0",
 		"npm": ">=999.9.9"
 	},
