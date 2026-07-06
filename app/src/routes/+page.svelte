@@ -7,7 +7,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import * as Card from '$lib/components/ui/card';
-	import { Layers, ChevronRight, PlusCircle, LayoutDashboard } from 'lucide-svelte';
+	import { Layers, ChevronRight, PlusCircle, LayoutDashboard } from '@lucide/svelte';
 
 	// The original used import { resolve } from '$app/paths';
 	// We'll provide a fallback in case resolve is used.

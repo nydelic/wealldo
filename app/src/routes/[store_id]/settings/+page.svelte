@@ -6,7 +6,7 @@
 	import { generateInvite } from './generateInvite.remote';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
 	import { page } from '$app/state';
-	import { Copy } from 'lucide-svelte';
+	import { Copy } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';

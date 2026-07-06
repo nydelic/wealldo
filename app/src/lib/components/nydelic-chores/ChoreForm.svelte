@@ -2,7 +2,7 @@
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import type { Recurrence, RecurrenceKind } from '$shared/store/nydelic-chores/types/recurrence';
 	import { emitChoreMove } from './chores';
-	import { X, Plus } from 'lucide-svelte';
+	import { X, Plus } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
@@ -108,7 +108,7 @@
 
 				{#if checklist.length > 0}
 					<ul class="space-y-2 mt-2">
-						{#each checklist as item, idx (idx)}
+						{#each checklist, idx (idx)}
 							<li class="flex items-center gap-2">
 								<Input
 									type="text"

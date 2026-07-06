@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { emitChoreMove } from './chores';
+	import * as Card from '$lib/components/ui/card';
+	import { Input } from '$lib/components/ui/input';
+	import { Button } from '$lib/components/ui/button';
 
 	const storeCtx = getStoreCtx();
 	let nickname = $state('');
@@ -16,71 +19,34 @@
 	}
 </script>
 
-<div class="choose-nickname-container">
-	<div class="card">
-		<h2>Welcome to the Project!</h2>
-		<p>Before you can view or manage chores, please choose a nickname.</p>
-		<form onsubmit={joinProject}>
-			<input
-				type="text"
-				bind:value={nickname}
-				placeholder="Enter your nickname"
-				required
-				data-testid="nickname-input"
-			/>
-			<button type="submit" data-testid="nickname-submit">Join Project</button>
-		</form>
-	</div>
+<div class="flex items-center justify-center h-full p-8">
+	<Card.Root
+		class="w-full max-w-[400px] bg-white/90 shadow-[0_10px_30px_rgba(0,0,0,0.1)] border-none"
+	>
+		<Card.Header class="text-center pb-4">
+			<Card.Title class="text-[#2f2419] text-2xl mt-0">Welcome to the Project!</Card.Title>
+			<Card.Description class="text-[#423627]/80 text-base mb-6">
+				Before you can view or manage chores, please choose a nickname.
+			</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<form onsubmit={joinProject} class="flex flex-col gap-4">
+				<Input
+					type="text"
+					bind:value={nickname}
+					placeholder="Enter your nickname"
+					required
+					data-testid="nickname-input"
+					class="p-3 text-base"
+				/>
+				<Button
+					type="submit"
+					data-testid="nickname-submit"
+					class="bg-[#2f2419] hover:bg-[#4a3b2b] text-white font-bold p-3 text-base h-auto"
+				>
+					Join Project
+				</Button>
+			</form>
+		</Card.Content>
+	</Card.Root>
 </div>
-
-<style>
-	.choose-nickname-container {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		height: 100%;
-		padding: 2rem;
-	}
-	.card {
-		background: rgba(255, 255, 255, 0.9);
-		border-radius: 1rem;
-		padding: 2rem;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-		max-width: 400px;
-		width: 100%;
-		text-align: center;
-	}
-	h2 {
-		margin-top: 0;
-		color: #2f2419;
-	}
-	p {
-		color: rgba(66, 54, 39, 0.8);
-		margin-bottom: 1.5rem;
-	}
-	form {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	input {
-		padding: 0.75rem;
-		border: 1px solid #ccc;
-		border-radius: 0.5rem;
-		font-size: 1rem;
-	}
-	button {
-		padding: 0.75rem;
-		border: none;
-		border-radius: 0.5rem;
-		background: #2f2419;
-		color: white;
-		font-size: 1rem;
-		font-weight: bold;
-		cursor: pointer;
-		transition: background 0.2s;
-	}
-	button:hover {
-		background: #4a3b2b;
-	}
-</style>

@@ -2,6 +2,8 @@
 	import { useNotifications } from '$lib/components/nydelic-chores/notifications/notification.svelte.js';
 	import { PUBLIC_VAPID_KEY } from '$env/static/public';
 	import { savePushSubscription, clearAllPushSubscriptions } from './saveSubscription.remote';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
 
 	const push = useNotifications();
 
@@ -25,42 +27,36 @@
 	}
 </script>
 
-<div class="card">
-	{#if push.status === 'denied'}
-		<p class="err">Notifications blocked in settings!</p>
-	{:else}
-		<svelte:boundary>
-			{@const isActive = push.isSubscribed}
+<Card.Root>
+	<Card.Content class="pt-6 flex flex-col gap-4">
+		{#if push.status === 'denied'}
+			<p class="text-red-500 m-0">Notifications blocked in settings!</p>
+		{:else}
+			<svelte:boundary>
+				{@const isActive = push.isSubscribed}
 
-			<button
-				type="button"
-				onclick={async () => {
-					push.unsubscribe();
-					try {
-						const res = await clearAllPushSubscriptions();
-						if (!res.success) {
-							alert('Failed to disable notifications.');
+				<Button
+					variant="destructive"
+					type="button"
+					onclick={async () => {
+						push.unsubscribe();
+						try {
+							const res = await clearAllPushSubscriptions();
+							if (!res.success) {
+								alert('Failed to disable notifications.');
+							}
+						} catch (err) {
+							console.error('Failed to clear push subscriptions:', err);
 						}
-					} catch (err) {
-						console.error('Failed to clear push subscriptions:', err);
-					}
-				}}
-			>
-				Unsubscribe from all notifications
-			</button>
+					}}
+				>
+					Unsubscribe from all notifications
+				</Button>
 
-			<button type="button" disabled={isActive} onclick={handleNotificationActivation}>
-				{isActive ? 'Reminders Active ✅' : 'Enable Native Notifications'}
-			</button>
-		</svelte:boundary>
-	{/if}
-</div>
-
-<style>
-	.card {
-		padding: 1rem;
-	}
-	.err {
-		color: red;
-	}
-</style>
+				<Button type="button" disabled={isActive} onclick={handleNotificationActivation}>
+					{isActive ? 'Reminders Active ✅' : 'Enable Native Notifications'}
+				</Button>
+			</svelte:boundary>
+		{/if}
+	</Card.Content>
+</Card.Root>

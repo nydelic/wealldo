@@ -5,6 +5,7 @@
 	import { logout } from './logout.remote';
 	import { getLoggedInUser } from '$lib/queries/user.remote';
 	import { Button } from '$lib/components/ui/button';
+	import { ModeWatcher } from 'mode-watcher';
 
 	let { children }: LayoutProps = $props();
 
@@ -15,6 +16,8 @@
 		}
 	});
 </script>
+
+<ModeWatcher defaultMode="system" />
 
 <svelte:head>
 	<title>Nydelic Chores</title>

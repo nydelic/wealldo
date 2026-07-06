@@ -11,7 +11,7 @@
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import type { LayoutProps } from './$types';
-	import { CheckSquare, Trophy, History as HistoryIcon, Settings } from 'lucide-svelte';
+	import { CheckSquare, Trophy, History as HistoryIcon, Settings, ListTodo } from '@lucide/svelte';
 
 	let { children, params }: LayoutProps = $props();
 
@@ -22,7 +22,6 @@
 	let errorMessage = $state<string | null>(null);
 	let isTestUser = $state(false);
 
-	let basePath = $derived(resolve('/[store_id]', { store_id: params.store_id }));
 	const authPromise = getShortLivedToken();
 
 	onMount(async () => {
@@ -53,6 +52,7 @@
 
 	const navItems = [
 		{ path: '/[store_id]' as const, label: 'Chores', icon: CheckSquare },
+		{ path: '/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{ path: '/[store_id]/leaderboard' as const, label: 'Leaderboard', icon: Trophy },
 		{ path: '/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
 		{ path: '/[store_id]/settings' as const, label: 'Settings', icon: Settings }
@@ -125,14 +125,6 @@
 					</a>
 				{/each}
 			</nav>
-
-			{#if PUBLIC_VAPID_KEY !== 'disabled'}
-				<div class="mt-auto pt-4 border-t text-xs text-muted-foreground">
-					<span
-						>{isTestUser || import.meta.env.DEV ? 'Dev tools enabled' : 'Notifications ready'}</span
-					>
-				</div>
-			{/if}
 		</aside>
 
 		<!-- Main Content Area -->
@@ -169,7 +161,7 @@
 		</nav>
 
 		{#if isTestUser || import.meta.env.DEV}
-			<DevTools />
+			<DevTools showByDefault={isTestUser} />
 		{/if}
 	</div>
 {/if}

@@ -10,15 +10,16 @@
 	} from '$shared/store/nydelic-chores/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { type ChoreDefinition } from '$shared/store/nydelic-chores/types/chore-definition';
 	import { emitChoreMove } from './chores';
-	import { MoreVertical, Trash2, Info, CheckCircle2 } from 'lucide-svelte';
+	import { MoreVertical, Trash2, Info, CheckCircle2 } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import * as Sheet from '$lib/components/ui/sheet';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
+	import type { ChoreDefinition } from '$shared/store/nydelic-chores/schema';
 
 	const storeCtx = getStoreCtx();
 
@@ -44,15 +45,29 @@
 		detailedChoreId ? storeCtx.obfuscatedState().choreDefinitions[detailedChoreId] : null
 	);
 
+	let confirmCompleteChoreId: string | null = $state(null);
+	let confirmCompleteAssigneeName: string = $state('');
+
+	function handleCompleteClick(chore: ChoreDefinition) {
+		if (chore.assignee && userPlayerId !== chore.assignee) {
+			confirmCompleteChoreId = chore.id;
+			confirmCompleteAssigneeName = getPlayerDisplayName(
+				chore.assignee,
+				storeCtx.obfuscatedState()
+			);
+		} else {
+			complete(chore.id);
+		}
+	}
+
 	function showDetails(choreId: string) {
 		detailedChoreId = choreId;
 	}
 
+	let confirmDeleteChoreId: string | null = $state(null);
+
 	function deleteChore(choreId: string) {
-		if (!confirm('Delete this chore? This cannot be undone.')) {
-			return;
-		}
-		remove(choreId);
+		confirmDeleteChoreId = choreId;
 	}
 </script>
 
@@ -90,24 +105,87 @@
 						<p class="text-sm text-muted-foreground italic">No checklist items.</p>
 					{/if}
 				</div>
-
-				<div class="pt-6 mt-6 border-t">
-					<Button
-						variant="destructive"
-						class="w-full"
-						onclick={() => {
-							remove(detailedChore!.id);
-							detailedChoreId = null;
-						}}
-					>
-						<Trash2 class="w-4 h-4 mr-2" />
-						Delete Chore
-					</Button>
-				</div>
 			</div>
 		{/if}
 	</Sheet.Content>
 </Sheet.Root>
+
+<AlertDialog.Root
+	open={!!confirmCompleteChoreId}
+	onOpenChange={(open) => {
+		if (!open) confirmCompleteChoreId = null;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Confirm Completion</AlertDialog.Title>
+			<AlertDialog.Description>
+				This chore is assigned to <strong class="text-foreground"
+					>{confirmCompleteAssigneeName}</strong
+				>. Are you sure <strong>you</strong> completed it?
+				<br /><br />
+				By confirming, you will receive the points for completing this chore instead of them.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel
+				onclick={() => {
+					confirmCompleteChoreId = null;
+				}}
+			>
+				Cancel
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="default"
+				onclick={() => {
+					if (confirmCompleteChoreId) {
+						complete(confirmCompleteChoreId);
+						confirmCompleteChoreId = null;
+					}
+				}}
+			>
+				Yes, I did it
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<AlertDialog.Root
+	open={!!confirmDeleteChoreId}
+	onOpenChange={(open) => {
+		if (!open) confirmDeleteChoreId = null;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Are you absolutely sure?</AlertDialog.Title>
+			<AlertDialog.Description>
+				This action cannot be undone. This will permanently delete the chore.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel
+				onclick={() => {
+					confirmDeleteChoreId = null;
+				}}
+			>
+				Cancel
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="destructive"
+				onclick={() => {
+					if (confirmDeleteChoreId) {
+						remove(confirmDeleteChoreId);
+						confirmDeleteChoreId = null;
+						detailedChoreId = null;
+					}
+				}}
+			>
+				Delete
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
 
 <div class="space-y-8">
 	<section class="space-y-4">
@@ -128,7 +206,7 @@
 			<div class="space-y-3" data-testid="overdue-list">
 				{#each overdue as scheduled (scheduled.chore.id)}
 					<Card.Root class="border-destructive/50 bg-destructive/5">
-						<Card.Content class="p-4 flex flex-col sm:flex-row justify-between gap-4">
+						<Card.Content class="flex flex-col sm:flex-row justify-between gap-4">
 							<div class="space-y-1.5">
 								<h3 class="font-semibold leading-none">{scheduled.chore.name}</h3>
 								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -149,9 +227,9 @@
 							<div class="flex items-center gap-2 self-start sm:self-center">
 								<Button
 									size="sm"
-									variant="default"
+									variant={userPlayerId === scheduled.chore.assignee ? 'default' : 'secondary'}
 									data-testid={`complete-${scheduled.chore.id}`}
-									onclick={() => complete(scheduled.chore.id)}
+									onclick={() => handleCompleteClick(scheduled.chore)}
 								>
 									{#if userPlayerId === scheduled.chore.assignee}
 										Done
@@ -206,7 +284,7 @@
 			<div class="space-y-3" data-testid="upcoming-list">
 				{#each upcoming as scheduled (scheduled.chore.id)}
 					<Card.Root>
-						<Card.Content class="p-4 flex flex-col sm:flex-row justify-between gap-4">
+						<Card.Content class="flex flex-col sm:flex-row justify-between gap-4">
 							<div class="space-y-1.5">
 								<h3 class="font-semibold leading-none">{scheduled.chore.name}</h3>
 								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -224,9 +302,9 @@
 							<div class="flex items-center gap-2 self-start sm:self-center">
 								<Button
 									size="sm"
-									variant="default"
+									variant={userPlayerId === scheduled.chore.assignee ? 'default' : 'secondary'}
 									data-testid={`complete-${scheduled.chore.id}`}
-									onclick={() => complete(scheduled.chore.id)}
+									onclick={() => handleCompleteClick(scheduled.chore)}
 								>
 									{#if userPlayerId === scheduled.chore.assignee}
 										Done

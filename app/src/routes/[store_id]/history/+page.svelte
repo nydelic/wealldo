@@ -1,47 +1,17 @@
 <script lang="ts">
 	import History from '$lib/components/nydelic-chores/History.svelte';
+	import * as Card from '$lib/components/ui/card';
 </script>
 
-<section class="page-card">
-	<div class="copy">
-		<p class="eyebrow">History</p>
-		<h2>Recent completions</h2>
-		<p>Review what changed recently and who earned the points.</p>
-	</div>
-	<History />
-</section>
-
-<style>
-	.page-card {
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
-		padding: 1rem;
-		border-radius: 1.25rem;
-		background: rgba(255, 255, 255, 0.72);
-		border: 1px solid rgba(66, 54, 39, 0.1);
-		box-shadow: 0 12px 28px rgba(66, 54, 39, 0.08);
-	}
-	.copy {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-	.copy h2 {
-		margin: 0;
-		font-size: 1.15rem;
-	}
-	.copy p {
-		margin: 0;
-		color: rgba(66, 54, 39, 0.72);
-		font-size: 0.92rem;
-		line-height: 1.45;
-	}
-	.eyebrow {
-		text-transform: uppercase;
-		letter-spacing: 0.14em;
-		font-size: 0.68rem;
-		font-weight: 700;
-		color: rgba(130, 95, 49, 0.9);
-	}
-</style>
+<Card.Root>
+	<Card.Header>
+		<div class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-primary/80 mb-1">
+			History
+		</div>
+		<Card.Title class="text-xl font-bold">Recent completions</Card.Title>
+		<Card.Description>Review what changed recently and who earned the points.</Card.Description>
+	</Card.Header>
+	<Card.Content>
+		<History />
+	</Card.Content>
+</Card.Root>
