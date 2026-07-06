@@ -5,7 +5,7 @@
 
 <Card.Root>
 	<Card.Header>
-		<div class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-primary/80 mb-1">
+		<div class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-primary mb-1">
 			Leaderboard
 		</div>
 		<Card.Title class="text-xl font-bold">Household standings</Card.Title>

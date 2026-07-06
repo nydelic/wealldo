@@ -11,7 +11,7 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { MoreVertical, Trash2, Info, CheckCircle2 } from '@lucide/svelte';
+	import { MoreVertical, Trash2, Info, Check } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
@@ -47,16 +47,19 @@
 
 	let confirmCompleteChoreId: string | null = $state(null);
 	let confirmCompleteAssigneeName: string = $state('');
+	let confirmCompleteChore = $derived(
+		confirmCompleteChoreId
+			? storeCtx.obfuscatedState().choreDefinitions[confirmCompleteChoreId]
+			: null
+	);
 
 	function handleCompleteClick(chore: ChoreDefinition) {
+		confirmCompleteChoreId = chore.id;
 		if (chore.assignee && userPlayerId !== chore.assignee) {
-			confirmCompleteChoreId = chore.id;
 			confirmCompleteAssigneeName = getPlayerDisplayName(
 				chore.assignee,
 				storeCtx.obfuscatedState()
 			);
-		} else {
-			complete(chore.id);
 		}
 	}
 
@@ -84,26 +87,28 @@
 		</Sheet.Header>
 
 		{#if detailedChore}
-			<div class="mt-6 space-y-6">
-				<div class="space-y-2">
-					<h3 class="text-sm font-medium text-muted-foreground">Description</h3>
-					<p class="text-sm">{detailedChore.description || 'No description provided.'}</p>
-				</div>
+			<div class="grid flex-1 auto-rows-min gap-6 px-4">
+				<div class="mt-6 space-y-6">
+					<div class="space-y-2">
+						<h3 class="text-sm font-medium text-muted-foreground">Description</h3>
+						<p class="text-sm">{detailedChore.description || 'No description provided.'}</p>
+					</div>
 
-				<div class="space-y-3">
-					<h3 class="text-sm font-medium text-muted-foreground">Checklist</h3>
-					{#if detailedChore.checklist && detailedChore.checklist.length > 0}
-						<ul class="space-y-2">
-							{#each detailedChore.checklist as item, idx (idx)}
-								<li class="flex items-start gap-2 text-sm">
-									<CheckCircle2 class="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-									<span>{item}</span>
-								</li>
-							{/each}
-						</ul>
-					{:else}
-						<p class="text-sm text-muted-foreground italic">No checklist items.</p>
-					{/if}
+					<div class="space-y-3">
+						<h3 class="text-sm font-medium text-muted-foreground">Checklist</h3>
+						{#if detailedChore.checklist && detailedChore.checklist.length > 0}
+							<ul class="space-y-2">
+								{#each detailedChore.checklist as item, idx (idx)}
+									<li class="flex items-start gap-2 text-sm">
+										<Check class="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+										<span>{item}</span>
+									</li>
+								{/each}
+							</ul>
+						{:else}
+							<p class="text-sm text-muted-foreground italic">No checklist items.</p>
+						{/if}
+					</div>
 				</div>
 			</div>
 		{/if}
@@ -119,12 +124,34 @@
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Confirm Completion</AlertDialog.Title>
-			<AlertDialog.Description>
-				This chore is assigned to <strong class="text-foreground"
-					>{confirmCompleteAssigneeName}</strong
-				>. Are you sure <strong>you</strong> completed it?
-				<br /><br />
-				By confirming, you will receive the points for completing this chore instead of them.
+			<AlertDialog.Description class="space-y-4">
+				{#if confirmCompleteChore && confirmCompleteChore.assignee && userPlayerId !== confirmCompleteChore.assignee}
+					<p>
+						This chore is assigned to <strong class="text-foreground"
+							>{confirmCompleteAssigneeName}</strong
+						>. Are you sure <strong>you</strong> completed it?
+						<br /><br />
+						By confirming, you will receive the points for completing this chore instead of them.
+					</p>
+				{/if}
+
+				{#if confirmCompleteChore}
+					<div class="text-left space-y-3">
+						<h3 class="text-sm font-medium text-foreground">Did you do everything?</h3>
+						{#if confirmCompleteChore.checklist && confirmCompleteChore.checklist.length > 0}
+							<ul class="space-y-2">
+								{#each confirmCompleteChore.checklist as item, idx (idx)}
+									<li class="flex items-start gap-2 text-sm">
+										<Check class="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+										<span class="text-foreground">{item}</span>
+									</li>
+								{/each}
+							</ul>
+						{:else}
+							<p class="text-sm text-muted-foreground italic">No checklist items.</p>
+						{/if}
+					</div>
+				{/if}
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
@@ -206,15 +233,19 @@
 			<div class="space-y-3" data-testid="overdue-list">
 				{#each overdue as scheduled (scheduled.chore.id)}
 					<Card.Root class="border-destructive/50 bg-destructive/5">
-						<Card.Content class="flex flex-col sm:flex-row justify-between gap-4">
-							<div class="space-y-1.5">
-								<h3 class="font-semibold leading-none">{scheduled.chore.name}</h3>
+						<Card.Content class="flex flex-row items-center gap-4">
+							<button
+								class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-primary hover:bg-primary/10 flex items-center justify-center text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group"
+								aria-label="Complete {scheduled.chore.name}"
+								onclick={() => handleCompleteClick(scheduled.chore)}
+								data-testid={`complete-${scheduled.chore.id}`}
+							>
+								<Check class="w-8 h-8 opacity-20 group-hover:opacity-100 transition-opacity" />
+							</button>
+
+							<div class="flex-grow space-y-1.5 min-w-0">
+								<h3 class="font-semibold leading-none truncate">{scheduled.chore.name}</h3>
 								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-									<Badge
-										variant="outline"
-										class="font-normal text-destructive border-destructive/20"
-										>{scheduled.chore.points} pts</Badge
-									>
 									<span>due {formatDate(scheduled.dueAt as number)}</span>
 									<span class="px-1.5 py-0.5 rounded-md bg-background border"
 										>{getPlayerDisplayName(
@@ -222,21 +253,14 @@
 											storeCtx.obfuscatedState()
 										)}</span
 									>
+									<Badge
+										variant="outline"
+										class="font-normal text-destructive border-destructive/20"
+										>{scheduled.chore.points} pts</Badge
+									>
 								</div>
 							</div>
-							<div class="flex items-center gap-2 self-start sm:self-center">
-								<Button
-									size="sm"
-									variant={userPlayerId === scheduled.chore.assignee ? 'default' : 'secondary'}
-									data-testid={`complete-${scheduled.chore.id}`}
-									onclick={() => handleCompleteClick(scheduled.chore)}
-								>
-									{#if userPlayerId === scheduled.chore.assignee}
-										Done
-									{:else}
-										Complete
-									{/if}
-								</Button>
+							<div class="flex items-center gap-2 flex-shrink-0">
 								<DropdownMenu.Root>
 									<DropdownMenu.Trigger>
 										<Button variant="ghost" size="icon" class="h-8 w-8">
@@ -284,12 +308,19 @@
 			<div class="space-y-3" data-testid="upcoming-list">
 				{#each upcoming as scheduled (scheduled.chore.id)}
 					<Card.Root>
-						<Card.Content class="flex flex-col sm:flex-row justify-between gap-4">
-							<div class="space-y-1.5">
-								<h3 class="font-semibold leading-none">{scheduled.chore.name}</h3>
+						<Card.Content class="flex flex-row items-center gap-4">
+							<button
+								class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-primary hover:bg-primary/10 flex items-center justify-center text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group"
+								aria-label="Complete {scheduled.chore.name}"
+								onclick={() => handleCompleteClick(scheduled.chore)}
+								data-testid={`complete-${scheduled.chore.id}`}
+							>
+								<Check class="w-8 h-8 opacity-20 group-hover:opacity-100 transition-opacity" />
+							</button>
+
+							<div class="flex-grow space-y-1.5 min-w-0">
+								<h3 class="font-semibold leading-none truncate">{scheduled.chore.name}</h3>
 								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-									<Badge variant="secondary" class="font-normal">{scheduled.chore.points} pts</Badge
-									>
 									<span>due {formatDate(scheduled.dueAt as number)}</span>
 									<span class="px-1.5 py-0.5 rounded-md bg-muted"
 										>{getPlayerDisplayName(
@@ -297,21 +328,11 @@
 											storeCtx.obfuscatedState()
 										)}</span
 									>
+									<Badge variant="secondary" class="font-normal">{scheduled.chore.points} pts</Badge
+									>
 								</div>
 							</div>
-							<div class="flex items-center gap-2 self-start sm:self-center">
-								<Button
-									size="sm"
-									variant={userPlayerId === scheduled.chore.assignee ? 'default' : 'secondary'}
-									data-testid={`complete-${scheduled.chore.id}`}
-									onclick={() => handleCompleteClick(scheduled.chore)}
-								>
-									{#if userPlayerId === scheduled.chore.assignee}
-										Done
-									{:else}
-										Complete
-									{/if}
-								</Button>
+							<div class="flex items-center gap-2 flex-shrink-0">
 								<DropdownMenu.Root>
 									<DropdownMenu.Trigger>
 										<Button variant="ghost" size="icon" class="h-8 w-8">

@@ -17,11 +17,6 @@
 </script>
 
 <div class="space-y-4">
-	<div>
-		<h2 class="text-xl font-bold">Recent activity</h2>
-		<p class="text-sm text-muted-foreground">Latest completions and household updates.</p>
-	</div>
-
 	{#if historyEvents.length === 0}
 		<Card.Root class="bg-muted/30 border-dashed">
 			<Card.Content class="p-6 text-center text-muted-foreground">No recent activity.</Card.Content>

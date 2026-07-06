@@ -67,7 +67,9 @@
 	}
 </script>
 
-<div class="fixed top-4 right-4 z-[1000] text-white rounded overflow-hidden">
+<div
+	class="fixed top-4 right-4 z-[1000] text-white rounded overflow-hidden opacity-25 hover:opacity-100"
+>
 	<button class="bg-[#2c2c2c] border-none py-2 px-4 w-[200px] text-left" onclick={toggle}
 		>Dev Tools v</button
 	>

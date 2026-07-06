@@ -2,6 +2,7 @@
 	import { PUBLIC_NUFS_SOCKET_URL, PUBLIC_VAPID_KEY } from '$env/static/public';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { setupSocket, setupStore } from '@nufs/client-svelte';
 	import DevTools from '$lib/components/nydelic-chores/dev-tools/DevTools.svelte';
@@ -10,7 +11,17 @@
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import type { LayoutProps } from './$types';
-	import { CheckSquare, Trophy, History as HistoryIcon, Settings, ListTodo } from '@lucide/svelte';
+	import {
+		CheckSquare,
+		Trophy,
+		History as HistoryIcon,
+		Settings,
+		ListTodo,
+		ChevronDown,
+		Home
+	} from '@lucide/svelte';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import { getActiveStores } from '../activeStores.remote';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 
 	let { children, params }: LayoutProps = $props();
@@ -83,11 +94,40 @@
 		<header
 			class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b px-4 py-3 flex items-center justify-between"
 		>
-			<div>
-				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary/80">
+			<div class="flex-1 min-w-0 mr-4">
+				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary truncate">
 					Good {roughTimeOfDay}, {userPlayerName}!
 				</p>
-				<h1 class="text-xl font-bold leading-tight">Chores</h1>
+				{#await getActiveStores() then stores}
+					{@const currentStore = stores.find((s) => s.storeId === params.store_id)}
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger class="flex items-center gap-1.5 group w-full text-left">
+							<h1 class="text-xl font-bold leading-tight truncate">
+								{currentStore?.name || 'Chores'}
+							</h1>
+							<ChevronDown class="w-4 h-4 text-muted-foreground" />
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content align="start" class="w-56">
+							<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
+							<DropdownMenu.Separator />
+							{#each stores as store (store.storeId)}
+								{#if store.storeId !== params.store_id}
+									<DropdownMenu.Item
+										onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
+									>
+										{store.name || store.storeId}
+									</DropdownMenu.Item>
+								{/if}
+							{/each}
+							<DropdownMenu.Separator />
+							<DropdownMenu.Item onclick={() => goto(resolve('/'))}>
+								<Home class="w-4 h-4 mr-2" /> Back to Home
+							</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				{:catch}
+					<h1 class="text-xl font-bold leading-tight">Chores</h1>
+				{/await}
 			</div>
 			{#if PUBLIC_VAPID_KEY !== 'disabled'}
 				<div
@@ -102,10 +142,43 @@
 			class="hidden md:flex flex-col w-64 border-r bg-muted/20 min-h-screen p-4 sticky top-0 h-screen"
 		>
 			<div class="mb-8">
-				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary/80 mb-1">
+				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary mb-1">
 					Good {roughTimeOfDay}, {userPlayerName}!
 				</p>
-				<h1 class="text-3xl font-bold tracking-tight">Chores</h1>
+				{#await getActiveStores() then stores}
+					{@const currentStore = stores.find((s) => s.storeId === params.store_id)}
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger
+							class="flex items-center gap-2 group w-full text-left rounded-md hover:bg-muted/50 p-1 -ml-1 transition-colors"
+						>
+							<h1 class="text-3xl font-bold tracking-tight truncate">
+								{currentStore?.name || 'Chores'}
+							</h1>
+							<ChevronDown
+								class="w-5 h-5 text-muted-foreground opacity-50 group-hover:opacity-100 transition-opacity flex-shrink-0"
+							/>
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content align="start" class="w-56">
+							<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
+							<DropdownMenu.Separator />
+							{#each stores as store (store.storeId)}
+								{#if store.storeId !== params.store_id}
+									<DropdownMenu.Item
+										onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
+									>
+										{store.name || store.storeId}
+									</DropdownMenu.Item>
+								{/if}
+							{/each}
+							<DropdownMenu.Separator />
+							<DropdownMenu.Item onclick={() => goto(resolve('/'))}>
+								<Home class="w-4 h-4 mr-2" /> Back to Home
+							</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				{:catch}
+					<h1 class="text-3xl font-bold tracking-tight">Chores</h1>
+				{/await}
 				<p class="text-xs text-muted-foreground mt-2">Manage your household chores.</p>
 			</div>
 
