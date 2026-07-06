@@ -2,7 +2,7 @@
 	"name": "@nydelic/app",
 	"type": "module",
 	"scripts": {
-		"start": "vite preview --host 0.0.0.0",
+		"start": "HOST=0.0.0.0 node build/index.js",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
@@ -55,6 +55,7 @@
 	"dependencies": {
 		"@nufs/client-svelte": "file:../nufs-client-svelte-0.0.1.tgz",
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
+		"@sveltejs/adapter-node": "^5.5.7",
 		"ajv": "^8.20.0",
 		"bcryptjs": "catalog:",
 		"jsonwebtoken": "catalog:",
