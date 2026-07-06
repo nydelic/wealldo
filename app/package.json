@@ -2,6 +2,7 @@
 	"name": "@nydelic/app",
 	"type": "module",
 	"scripts": {
+		"start": "vite preview",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
