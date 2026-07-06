@@ -3,9 +3,6 @@ packages:
   - server
   - shared
 
-allowBuilds:
-  better-sqlite3: true
-
 catalog:
   '@types/jsonwebtoken': ^9.0.10
   '@types/lodash': ^4.17.24

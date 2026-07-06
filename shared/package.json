@@ -7,7 +7,6 @@
 		"check:watch": "tsc -b --watch"
 	},
 	"devDependencies": {
-		"@types/better-sqlite3": "^7.6.13",
 		"@types/jsonwebtoken": "catalog:",
 		"@types/pg": "catalog:",
 		"@types/web-push": "^3.6.4",
@@ -16,7 +15,6 @@
 	},
 	"dependencies": {
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
-		"better-sqlite3": "^12.11.1",
 		"jsonwebtoken": "catalog:",
 		"kysely": "catalog:",
 		"pg": "catalog:",
