@@ -3,6 +3,7 @@ import { v4 as uuid } from 'uuid';
 import type { ChoreDefinition } from '$shared/store/nydelic-chores/types/chore-definition';
 import { mutAddChore } from '../mutators/mutAddChore';
 import { isExistingChoreList } from '../validators/isExistingChoreList';
+import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { isValidPoints } from '../validators/isValidPoints';
 import { isValidRecurrence } from '../validators/isValidRecurrence';
 import { getLowestRankingPlayer } from '$shared/store/nydelic-chores/aggregators/getLowestRankingPlayer';
@@ -11,6 +12,7 @@ import type { NydelicStores } from '$shared/store/nydelic-store-map';
 export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores', 'create-chore'>(
 	'create-chore',
 	async ({ validateCommand, commandData, mut, meta, state }) => {
+		validateCommand(isPlayerJoined(meta.playerId));
 		validateCommand(isValidPoints(commandData.points));
 		validateCommand(isValidRecurrence(commandData.recurrence));
 		if (commandData.listId) {
@@ -28,7 +30,7 @@ export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 			recurrence: commandData.recurrence,
 			anchorDate: commandData.anchorDate ?? Date.now(),
 			lastCompletedAt: null,
-			createdBy: meta.playerId,
+			createdBy: meta.playerId as string,
 			assignee: lowestRankingPlayer.playerId,
 			checklist: commandData.checklist ?? null
 		};

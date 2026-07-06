@@ -36,6 +36,19 @@ export async function seed(db: Kysely<DB>): Promise<void> {
 
 	const generatedStore = generateStore(users);
 
+	generatedStore.initial.player = {
+		'player-1': {
+			user: user1Id,
+			displayName: 'Playwright 1',
+			points: 0
+		},
+		'player-2': {
+			user: user2Id,
+			displayName: 'Playwright 2',
+			points: 0
+		}
+	};
+
 	// Use a fixed "now" basis so seeded due-dates are reproducible.
 	const now = 1767090000000;
 

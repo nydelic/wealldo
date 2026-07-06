@@ -9,7 +9,9 @@ export type NydelicStores = ValidateStores<{
 		'obfuscated-state': ObfuscatedStoreStateChores;
 		'command-map': StoreCommandMapChores;
 		meta: {
-			playerId: string;
+			playerId: string | null;
+			userId: string;
+			storeId: string;
 		};
 		'validated-user': {
 			username: string;

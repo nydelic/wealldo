@@ -9,6 +9,8 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
+
 export type Json = JsonValue;
 
 export type JsonArray = JsonValue[];
@@ -29,6 +31,8 @@ export interface Store {
   created_at: Generated<Timestamp>;
   data: Json;
   id: Generated<string>;
+  invite_expires_at: Int8 | null;
+  invite_token: string | null;
   name: Generated<string>;
   store_type_id: StoreTypeId;
 }

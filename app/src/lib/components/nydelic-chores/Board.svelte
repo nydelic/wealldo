@@ -2,6 +2,18 @@
 	import ChoreBoard from './ChoreBoard.svelte';
 	import ChoreForm from './ChoreForm.svelte';
 	import ChoreLists from './ChoreLists.svelte';
+	import ChooseNickname from './ChooseNickname.svelte';
+	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
+	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
+
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+
+	const storeCtx = getStoreCtx();
+
+	let userPlayerId = $derived(
+		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
+	);
 
 	let isCreateOpen = $state(false);
 
@@ -14,42 +26,65 @@
 	}
 </script>
 
-<section class="overview">
-	<section class="panel panel-primary">
-		<div class="panel-copy">
-			<p class="eyebrow">Main</p>
-			<h2>Upcoming and overdue chores</h2>
-			<p>Keep the day moving with the chores that need attention now.</p>
-		</div>
-		<div class="panel-actions">
-			<button type="button" class="action-button" onclick={openCreateForm}>Add chore</button>
-		</div>
-		<ChoreBoard />
-		{#if isCreateOpen}
-			<div class="create-sheet" role="dialog" aria-modal="true" aria-label="Create chore">
-				<div class="sheet-header">
-					<div>
-						<p class="eyebrow">Add</p>
-						<h3>New chore</h3>
-					</div>
-					<button type="button" class="ghost-button" onclick={closeCreateForm}>Close</button>
-				</div>
-				<ChoreForm />
+{#if !userPlayerId}
+	<ChooseNickname />
+{:else}
+	<section class="overview">
+		<section class="panel panel-primary">
+			<div class="panel-copy">
+				<p class="eyebrow">Main</p>
+				<h2>Upcoming and overdue chores</h2>
+				<p>Keep the day moving with the chores that need attention now.</p>
 			</div>
-		{/if}
-	</section>
+			<div class="panel-actions">
+				<button type="button" class="action-button" onclick={openCreateForm}>Add chore</button>
+			</div>
+			<ChoreBoard />
+			{#if isCreateOpen}
+				<div class="create-sheet" role="dialog" aria-modal="true" aria-label="Create chore">
+					<div class="sheet-header">
+						<div>
+							<p class="eyebrow">Add</p>
+							<h3>New chore</h3>
+						</div>
+						<button type="button" class="ghost-button" onclick={closeCreateForm}>Close</button>
+					</div>
+					<ChoreForm />
+				</div>
+			{/if}
+		</section>
 
-	<section class="panel">
-		<div class="panel-copy">
-			<p class="eyebrow">Manage</p>
-			<h2>Chore setup</h2>
-			<p>Create chores and keep the lists tidy without leaving the main flow.</p>
-		</div>
-		<div class="manage-grid">
-			<ChoreLists />
-		</div>
+		{#if Object.keys(storeCtx.obfuscatedState().player).length === 1}
+			<section class="panel">
+				<div class="panel-copy">
+					<p class="eyebrow">Invite</p>
+					<h2>Invite your flatmates</h2>
+					<p>
+						It's more fun together! Head to the settings page to generate and share an invite link.
+					</p>
+				</div>
+				<div class="panel-actions">
+					<a
+						href={resolve('/[store_id]/settings', { store_id: page.params.store_id })}
+						class="action-button"
+						style="text-decoration: none;">Go to Settings</a
+					>
+				</div>
+			</section>
+		{/if}
+
+		<section class="panel">
+			<div class="panel-copy">
+				<p class="eyebrow">Manage</p>
+				<h2>Chore setup</h2>
+				<p>Create chores and keep the lists tidy without leaving the main flow.</p>
+			</div>
+			<div class="manage-grid">
+				<ChoreLists />
+			</div>
+		</section>
 	</section>
-</section>
+{/if}
 
 <style>
 	.overview {

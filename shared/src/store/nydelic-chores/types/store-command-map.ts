@@ -70,4 +70,15 @@ export interface StoreCommandMap {
 			listId: string;
 		};
 	};
+
+	/** Set or update the player's nickname. */
+	'join-project': {
+		data: {
+			nickname: string;
+		};
+	};
+	/** Leave the current project. */
+	'leave-project': {
+		data: {};
+	};
 }
