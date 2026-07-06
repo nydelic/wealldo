@@ -11,11 +11,9 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { MoreVertical, Trash2, Info, Check, Bell } from '@lucide/svelte';
+	import { Bell, Check } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import * as Sheet from '$lib/components/ui/sheet';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
@@ -32,17 +30,8 @@
 		emitChoreMove(storeCtx, { id: 'complete-chore', data: { choreId } });
 	}
 
-	function remove(choreId: string) {
-		emitChoreMove(storeCtx, { id: 'delete-chore', data: { choreId } });
-	}
-
 	let userPlayerId = $derived(
 		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
-	);
-
-	let detailedChoreId: string | null = $state(null);
-	let detailedChore = $derived(
-		detailedChoreId ? storeCtx.obfuscatedState().choreDefinitions[detailedChoreId] : null
 	);
 
 	let confirmCompleteChoreId: string | null = $state(null);
@@ -62,58 +51,7 @@
 			);
 		}
 	}
-
-	function showDetails(choreId: string) {
-		detailedChoreId = choreId;
-	}
-
-	let confirmDeleteChoreId: string | null = $state(null);
-
-	function deleteChore(choreId: string) {
-		confirmDeleteChoreId = choreId;
-	}
 </script>
-
-<Sheet.Root
-	open={!!detailedChoreId}
-	onOpenChange={(open) => {
-		if (!open) detailedChoreId = null;
-	}}
->
-	<Sheet.Content class="sm:max-w-md overflow-y-auto">
-		<Sheet.Header>
-			<Sheet.Title>{detailedChore?.name}</Sheet.Title>
-			<Sheet.Description>Chore details and checklist</Sheet.Description>
-		</Sheet.Header>
-
-		{#if detailedChore}
-			<div class="grid flex-1 auto-rows-min gap-6 px-4">
-				<div class="mt-6 space-y-6">
-					<div class="space-y-2">
-						<h3 class="text-sm font-medium text-muted-foreground">Description</h3>
-						<p class="text-sm">{detailedChore.description || 'No description provided.'}</p>
-					</div>
-
-					<div class="space-y-3">
-						<h3 class="text-sm font-medium text-muted-foreground">Checklist</h3>
-						{#if detailedChore.checklist && detailedChore.checklist.length > 0}
-							<ul class="space-y-2">
-								{#each detailedChore.checklist as item, idx (idx)}
-									<li class="flex items-start gap-2 text-sm">
-										<Check class="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-										<span>{item}</span>
-									</li>
-								{/each}
-							</ul>
-						{:else}
-							<p class="text-sm text-muted-foreground italic">No checklist items.</p>
-						{/if}
-					</div>
-				</div>
-			</div>
-		{/if}
-	</Sheet.Content>
-</Sheet.Root>
 
 <AlertDialog.Root
 	open={!!confirmCompleteChoreId}
@@ -137,6 +75,11 @@
 
 				{#if confirmCompleteChore}
 					<div class="text-left space-y-3">
+						{#if confirmCompleteChore.description}
+							<p class="text-sm text-muted-foreground whitespace-pre-wrap">
+								{confirmCompleteChore.description}
+							</p>
+						{/if}
 						<h3 class="text-sm font-medium text-foreground">Did you do everything?</h3>
 						{#if confirmCompleteChore.checklist && confirmCompleteChore.checklist.length > 0}
 							<ul class="space-y-2">
@@ -172,43 +115,6 @@
 				}}
 			>
 				Yes, I did it
-			</AlertDialog.Action>
-		</AlertDialog.Footer>
-	</AlertDialog.Content>
-</AlertDialog.Root>
-
-<AlertDialog.Root
-	open={!!confirmDeleteChoreId}
-	onOpenChange={(open) => {
-		if (!open) confirmDeleteChoreId = null;
-	}}
->
-	<AlertDialog.Content>
-		<AlertDialog.Header>
-			<AlertDialog.Title>Are you absolutely sure?</AlertDialog.Title>
-			<AlertDialog.Description>
-				This action cannot be undone. This will permanently delete the chore.
-			</AlertDialog.Description>
-		</AlertDialog.Header>
-		<AlertDialog.Footer>
-			<AlertDialog.Cancel
-				onclick={() => {
-					confirmDeleteChoreId = null;
-				}}
-			>
-				Cancel
-			</AlertDialog.Cancel>
-			<AlertDialog.Action
-				variant="destructive"
-				onclick={() => {
-					if (confirmDeleteChoreId) {
-						remove(confirmDeleteChoreId);
-						confirmDeleteChoreId = null;
-						detailedChoreId = null;
-					}
-				}}
-			>
-				Delete
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
@@ -260,48 +166,30 @@
 									>
 								</div>
 							</div>
-							<div class="flex items-center gap-2 flex-shrink-0">
-								<DropdownMenu.Root>
-									<DropdownMenu.Trigger>
-										<Button variant="ghost" size="icon" class="h-8 w-8">
-											<MoreVertical class="h-4 w-4" />
-										</Button>
-									</DropdownMenu.Trigger>
-									<DropdownMenu.Content align="end">
-										<DropdownMenu.Item onclick={() => showDetails(scheduled.chore.id)}>
-											<Info class="mr-2 h-4 w-4" />
-											Details
-										</DropdownMenu.Item>
-										{#if scheduled.chore.assignee && scheduled.chore.assignee !== userPlayerId}
-											<DropdownMenu.Item
-												onclick={() => {
-													emitChoreMove(storeCtx, {
-														id: 'annoy-player',
-														data: {
-															targetPlayerId: scheduled.chore.assignee as string,
-															choreId: scheduled.chore.id
-														}
-													});
-												}}
-											>
-												<Bell class="mr-2 h-4 w-4" />
-												Annoy {getPlayerDisplayName(
-													scheduled.chore.assignee,
-													storeCtx.obfuscatedState()
-												)}
-											</DropdownMenu.Item>
-										{/if}
-										<DropdownMenu.Separator />
-										<DropdownMenu.Item
-											class="text-destructive focus:text-destructive"
-											onclick={() => deleteChore(scheduled.chore.id)}
-										>
-											<Trash2 class="mr-2 h-4 w-4" />
-											Delete
-										</DropdownMenu.Item>
-									</DropdownMenu.Content>
-								</DropdownMenu.Root>
-							</div>
+							{#if scheduled.chore.assignee && scheduled.chore.assignee !== userPlayerId}
+								<div class="flex items-center gap-2 flex-shrink-0">
+									<Button
+										variant="ghost"
+										size="icon"
+										class="h-8 w-8 text-muted-foreground hover:text-foreground"
+										onclick={() => {
+											emitChoreMove(storeCtx, {
+												id: 'annoy-player',
+												data: {
+													targetPlayerId: scheduled.chore.assignee as string,
+													choreId: scheduled.chore.id
+												}
+											});
+										}}
+										aria-label={`Annoy ${getPlayerDisplayName(
+											scheduled.chore.assignee,
+											storeCtx.obfuscatedState()
+										)}`}
+									>
+										<Bell class="h-4 w-4" />
+									</Button>
+								</div>
+							{/if}
 						</Card.Content>
 					</Card.Root>
 				{/each}
@@ -350,29 +238,6 @@
 									<Badge variant="secondary" class="font-normal">{scheduled.chore.points} pts</Badge
 									>
 								</div>
-							</div>
-							<div class="flex items-center gap-2 flex-shrink-0">
-								<DropdownMenu.Root>
-									<DropdownMenu.Trigger>
-										<Button variant="ghost" size="icon" class="h-8 w-8">
-											<MoreVertical class="h-4 w-4" />
-										</Button>
-									</DropdownMenu.Trigger>
-									<DropdownMenu.Content align="end">
-										<DropdownMenu.Item onclick={() => showDetails(scheduled.chore.id)}>
-											<Info class="mr-2 h-4 w-4" />
-											Details
-										</DropdownMenu.Item>
-										<DropdownMenu.Separator />
-										<DropdownMenu.Item
-											class="text-destructive focus:text-destructive"
-											onclick={() => deleteChore(scheduled.chore.id)}
-										>
-											<Trash2 class="mr-2 h-4 w-4" />
-											Delete
-										</DropdownMenu.Item>
-									</DropdownMenu.Content>
-								</DropdownMenu.Root>
 							</div>
 						</Card.Content>
 					</Card.Root>

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import type { Recurrence, RecurrenceKind } from '$shared/store/nydelic-chores/types/recurrence';
+	import type { ChoreDefinition } from '$shared/store/nydelic-chores/types/chore-definition';
 	import { emitChoreMove } from './chores';
-	import { X, Plus } from '@lucide/svelte';
+	import { X, Plus, Save } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
@@ -11,13 +12,18 @@
 
 	const storeCtx = getStoreCtx();
 
-	let name = $state('');
-	let description = $state('');
-	let checklist = $state<string[]>([]);
-	let points = $state(1);
-	let listId = $state<string>('');
-	let recurrenceKind = $state<RecurrenceKind>('weekly');
-	let interval = $state(1);
+	let { chore, onsubmit: onsubmitCb }: { chore?: ChoreDefinition; onsubmit?: () => void } =
+		$props();
+
+	let name = $state(chore?.name ?? '');
+	let description = $state(chore?.description ?? '');
+	let checklist = $state<string[]>(chore?.checklist ? [...chore.checklist] : []);
+	let points = $state(chore?.points ?? 1);
+	let listId = $state<string>(chore?.listId ?? '');
+	let recurrenceKind = $state<RecurrenceKind>(chore?.recurrence.kind ?? 'weekly');
+	let interval = $state(
+		chore?.recurrence.kind !== 'none' && chore?.recurrence.interval ? chore.recurrence.interval : 1
+	);
 
 	const lists = $derived(Object.values(storeCtx.obfuscatedState().choreLists));
 
@@ -39,24 +45,49 @@
 		if (!name.trim()) {
 			return;
 		}
-		emitChoreMove(storeCtx, {
-			id: 'create-chore',
-			data: {
-				name: name.trim(),
-				description: description.trim(),
-				points,
-				listId: listId === '' ? null : listId,
-				recurrence: buildRecurrence(),
-				checklist: checklist.length > 0 ? checklist : null
-			}
-		});
-		name = '';
-		description = '';
-		points = 1;
-		listId = '';
-		recurrenceKind = 'weekly';
-		interval = 1;
-		checklist = [];
+
+		if (chore) {
+			emitChoreMove(storeCtx, {
+				id: 'update-chore',
+				data: {
+					choreId: chore.id,
+					patch: {
+						name: name.trim(),
+						description: description.trim(),
+						points,
+						listId: listId === '' ? null : listId,
+						recurrence: buildRecurrence(),
+						checklist: checklist.length > 0 ? checklist : null
+					}
+				}
+			});
+		} else {
+			emitChoreMove(storeCtx, {
+				id: 'create-chore',
+				data: {
+					name: name.trim(),
+					description: description.trim(),
+					points,
+					listId: listId === '' ? null : listId,
+					recurrence: buildRecurrence(),
+					checklist: checklist.length > 0 ? checklist : null
+				}
+			});
+		}
+
+		if (!chore) {
+			name = '';
+			description = '';
+			points = 1;
+			listId = '';
+			recurrenceKind = 'weekly';
+			interval = 1;
+			checklist = [];
+		}
+
+		if (onsubmitCb) {
+			onsubmitCb();
+		}
 	}
 
 	function removeChecklistItem(idx: number) {
@@ -66,8 +97,10 @@
 
 <Card.Root>
 	<Card.Header>
-		<Card.Title>Add a chore</Card.Title>
-		<Card.Description>Create a new task for the household.</Card.Description>
+		<Card.Title>{chore ? 'Edit chore' : 'Add a chore'}</Card.Title>
+		<Card.Description>
+			{chore ? 'Update the task details.' : 'Create a new task for the household.'}
+		</Card.Description>
 	</Card.Header>
 	<form onsubmit={submit} data-testid="chore-form">
 		<Card.Content class="space-y-4">
@@ -187,8 +220,13 @@
 		</Card.Content>
 		<Card.Footer class="justify-end">
 			<Button type="submit" data-testid="chore-submit" class="w-full sm:w-auto">
-				<Plus class="w-4 h-4 mr-2" />
-				Add chore
+				{#if chore}
+					<Save class="w-4 h-4 mr-2" />
+					Save changes
+				{:else}
+					<Plus class="w-4 h-4 mr-2" />
+					Add chore
+				{/if}
 			</Button>
 		</Card.Footer>
 	</form>

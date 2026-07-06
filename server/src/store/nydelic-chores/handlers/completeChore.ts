@@ -7,6 +7,7 @@ import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { sendNotification } from '$server/notifications/sendNotification';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
+import { syncChoreReminders } from '../sideEffects/syncChoreReminders';
 
 export const completeChore = createCommandHandler<
 	NydelicStores,
@@ -44,6 +45,8 @@ export const completeChore = createCommandHandler<
 				);
 			}
 		}
+
+		await syncChoreReminders(meta.storeId, chore.id, state.current);
 	} catch (error) {
 		console.error('Failed to send reminder after chore completion:', error);
 	}

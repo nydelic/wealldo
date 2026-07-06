@@ -34,7 +34,7 @@
 	let connected = $state(false);
 	let errorMessage = $state<string | null>(null);
 	let isTestUser = $state(false);
-	
+
 	const push = useNotifications();
 	let bannerDismissed = $state(true); // default to true to prevent hydration mismatch, set in onMount
 
@@ -48,7 +48,7 @@
 				connected = true;
 			});
 			isTestUser = localStorage.getItem('test_user') === '1';
-			
+
 			// Notifications Banner logic
 			push.init();
 			bannerDismissed = localStorage.getItem('notifications_banner_dismissed') === '1';
@@ -212,23 +212,29 @@
 		<!-- Main Content Area -->
 		<main class="flex-1 flex flex-col w-full min-w-0 max-w-4xl mx-auto p-4 md:p-6 lg:p-8">
 			{#if !bannerDismissed && !push.isSubscribed && push.status !== 'granted'}
-				<div class="mb-6 rounded-lg bg-primary/10 border border-primary/20 p-4 flex items-start gap-4">
+				<div
+					class="mb-6 rounded-lg bg-primary/10 border border-primary/20 p-4 flex items-start gap-4"
+				>
 					<div class="p-2 bg-primary/20 rounded-full text-primary shrink-0">
 						<BellRing class="w-5 h-5" />
 					</div>
 					<div class="flex-1">
 						<h3 class="font-semibold text-sm text-foreground">Turn on Notifications</h3>
 						<p class="text-xs text-muted-foreground mt-1 mb-3">
-							Never miss a chore and get annoyed by your roommates! Enable notifications to stay up to date.
+							Never miss a chore and get annoyed by your roommates! Enable notifications to stay up
+							to date.
 						</p>
 						<div class="flex gap-2">
-							<a href={resolve('/[store_id]/settings', { store_id: params.store_id })} class="text-xs font-medium bg-primary text-primary-foreground px-3 py-1.5 rounded-md hover:bg-primary/90 transition-colors">
+							<a
+								href={resolve('/[store_id]/settings', { store_id: params.store_id })}
+								class="text-xs font-medium bg-primary text-primary-foreground px-3 py-1.5 rounded-md hover:bg-primary/90 transition-colors"
+							>
 								Go to Settings
 							</a>
 						</div>
 					</div>
-					<button 
-						class="text-muted-foreground hover:text-foreground p-1 shrink-0" 
+					<button
+						class="text-muted-foreground hover:text-foreground p-1 shrink-0"
 						aria-label="Dismiss"
 						onclick={() => {
 							bannerDismissed = true;

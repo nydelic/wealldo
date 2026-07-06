@@ -27,6 +27,17 @@ export type StoreTypeId = "nydelic-chores";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface ChoreReminder {
+  chore_id: string;
+  created_at: Generated<Timestamp>;
+  id: Generated<string>;
+  message: string;
+  sent_at: Timestamp | null;
+  store_id: string;
+  trigger_at: Timestamp;
+  user_id: string;
+}
+
 export interface Store {
   created_at: Generated<Timestamp>;
   data: Json;
@@ -58,6 +69,7 @@ export interface UserStore {
 }
 
 export interface DB {
+  chore_reminder: ChoreReminder;
   store: Store;
   user: User;
   user_push_subscription: UserPushSubscription;

@@ -11,7 +11,7 @@
 
 	const storeCtx = getStoreCtx();
 	const entries = $derived(getLeaderboard(storeCtx.obfuscatedState()));
-	
+
 	let notifiableUsers: string[] = $state([]);
 	let loading = $state(true);
 

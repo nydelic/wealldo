@@ -6,13 +6,17 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Trash2 } from '@lucide/svelte';
+	import * as Dialog from '$lib/components/ui/dialog';
+	import { Trash2, Pencil } from '@lucide/svelte';
+	import ChoreForm from './ChoreForm.svelte';
 
 	const storeCtx = getStoreCtx();
 
 	let newListName = $state('');
 	let newListDescription = $state('');
 	let deleteListId = $state<string | null>(null);
+	let editChoreId = $state<string | null>(null);
+	let deleteChoreId = $state<string | null>(null);
 
 	const groups = $derived(getChoresByList(storeCtx.obfuscatedState()));
 
@@ -31,6 +35,10 @@
 
 	function deleteList(listId: string) {
 		emitChoreMove(storeCtx, { id: 'delete-chore-list', data: { listId } });
+	}
+
+	function deleteChore(choreId: string) {
+		emitChoreMove(storeCtx, { id: 'delete-chore', data: { choreId } });
 	}
 </script>
 
@@ -84,11 +92,31 @@
 					{#if group.chores.length > 0}
 						<ul class="space-y-1 text-sm text-muted-foreground">
 							{#each group.chores as chore (chore.id)}
-								<li class="flex items-center gap-2">
+								<li class="flex items-center gap-2 group">
 									<div class="w-1.5 h-1.5 rounded-full bg-muted-foreground/30 shrink-0"></div>
-									<span class="text-foreground">{chore.name}</span>
+									<span class="text-foreground flex-1">{chore.name}</span>
 									<span class="text-muted-foreground/70 text-xs shrink-0">({chore.points} pts)</span
 									>
+									<div class="flex items-center shrink-0">
+										<Button
+											variant="ghost"
+											size="icon"
+											class="h-8 w-8 text-muted-foreground hover:text-foreground"
+											onclick={() => (editChoreId = chore.id)}
+											aria-label="Edit chore"
+										>
+											<Pencil class="w-4 h-4" />
+										</Button>
+										<Button
+											variant="ghost"
+											size="icon"
+											class="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+											onclick={() => (deleteChoreId = chore.id)}
+											aria-label="Delete chore"
+										>
+											<Trash2 class="w-4 h-4" />
+										</Button>
+									</div>
 								</li>
 							{/each}
 						</ul>
@@ -125,4 +153,47 @@
 			</AlertDialog.Footer>
 		</AlertDialog.Content>
 	</AlertDialog.Root>
+
+	<AlertDialog.Root
+		open={!!deleteChoreId}
+		onOpenChange={(o) => {
+			if (!o) deleteChoreId = null;
+		}}
+	>
+		<AlertDialog.Content>
+			<AlertDialog.Header>
+				<AlertDialog.Title>Delete chore?</AlertDialog.Title>
+				<AlertDialog.Description
+					>Are you sure you want to delete this chore? This action cannot be undone.</AlertDialog.Description
+				>
+			</AlertDialog.Header>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+				<AlertDialog.Action
+					class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+					onclick={() => {
+						if (deleteChoreId) deleteChore(deleteChoreId);
+						deleteChoreId = null;
+					}}>Delete</AlertDialog.Action
+				>
+			</AlertDialog.Footer>
+		</AlertDialog.Content>
+	</AlertDialog.Root>
+
+	<Dialog.Root
+		open={!!editChoreId}
+		onOpenChange={(o) => {
+			if (!o) editChoreId = null;
+		}}
+	>
+		<Dialog.Content class="sm:max-w-md p-0 border-none bg-transparent shadow-none">
+			<Dialog.Title class="sr-only">Edit Chore</Dialog.Title>
+			{#if editChoreId}
+				<ChoreForm
+					chore={storeCtx.obfuscatedState().choreDefinitions[editChoreId]}
+					onsubmit={() => (editChoreId = null)}
+				/>
+			{/if}
+		</Dialog.Content>
+	</Dialog.Root>
 </section>
