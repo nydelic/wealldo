@@ -92,11 +92,10 @@ export class GenericStorePage<
 
 	async subscribe(storeId: string) {
 		await this.page.goto('/');
-		await expect(
-			this.page.getByRole('link', { name: `${String(this.storeTypeId)}:${storeId}` })
-		).toBeVisible();
-		await this.page.getByRole('link', { name: `${String(this.storeTypeId)}:${storeId}` }).click();
-		await this.page.waitForURL(`/${String(this.storeTypeId)}/${storeId}`);
+		const storeLink = this.page.locator(`a[href="/${storeId}"]`);
+		await expect(storeLink).toBeVisible();
+		await storeLink.click();
+		await this.page.waitForURL(`/${storeId}`);
 
 		// init latest store state, so playerId is already available
 		const storeState = await this.getStoreState();

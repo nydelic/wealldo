@@ -29,6 +29,7 @@ export interface Store {
   created_at: Generated<Timestamp>;
   data: Json;
   id: Generated<string>;
+  name: Generated<string>;
   store_type_id: StoreTypeId;
 }
 

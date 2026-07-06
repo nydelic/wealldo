@@ -1,6 +1,6 @@
 import type { StoreState } from '$shared/store/nydelic-chores/types/store-state';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
-import type { StoreInstance } from '@nufs/server';
+import type { StoreInstance } from '@nufs/common';
 
 /**
  * Build the initial state for a `nydelic-chores` household.

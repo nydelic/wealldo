@@ -1,4 +1,4 @@
-# Rune Rising Development Conventions
+# Nydelic Development Conventions
 
 This guide defines the modern architecture, conventions, and workflows for the `nydelic` repository. This repository relies on the generic `@nufs` framework to provide multiplayer real-time store functionality.
 

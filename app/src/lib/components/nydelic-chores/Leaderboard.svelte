@@ -19,7 +19,9 @@
 					<span class="name">{entry.player.displayName}</span>
 					<span class="label">Household score</span>
 				</div>
-				<span class="points" data-testid={`points-${entry.playerId}`}>{entry.player.points} pts</span>
+				<span class="points" data-testid={`points-${entry.playerId}`}
+					>{entry.player.points} pts</span
+				>
 			</li>
 		{/each}
 	</ol>

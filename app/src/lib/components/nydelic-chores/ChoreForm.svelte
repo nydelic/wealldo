@@ -1,9 +1,6 @@
 <script lang="ts">
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
-	import type {
-		Recurrence,
-		RecurrenceKind
-	} from '$shared/store/nydelic-chores/types/recurrence';
+	import type { Recurrence, RecurrenceKind } from '$shared/store/nydelic-chores/types/recurrence';
 	import { emitChoreMove } from './chores';
 
 	const storeCtx = getStoreCtx();

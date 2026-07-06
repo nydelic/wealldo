@@ -26,7 +26,9 @@
 				<li class="item">
 					<div class="item-top">
 						<div class="name-block">
-							<strong>{getPlayerDisplayName(completion.playerId, storeCtx.obfuscatedState())}</strong>
+							<strong
+								>{getPlayerDisplayName(completion.playerId, storeCtx.obfuscatedState())}</strong
+							>
 							<span class="action">completed</span>
 							<em>{completion.choreName}</em>
 						</div>
@@ -35,7 +37,9 @@
 					<div class="item-bottom">
 						{#if userPlayerId !== completion.assigneeId}
 							<span>
-								for <strong>{getPlayerDisplayName(completion.assigneeId, storeCtx.obfuscatedState())}</strong>
+								for <strong
+									>{getPlayerDisplayName(completion.assigneeId, storeCtx.obfuscatedState())}</strong
+								>
 							</span>
 						{/if}
 						<span class="meta">{formatDate(completion.completedAt)}</span>

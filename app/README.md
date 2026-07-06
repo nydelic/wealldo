@@ -1,4 +1,4 @@
-# Rune Rising App
+# Nydelic App
 
 The `app` folder is a [sveltekit](https://kit.svelte.dev/) application. It includes all the Front-End code as well as Back-End API endpoints.
 

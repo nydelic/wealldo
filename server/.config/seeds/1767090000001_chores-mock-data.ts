@@ -1,6 +1,6 @@
 import type { Kysely } from 'kysely';
 import type { DB } from '$shared/database/db';
-import { generateStore } from '$server/store/nydelic-chores/generators/generateStore';
+import { generateStore } from '$shared/store/nydelic-chores/generators/generateStore';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -121,10 +121,18 @@
 							</button>
 							{#if openMenuChoreId === scheduled.chore.id}
 								<div class="menu" role="menu" aria-label={`Actions for ${scheduled.chore.name}`}>
-									<button type="button" class="menu-item" onclick={() => showDetails(scheduled.chore.id)}>
+									<button
+										type="button"
+										class="menu-item"
+										onclick={() => showDetails(scheduled.chore.id)}
+									>
 										Details
 									</button>
-									<button type="button" class="menu-item danger" onclick={() => deleteChore(scheduled.chore.id)}>
+									<button
+										type="button"
+										class="menu-item danger"
+										onclick={() => deleteChore(scheduled.chore.id)}
+									>
 										Delete
 									</button>
 								</div>
@@ -180,10 +188,18 @@
 							</button>
 							{#if openMenuChoreId === scheduled.chore.id}
 								<div class="menu" role="menu" aria-label={`Actions for ${scheduled.chore.name}`}>
-									<button type="button" class="menu-item" onclick={() => showDetails(scheduled.chore.id)}>
+									<button
+										type="button"
+										class="menu-item"
+										onclick={() => showDetails(scheduled.chore.id)}
+									>
 										Details
 									</button>
-									<button type="button" class="menu-item danger" onclick={() => deleteChore(scheduled.chore.id)}>
+									<button
+										type="button"
+										class="menu-item danger"
+										onclick={() => deleteChore(scheduled.chore.id)}
+									>
 										Delete
 									</button>
 								</div>

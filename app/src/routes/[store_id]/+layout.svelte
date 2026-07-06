@@ -21,7 +21,7 @@
 	let errorMessage = $state<string | null>(null);
 	let isTestUser = $state(false);
 
-	let basePath = $derived(resolve('/nydelic-chores/[store_id]', { store_id: params.store_id }));
+	let basePath = $derived(resolve('/[store_id]', { store_id: params.store_id }));
 	const authPromise = getShortLivedToken();
 
 	onMount(async () => {
@@ -51,10 +51,10 @@
 	let userPlayerName = $derived(getPlayerDisplayName(userPlayerId, storeCtx.obfuscatedState()));
 
 	const navItems = [
-		{ path: '/nydelic-chores/[store_id]' as const, label: 'Chores' },
-		{ path: '/nydelic-chores/[store_id]/leaderboard' as const, label: 'Leaderboard' },
-		{ path: '/nydelic-chores/[store_id]/history' as const, label: 'History' },
-		{ path: '/nydelic-chores/[store_id]/settings' as const, label: 'Settings' }
+		{ path: '/[store_id]' as const, label: 'Chores' },
+		{ path: '/[store_id]/leaderboard' as const, label: 'Leaderboard' },
+		{ path: '/[store_id]/history' as const, label: 'History' },
+		{ path: '/[store_id]/settings' as const, label: 'Settings' }
 	];
 
 	function isActive(href: string) {
@@ -63,7 +63,7 @@
 </script>
 
 <svelte:head>
-	<title>Rune Rising Chores</title>
+	<title>Nydelic Chores</title>
 </svelte:head>
 
 {#if errorMessage}

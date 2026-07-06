@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import './styles.css';
 	import 'sanitize.css';
 	import 'sanitize.css/forms.css';
@@ -8,7 +9,19 @@
 	import { getLoggedInUser } from '$lib/queries/user.remote';
 
 	let { children }: LayoutProps = $props();
+
+	// Register the service worker for push notifications if we're in the browser and service workers are supported.
+	$effect(() => {
+		if (browser && 'serviceWorker' in navigator) {
+			navigator.serviceWorker.register('/notificationssw.js', { scope: '/' });
+		}
+	});
 </script>
+
+<svelte:head>
+	<title>Nydelic Chores</title>
+	<link rel="manifest" href="/manifest.json" />
+</svelte:head>
 
 {@render children()}
 

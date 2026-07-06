@@ -25,8 +25,8 @@ catalogs:
       specifier: ^9.0.3
       version: 9.0.3
     kysely:
-      specifier: 0.29.2
-      version: 0.29.2
+      specifier: 0.29.3
+      version: 0.29.3
     lodash:
       specifier: ^4.18.1
       version: 4.18.1
@@ -78,7 +78,7 @@ importers:
         version: 9.0.3
       kysely:
         specifier: 'catalog:'
-        version: 0.29.2
+        version: 0.29.3
       lodash:
         specifier: 'catalog:'
         version: 4.18.1
@@ -196,7 +196,7 @@ importers:
         version: 9.0.3
       kysely:
         specifier: 'catalog:'
-        version: 0.29.2
+        version: 0.29.3
       lodash:
         specifier: 'catalog:'
         version: 4.18.1
@@ -230,10 +230,10 @@ importers:
         version: 8.20.0
       kysely-codegen:
         specifier: ^0.20.0
-        version: 0.20.0(kysely@0.29.2)(pg@8.22.0)(typescript@6.0.3)
+        version: 0.20.0(kysely@0.29.3)(pg@8.22.0)(typescript@6.0.3)
       kysely-ctl:
         specifier: ^0.21.0
-        version: 0.21.0(kysely@0.29.2)
+        version: 0.21.0(kysely@0.29.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -257,7 +257,7 @@ importers:
         version: 9.0.3
       kysely:
         specifier: 'catalog:'
-        version: 0.29.2
+        version: 0.29.3
       pg:
         specifier: 'catalog:'
         version: 8.22.0
@@ -1396,8 +1396,8 @@ packages:
       kysely-prisma-postgres:
         optional: true
 
-  kysely@0.29.2:
-    resolution: {integrity: sha512-s6WVJyEZrbm6jhBpiKHsGHyePMrVQKJ85wZCFCr9W4QHv6WTjWIrdvTmO9hDEA3bNK0xkrE2DqrHsXMLWuZpQg==}
+  kysely@0.29.3:
+    resolution: {integrity: sha512-VHtBdW6XB/pgoTSqraM3UAa2rYoYdNXqnNPpX+8XXP+cwYbVEFuAp3HyPt1vpNfU9l7Y2kpUrA9QDPsy8uUqOQ==}
     engines: {node: '>=22.0.0'}
 
   levn@0.4.1:
@@ -3288,14 +3288,14 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  kysely-codegen@0.20.0(kysely@0.29.2)(pg@8.22.0)(typescript@6.0.3):
+  kysely-codegen@0.20.0(kysely@0.29.3)(pg@8.22.0)(typescript@6.0.3):
     dependencies:
       chalk: 4.1.2
       cosmiconfig: 9.0.2(typescript@6.0.3)
       diff: 8.0.4
       dotenv: 17.4.2
       dotenv-expand: 12.0.3
-      kysely: 0.29.2
+      kysely: 0.29.3
       micromatch: 4.0.8
       minimist: 1.2.8
       pluralize: 8.0.0
@@ -3305,14 +3305,14 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  kysely-ctl@0.21.0(kysely@0.29.2):
+  kysely-ctl@0.21.0(kysely@0.29.3):
     dependencies:
       c12: 3.3.4
       citty: 0.2.2
       confbox: 0.2.4
       consola: 3.4.2
       jiti: 2.7.0
-      kysely: 0.29.2
+      kysely: 0.29.3
       nypm: 0.6.7
       ofetch: 1.5.1
       pathe: 2.0.3
@@ -3321,7 +3321,7 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  kysely@0.29.2: {}
+  kysely@0.29.3: {}
 
   levn@0.4.1:
     dependencies:

@@ -1,4 +1,4 @@
-# Rune Rising Server
+# Nydelic Server
 
 The `server` folder is a [socket.io](https://socket.io/docs/v4/) server. It handles all communication with users, where real-time communication is required (matchmaking, store in progress, etc.)
 

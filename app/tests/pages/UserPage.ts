@@ -43,7 +43,7 @@ export class UserPage {
 	async storeLogin(path: string) {
 		await this.page.goto('/');
 		await expect(
-			this.page.getByRole('heading', { name: `Welcome ${this.username}` })
+			this.page.getByRole('heading', { name: `Welcome, ${this.username}!` })
 		).toBeVisible();
 		// mark local storage as "test user" & store username in local storage
 		if (!this.username) {
