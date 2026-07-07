@@ -23,6 +23,9 @@ export class UserPage {
 
 		await this.page.goto('/login');
 
+		await expect(this.page.getByLabel('Username or email')).toBeVisible();
+		// TODO: remove or bug report. Since sveltekit experimental forms remote fns, something fights the .fill, some race condition clears the input
+		await new Promise((r) => setTimeout(r, 500)); // wait a bit for the page to load properly
 		await this.page.getByLabel('Username or email').click();
 		await this.page.getByLabel('Username or email').fill(username);
 
@@ -39,9 +42,6 @@ export class UserPage {
 
 	async storeLogin(path: string) {
 		await this.page.goto('/');
-		await expect(
-			this.page.getByRole('heading', { name: `Welcome, ${this.username}!` })
-		).toBeVisible();
 		// mark local storage as "test user" & store username in local storage
 		if (!this.username) {
 			throw new Error('Username not set. Is this page logged in?');
@@ -49,6 +49,7 @@ export class UserPage {
 		if (!this.userId) {
 			throw new Error('User ID not set. Is this page logged in?');
 		}
+		await expect(this.page.getByTestId('user-id')).toContainText(this.userId);
 		await this.page.evaluate(
 			({ username, user_id }: { username: string; user_id: string }) => {
 				localStorage.setItem('test_user', '1');
