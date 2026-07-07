@@ -4,7 +4,6 @@ import { isExistingChore } from '../validators/isExistingChore';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-import { deleteChoreReminders } from '../sideEffects/syncChoreReminders';
 
 export const deleteChore = createCommandHandler<NydelicStores, 'nydelic-chores', 'delete-chore'>(
 	'delete-chore',
@@ -14,10 +13,5 @@ export const deleteChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 		validateCommand(isExistingChore(commandData.choreId));
 		mut(mutRemoveChore, { choreId: commandData.choreId });
 
-		try {
-			await deleteChoreReminders(meta.storeId, commandData.choreId);
-		} catch (error) {
-			console.error('Failed to clear chore reminders after delete:', error);
-		}
 	}
 );

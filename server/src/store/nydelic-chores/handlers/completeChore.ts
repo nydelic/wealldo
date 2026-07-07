@@ -31,23 +31,4 @@ export const completeChore = createCommandHandler<
 	};
 
 	mut(mutCompleteChore, { completion });
-
-	// side effect, but has no effect on storestate so wedontcare :)
-	try {
-		const completedUserName = state.current.player[userPlayerId as string].displayName;
-		
-		for (const [pId, player] of Object.entries(state.current.player)) {
-			if (pId !== userPlayerId) {
-				sendNotification(
-					player.user, 
-					'✅ Chore Completed', 
-					`${completedUserName} just completed "${chore.name}"!`
-				);
-			}
-		}
-
-		await syncChoreReminders(meta.storeId, chore.id, state.current);
-	} catch (error) {
-		console.error('Failed to send reminder after chore completion:', error);
-	}
 });

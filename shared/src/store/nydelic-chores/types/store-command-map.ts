@@ -18,6 +18,9 @@ export interface StoreCommandMap {
 			anchorDate?: number;
 			checklist: string[] | null;
 		};
+		result: {
+			choreId: string;
+		};
 	};
 	/** Update an existing chore definition. */
 	'update-chore': {

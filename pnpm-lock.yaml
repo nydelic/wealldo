@@ -452,11 +452,11 @@ packages:
       svelte: ^5.0.0
 
   '@nufs/common@file:nufs-common-0.0.1.tgz':
-    resolution: {integrity: sha512-3I089i756T8B6N+Ygvxo0m4S5d14pB6dcniJniC1XYuwFGUhq15ibmvYeceA8xYkO3liOPtiTvjXA0dP+qOHJg==, tarball: file:nufs-common-0.0.1.tgz}
+    resolution: {integrity: sha512-Wle+zsHRD1ZW8XwfsPvbWYMOQWuLhnupIlM54k59p007QWM32yHKEHwNqSTcKWVX37iCJTF8/pGKic9cKnXu3w==, tarball: file:nufs-common-0.0.1.tgz}
     version: 0.0.1
 
   '@nufs/server@file:nufs-server-0.0.1.tgz':
-    resolution: {integrity: sha512-7L+t7bVe3mLuxElBOt3gEAy1aBVma/v5nP7WEE9xtsL7H3Eo2WfyTozGreQ7agXxBnGJkdvS6+DK6XYc28LoHw==, tarball: file:nufs-server-0.0.1.tgz}
+    resolution: {integrity: sha512-O2CjyLLfKChpew4GAL/lev43wbKoeG18BL1L1L08Lgmf3RhZJ9CzkcWclChg72Cb8w+iplB/GJ/SNJ9jP6h3+Q==, tarball: file:nufs-server-0.0.1.tgz}
     version: 0.0.1
     peerDependencies:
       '@nufs/common': 0.0.1

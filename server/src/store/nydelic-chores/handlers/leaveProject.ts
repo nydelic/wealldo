@@ -1,7 +1,6 @@
 import { createCommandHandler } from '@nufs/server';
 import { mutLeaveProject } from '../mutators/mutLeaveProject';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
-import { db } from '$server/database/db';
 
 export const leaveProject = createCommandHandler<
 	NydelicStores,
@@ -14,10 +13,4 @@ export const leaveProject = createCommandHandler<
     if (playerId) {
 	    mut(mutLeaveProject, { playerId });
     }
-
-    await db
-        .deleteFrom('user_store')
-        .where('user_id', '=', userId)
-        .where('store_id', '=', meta.storeId)
-        .execute();
 });

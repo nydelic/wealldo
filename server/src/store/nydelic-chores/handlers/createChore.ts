@@ -9,7 +9,6 @@ import { isValidRecurrence } from '../validators/isValidRecurrence';
 import { getLowestRankingPlayer } from '$shared/store/nydelic-chores/aggregators/getLowestRankingPlayer';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-import { syncChoreReminders } from '../sideEffects/syncChoreReminders';
 
 export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores', 'create-chore'>(
 	'create-chore',
@@ -40,10 +39,8 @@ export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 
 		mut(mutAddChore, { chore });
 
-		try {
-			await syncChoreReminders(meta.storeId, chore.id, state.current);
-		} catch (error) {
-			console.error('Failed to sync chore reminders after create:', error);
-		}
+		return {
+			choreId: chore.id
+		};
 	}
 );

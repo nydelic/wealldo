@@ -7,7 +7,6 @@ import { isValidRecurrence } from '../validators/isValidRecurrence';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
 import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-import { syncChoreReminders } from '../sideEffects/syncChoreReminders';
 
 export const updateChore = createCommandHandler<NydelicStores, 'nydelic-chores', 'update-chore'>(
 	'update-chore',
@@ -28,10 +27,5 @@ export const updateChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 
 		mut(mutUpdateChore, { choreId: commandData.choreId, patch: commandData.patch });
 
-		try {
-			await syncChoreReminders(meta.storeId, commandData.choreId, state.current);
-		} catch (error) {
-			console.error('Failed to sync chore reminders after update:', error);
-		}
 	}
 );

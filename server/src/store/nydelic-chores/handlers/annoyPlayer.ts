@@ -1,6 +1,5 @@
 import { createCommandHandler } from '@nufs/server';
 import { v4 as uuid } from 'uuid';
-import { sendNotification } from '$server/notifications/sendNotification';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { isExistingChore } from '../validators/isExistingChore';
@@ -33,14 +32,4 @@ export const annoyPlayer = createCommandHandler<
 		timestamp: Date.now()
 	});
 
-	// Send push notification as a side effect
-	try {
-		await sendNotification(
-			targetPlayer.user,
-			'🚨 DO YOUR CHORE!',
-			`Time is up for "${chore.name}"! Do it now! 😡`
-		);
-	} catch (error) {
-		console.error('Failed to send annoy notification:', error);
-	}
 });
