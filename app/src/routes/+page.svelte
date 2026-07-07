@@ -1,17 +1,23 @@
 <script lang="ts">
-	import { resolveRoute } from '$app/paths';
 	import { getLoggedInUser } from '$lib/queries/user.remote';
 	import { getActiveStores } from './activeStores.remote';
 	import { createStore } from './createStore.remote';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import * as Card from '$lib/components/ui/card';
-	import { Layers, ChevronRight, PlusCircle, LayoutDashboard } from '@lucide/svelte';
-
-	// The original used import { resolve } from '$app/paths';
-	// We'll provide a fallback in case resolve is used.
+	import * as InputOTP from '$lib/components/ui/input-otp';
+	import { Layers, ChevronRight, PlusCircle, LayoutDashboard, KeyRound } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
+
+	let inviteToken = $state('');
+	$effect(() => {
+		if (inviteToken.length === 8) {
+			const target = resolve('/invite/[token]', { token: inviteToken });
+			goto(target);
+		}
+	});
 </script>
 
 <svelte:boundary>
@@ -78,29 +84,82 @@
 						{/each}
 					</div>
 
-					<div class="mt-12 pt-8 border-t">
-						<h3 class="text-xl font-semibold mb-6 flex items-center">
-							<PlusCircle class="w-5 h-5 mr-2 text-muted-foreground" />
-							Start a new project
-						</h3>
-						<form {...createStore} class="flex max-w-md gap-3">
-							<Input type="text" name="name" placeholder="Project Name" required class="flex-1" />
-							<Button type="submit">Create</Button>
-						</form>
+					<div class="mt-12 pt-8 border-t grid grid-cols-1 md:grid-cols-2 gap-8">
+						<div>
+							<h3 class="text-xl font-semibold mb-6 flex items-center">
+								<PlusCircle class="w-5 h-5 mr-2 text-muted-foreground" />
+								Start a new project
+							</h3>
+							<form {...createStore} class="flex max-w-sm gap-3">
+								<Input type="text" name="name" placeholder="Project Name" required class="flex-1" />
+								<Button type="submit">Create</Button>
+							</form>
+						</div>
+
+						<div class="md:border-l md:pl-8">
+							<h3 class="text-xl font-semibold mb-6 flex items-center">
+								<KeyRound class="w-5 h-5 mr-2 text-muted-foreground" />
+								Join via Invite Code
+							</h3>
+							<div class="flex max-w-sm gap-3">
+								<InputOTP.Root maxlength={8} bind:value={inviteToken}>
+									{#snippet children({ cells })}
+										<InputOTP.Group>
+											{#each cells.slice(0, 4) as cell}
+												<InputOTP.Slot {cell} />
+											{/each}
+										</InputOTP.Group>
+										<InputOTP.Separator />
+										<InputOTP.Group>
+											{#each cells.slice(4, 8) as cell}
+												<InputOTP.Slot {cell} />
+											{/each}
+										</InputOTP.Group>
+									{/snippet}
+								</InputOTP.Root>
+							</div>
+							<p class="text-sm text-muted-foreground mt-3">Enter the 8-character code to join.</p>
+						</div>
 					</div>
 				{:else}
 					<div
-						class="text-center py-16 px-6 border border-dashed rounded-xl bg-muted/30 max-w-2xl mx-auto"
+						class="text-center py-16 px-6 border border-dashed rounded-xl bg-muted/30 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12"
 					>
-						<Layers class="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-						<p class="text-lg font-medium mb-6">No active projects found.</p>
-						<form
-							{...createStore}
-							class="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto"
+						<div class="flex flex-col items-center justify-center">
+							<Layers class="w-12 h-12 text-muted-foreground mb-4 opacity-50" />
+							<p class="text-lg font-medium mb-6">No active projects found.</p>
+							<form {...createStore} class="flex flex-col gap-3 justify-center w-full max-w-sm">
+								<Input type="text" name="name" placeholder="Project Name" required class="w-full" />
+								<Button type="submit" class="w-full">Create New Project</Button>
+							</form>
+						</div>
+
+						<div
+							class="flex flex-col items-center justify-center md:border-l border-dashed pt-8 md:pt-0 md:pl-12"
 						>
-							<Input type="text" name="name" placeholder="Project Name" required class="flex-1" />
-							<Button type="submit">Create New Project</Button>
-						</form>
+							<KeyRound class="w-12 h-12 text-muted-foreground mb-4 opacity-50" />
+							<p class="text-lg font-medium mb-6">Have an invite code?</p>
+							<div class="w-full max-w-sm flex flex-col items-center">
+								<InputOTP.Root maxlength={8} bind:value={inviteToken}>
+									{#snippet children({ cells })}
+										<InputOTP.Group>
+											{#each cells.slice(0, 4) as cell}
+												<InputOTP.Slot {cell} />
+											{/each}
+										</InputOTP.Group>
+										<InputOTP.Separator />
+										<InputOTP.Group>
+											{#each cells.slice(4, 8) as cell}
+												<InputOTP.Slot {cell} />
+											{/each}
+										</InputOTP.Group>
+									{/snippet}
+								</InputOTP.Root>
+								<p class="text-sm text-muted-foreground mt-4 text-center">
+									Enter the 8-character code to join a project.
+								</p>
+							</div>
+						</div>
 					</div>
 				{/if}
 				{#snippet pending()}

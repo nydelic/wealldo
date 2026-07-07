@@ -55,18 +55,13 @@
 	let confirmRemindChoreId: string | null = $state(null);
 	let confirmRemindAssigneeName: string = $state('');
 	let confirmRemindChore = $derived(
-		confirmRemindChoreId
-			? storeCtx.obfuscatedState().choreDefinitions[confirmRemindChoreId]
-			: null
+		confirmRemindChoreId ? storeCtx.obfuscatedState().choreDefinitions[confirmRemindChoreId] : null
 	);
 
 	function handleRemindClick(chore: ChoreDefinition) {
 		confirmRemindChoreId = chore.id;
 		if (chore.assignee) {
-			confirmRemindAssigneeName = getPlayerDisplayName(
-				chore.assignee,
-				storeCtx.obfuscatedState()
-			);
+			confirmRemindAssigneeName = getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState());
 		}
 	}
 </script>
@@ -82,10 +77,13 @@
 			<AlertDialog.Title>Send Reminder</AlertDialog.Title>
 			<AlertDialog.Description class="space-y-4">
 				<p>
-					Are you sure you want to remind <strong class="text-foreground">{confirmRemindAssigneeName}</strong> to do this chore?
+					Are you sure you want to remind <strong class="text-foreground"
+						>{confirmRemindAssigneeName}</strong
+					> to do this chore?
 				</p>
 				<p class="text-sm text-muted-foreground">
-					Note: They will only receive a push notification if they have notifications enabled for this app.
+					Note: They will only receive a push notification if they have notifications enabled for
+					this app.
 				</p>
 			</AlertDialog.Description>
 		</AlertDialog.Header>
