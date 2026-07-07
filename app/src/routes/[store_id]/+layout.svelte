@@ -48,6 +48,7 @@
 	$effect(() => {
 		if (params.store_id) {
 			subscribe?.(params.store_id);
+			localStorage.setItem('last_store_id', params.store_id);
 		}
 	});
 
@@ -162,10 +163,7 @@
 								{#each stores as store (store.storeId)}
 									{#if store.storeId !== params.store_id}
 										<DropdownMenu.Item
-											onclick={() => {
-												localStorage.setItem('last_store_id', store.storeId);
-												goto(resolve('/[store_id]', { store_id: store.storeId }));
-											}}
+											onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
 										>
 											{store.name || store.storeId}
 										</DropdownMenu.Item>

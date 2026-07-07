@@ -10,7 +10,7 @@ interface MutLeaveProjectArgs {
  */
 export const mutLeaveProject = createMutator<NydelicStores, 'nydelic-chores', MutLeaveProjectArgs>(
 	({ stateDraft }, { playerId }) => {
-		const nickname = stateDraft.player[playerId]?.displayName ?? 'Unknown Player';
+		const nickname = stateDraft.player[playerId]?.displayName ?? 'Unknown User';
 		delete stateDraft.player[playerId];
 		stateDraft.history.push({
 			id: crypto.randomUUID(),
