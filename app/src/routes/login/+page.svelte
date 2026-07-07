@@ -62,7 +62,7 @@
 							{/each}
 						</div>
 					</Card.Content>
-					<Card.Footer class="flex flex-col gap-4">
+					<Card.Footer class="flex flex-col gap-4 pt-4">
 						<Button type="submit" class="w-full">Login</Button>
 						<div class="text-sm text-muted-foreground text-center">
 							Don't have an account? <a
