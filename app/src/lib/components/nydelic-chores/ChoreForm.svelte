@@ -9,6 +9,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
+	import { Textarea } from '$lib/components/ui/textarea';
 
 	const storeCtx = getStoreCtx();
 
@@ -125,11 +126,7 @@
 
 			<div class="space-y-2">
 				<Label>Description</Label>
-				<textarea
-					class="flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-					bind:value={description}
-					rows="2"
-					data-testid="chore-description"></textarea>
+				<Textarea bind:value={description} rows={2} data-testid="chore-description" />
 			</div>
 
 			<div class="space-y-2">

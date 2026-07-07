@@ -2,6 +2,7 @@
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { Button } from '$lib/components/ui/button';
+	import { Textarea } from '$lib/components/ui/textarea';
 
 	const storeCtx = getStoreCtx();
 
@@ -101,12 +102,13 @@
 			</div>
 			<hr class="my-2" />
 			<label for="store-command" class="text-sm">Run Store Command</label>
-			<textarea
+			<Textarea
 				id="store-command"
 				wrap="soft"
-				rows="5"
+				rows={5}
 				class="w-full border-2 border-[#a4a4a4] rounded text-black p-1"
-				bind:value={storeCommand}></textarea>
+				bind:value={storeCommand}
+			/>
 			<Button
 				class="mt-2 rounded bg-[#2c2c2c] border border-white text-white hover:bg-[#3d3d3d] disabled:opacity-50"
 				disabled={!storeCommandIsValid}
@@ -119,26 +121,26 @@
 			>
 			{#if runResult}
 				<label for="run-results" class="block mt-2 text-sm">Run Results</label>
-				<textarea
+				<Textarea
 					id="run-results"
 					wrap="soft"
-					rows="5"
+					rows={5}
 					readonly
 					class="w-full border-2 border-[#a4a4a4] rounded text-black text-[x-small] p-1"
-					>{runResult}</textarea
-				>
+					value={runResult}
+				/>
 			{/if}
 			<br />
 			<br />
 			<label for="store-state" class="block text-sm">Store State</label>
-			<textarea
+			<Textarea
 				id="store-state"
 				wrap="soft"
-				rows="5"
+				rows={5}
 				readonly
 				class="w-full border-2 border-[#a4a4a4] rounded text-black text-[x-small] p-1"
-				>{JSON.stringify(storeCtx.obfuscatedState(), null, 2)}</textarea
-			>
+				value={JSON.stringify(storeCtx.obfuscatedState(), null, 2)}
+			/>
 		</div>
 	{/if}
 </div>
