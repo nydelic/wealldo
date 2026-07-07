@@ -22,6 +22,7 @@
 	let listId = $state<string>('');
 	let recurrenceKind = $state<RecurrenceKind>('weekly');
 	let interval = $state(1);
+	let newChecklistItem = $state('');
 
 	$effect(() => {
 		if (chore) {
@@ -136,20 +137,34 @@
 				<div class="flex gap-2">
 					<Input
 						placeholder="What needs to be done?"
+						bind:value={newChecklistItem}
 						onkeydown={(e) => {
 							if (e.key !== 'Enter') return;
 							e.preventDefault();
-							if (e.currentTarget.value.trim()) {
-								checklist.push(e.currentTarget.value);
-								e.currentTarget.value = '';
+							if (newChecklistItem.trim()) {
+								checklist.push(newChecklistItem.trim());
+								newChecklistItem = '';
 							}
 						}}
-						onblur={(e) => {
-							if (!e.currentTarget.value.trim()) return;
-							checklist.push(e.currentTarget.value);
-							e.currentTarget.value = '';
+						onblur={() => {
+							if (!newChecklistItem.trim()) return;
+							checklist.push(newChecklistItem.trim());
+							newChecklistItem = '';
 						}}
 					/>
+					<Button
+						type="button"
+						variant="secondary"
+						disabled={!newChecklistItem.trim()}
+						onclick={() => {
+							if (newChecklistItem.trim()) {
+								checklist.push(newChecklistItem.trim());
+								newChecklistItem = '';
+							}
+						}}
+					>
+						Add
+					</Button>
 				</div>
 
 				{#if checklist.length > 0}
