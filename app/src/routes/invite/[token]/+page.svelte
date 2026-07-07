@@ -5,8 +5,7 @@
 </script>
 
 <svelte:boundary>
-	<!-- eslint-disable-next-line @typescript-eslint/no-unused-vars -->
-	{@const _ = await processInvite({ token: page.params.token as string })}
+	{await processInvite({ token: page.params.token as string })}
 	{#snippet pending()}
 		<div class="flex h-screen items-center justify-center">
 			<Spinner />
