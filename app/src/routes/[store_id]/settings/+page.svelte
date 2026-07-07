@@ -4,6 +4,7 @@
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import { generateInvite } from './generateInvite.remote';
+	import { updateProjectName } from './updateProjectName.remote';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
 	import { page } from '$app/state';
 
@@ -23,6 +24,7 @@
 	let currentNickname = $derived(getPlayerDisplayName(userPlayerId, storeCtx.obfuscatedState()));
 
 	let nicknameInput = $state('');
+	let projectNameInput = $state('');
 
 	let showNicknameConfirm = $state(false);
 	let newNicknameToSubmit = $state('');
@@ -87,6 +89,31 @@
 	<Card.Root>
 		<Card.Header>
 			<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Project</div>
+			<Card.Title>Change Project Name</Card.Title>
+			<Card.Description
+				>The current project name is: <strong class="text-foreground">{data.projectName}</strong
+				></Card.Description
+			>
+		</Card.Header>
+		<Card.Content>
+			<form {...updateProjectName} class="flex gap-3">
+				<input type="hidden" name="storeId" value={page.params.store_id} />
+				<Input
+					type="text"
+					name="projectName"
+					bind:value={projectNameInput}
+					placeholder="New project name"
+					required
+					class="flex-1"
+				/>
+				<Button type="submit">Change</Button>
+			</form>
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Invite</div>
 			<Card.Title>Invite Flatmates</Card.Title>
 			<Card.Description>Generate a new invite link valid for 7 days.</Card.Description>
 		</Card.Header>

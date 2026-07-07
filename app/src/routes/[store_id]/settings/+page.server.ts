@@ -13,7 +13,7 @@ export async function load({ params, cookies }) {
 
 	const store = await db
 		.selectFrom('store')
-		.select(['invite_token', 'invite_expires_at'])
+		.select(['invite_token', 'invite_expires_at', 'name'])
 		.where('id', '=', storeId)
 		.executeTakeFirst();
 
@@ -23,6 +23,7 @@ export async function load({ params, cookies }) {
 
 	return {
 		inviteToken: store.invite_token,
-		inviteExpiresAt: store.invite_expires_at ? Number(store.invite_expires_at) : null
+		inviteExpiresAt: store.invite_expires_at ? Number(store.invite_expires_at) : null,
+		projectName: store.name
 	};
 }
