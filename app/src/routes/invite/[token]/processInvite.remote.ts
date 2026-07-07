@@ -19,11 +19,11 @@ export const processInvite = query(z.object({ token: z.string() }), async ({ tok
 		.executeTakeFirst();
 
 	if (!store) {
-		throw redirect(302, '/?error=invalid-invite');
+		return { error: 'Invalid invite token' };
 	}
 
 	if (store.invite_expires_at && BigInt(store.invite_expires_at) < BigInt(Date.now())) {
-		throw redirect(302, '/?error=expired-invite');
+		return { error: 'Invite token has expired' };
 	}
 
 	// Check if already joined

@@ -2,10 +2,22 @@
 	import { page } from '$app/state';
 	import { processInvite } from './processInvite.remote';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
+	import { cn } from '$lib/utils';
+	import { buttonVariants } from '$lib/components/ui/button';
+	import { resolve } from '$app/paths';
 </script>
 
 <svelte:boundary>
-	{await processInvite({ token: page.params.token as string })}
+	{const errResult = await processInvite({ token: page.params.token as string })}
+	<div class="flex flex-col h-screen items-center justify-center gap-4">
+		{#if errResult?.error}
+			<p>{errResult.error}</p>
+		{/if}
+		<a class={cn(buttonVariants({ variant: 'default', size: 'sm' }))} href={resolve('/')}
+			>Return to Homepage</a
+		>
+	</div>
+
 	{#snippet pending()}
 		<div class="flex h-screen items-center justify-center">
 			<Spinner />
