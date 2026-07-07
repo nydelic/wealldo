@@ -64,15 +64,6 @@
 			confirmRemindAssigneeName = getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState());
 		}
 	}
-
-	let roughTimeOfDay = $derived.by(() => {
-		const hour = new Date().getHours();
-		if (hour < 12) return 'morning';
-		if (hour < 18) return 'afternoon';
-		return 'evening';
-	});
-
-	let userPlayerName = $derived(getPlayerDisplayName(userPlayerId, storeCtx.obfuscatedState()));
 </script>
 
 <AlertDialog.Root
@@ -191,11 +182,6 @@
 </AlertDialog.Root>
 
 <div class="space-y-8">
-	<section>
-		<p class="text-sm uppercase text-primary font-bold mb-1 truncate">
-			Good {roughTimeOfDay}, {userPlayerName}!
-		</p>
-	</section>
 	<section class="space-y-4">
 		<h2 class="text-xl font-bold flex items-center gap-2">
 			Overdue

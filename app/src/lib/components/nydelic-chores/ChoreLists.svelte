@@ -82,7 +82,7 @@
 					</div>
 					{#if group.list}
 						<Button
-							variant="ghost"
+							variant="destructive"
 							size="icon"
 							onclick={() => (deleteListId = group.list!.id)}
 							aria-label="Delete list"
@@ -103,9 +103,9 @@
 									<span class="text-foreground flex-1">{chore.name}</span>
 									<span class="text-muted-foreground/70 text-xs shrink-0">({chore.points} pts)</span
 									>
-									<div class="flex items-center shrink-0">
+									<div class="flex gap-1 items-center shrink-0">
 										<Button
-											variant="ghost"
+											variant="outline"
 											size="icon"
 											onclick={() => (editChoreId = chore.id)}
 											aria-label="Edit chore"
@@ -113,7 +113,7 @@
 											<Pencil class="w-4 h-4" />
 										</Button>
 										<Button
-											variant="ghost"
+											variant="destructive"
 											size="icon"
 											onclick={() => (deleteChoreId = chore.id)}
 											aria-label="Delete chore"

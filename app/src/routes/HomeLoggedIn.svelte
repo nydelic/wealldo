@@ -55,11 +55,11 @@
 
 {#snippet createProjectForm(buttonText: string)}
 	<form {...createStore}>
-		<Field.Group class="flex flex-row gap-4">
+		<Field.Group class="flex flex-row gap-2">
 			<Field.Field class="flex-1">
 				<Input type="text" name="name" placeholder="Project Name" required />
 			</Field.Field>
-			<Field.Field>
+			<Field.Field class="flex-0">
 				<Button type="submit">{buttonText}</Button>
 			</Field.Field>
 		</Field.Group>
@@ -79,7 +79,7 @@
 		</InputOTP.Root>
 	</div>
 {/snippet}
-<div class="container mx-auto py-10">
+<div class="container mx-auto py-10 px-4">
 	<header class="mb-12">
 		<h1>
 			Welcome, <span>{username}</span>!
