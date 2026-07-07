@@ -52,7 +52,11 @@
 						<Card.Content class="space-y-4">
 							<Field.Field>
 								<Field.Label for="usernameEmail">Username or email</Field.Label>
-								<Input id="usernameEmail" {...login.fields.usernameEmail.as('text')} />
+								<Input
+									id="usernameEmail"
+									{...login.fields.usernameEmail.as('text')}
+									autocomplete="username"
+								/>
 								{#each login.fields.usernameEmail.issues() as issue, idx (idx)}
 									<Field.Description class="text-xs text-destructive"
 										>{issue.message}</Field.Description
@@ -61,7 +65,11 @@
 							</Field.Field>
 							<Field.Field>
 								<Field.Label for="password">Password</Field.Label>
-								<Input id="password" {...login.fields.password.as('password')} />
+								<Input
+									id="password"
+									{...login.fields.password.as('password')}
+									autocomplete="current-password"
+								/>
 								{#each login.fields.password.issues() as issue, idx (idx)}
 									<Field.Description class="text-xs text-destructive"
 										>{issue.message}</Field.Description

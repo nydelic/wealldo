@@ -18,7 +18,7 @@
 				<Card.Content class="space-y-4">
 					<Field.Field>
 						<Field.Label for="username">Username</Field.Label>
-						<Input id="username" {...register.fields.username.as('text')} />
+						<Input id="username" {...register.fields.username.as('text')} autocomplete="username" />
 						{#each register.fields.username.issues() as issue, idx (idx)}
 							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
 							>
@@ -26,7 +26,7 @@
 					</Field.Field>
 					<Field.Field>
 						<Field.Label for="email">Email</Field.Label>
-						<Input id="email" {...register.fields.email.as('email')} />
+						<Input id="email" {...register.fields.email.as('email')} autocomplete="email" />
 						{#each register.fields.email.issues() as issue, idx (idx)}
 							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
 							>
@@ -34,7 +34,11 @@
 					</Field.Field>
 					<Field.Field>
 						<Field.Label for="password">Password</Field.Label>
-						<Input id="password" {...register.fields.password.as('password')} />
+						<Input
+							id="password"
+							{...register.fields.password.as('password')}
+							autocomplete="new-password"
+						/>
 						{#each register.fields.password.issues() as issue, idx (idx)}
 							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
 							>
