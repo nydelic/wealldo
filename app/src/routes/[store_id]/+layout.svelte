@@ -2,30 +2,24 @@
 	import { PUBLIC_NUFS_SOCKET_URL, PUBLIC_VAPID_KEY } from '$env/static/public';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { setupSocket, setupStore } from '@nufs/client-svelte';
 	import DevTools from '$lib/components/nydelic-chores/dev-tools/DevTools.svelte';
 	import { getStoreCtx, initStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { getShortLivedToken } from '$lib/utils/token.remote';
-	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import type { LayoutProps } from './$types';
-	import {
-		CheckSquare,
-		Trophy,
-		History as HistoryIcon,
-		Settings,
-		ListTodo,
-		ChevronDown,
-		Home
-	} from '@lucide/svelte';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import { getActiveStores } from '../activeStores.remote';
+	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
+	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
+	import { Trophy, History as HistoryIcon, Settings, ListTodo, SquareCheck } from '@lucide/svelte';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import { useNotifications } from '$lib/components/nydelic-chores/notifications/notification.svelte.js';
-	import { BellRing, X } from '@lucide/svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
+	import { BellRing } from '@lucide/svelte';
+	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
+	import * as Card from '$lib/components/ui/card';
+	import { cn } from '$lib/utils';
+	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import AppSidebar from '$lib/components/nydelic-chores/nav/app-sidebar.svelte';
+	import ProjectSwitcher from '$lib/components/nydelic-chores/nav/project-switcher.svelte';
 
 	let { children, params }: LayoutProps = $props();
 
@@ -42,7 +36,20 @@
 
 	const authPromise = getShortLivedToken();
 
-	let didError = $state(false);
+	let roughTimeOfDay = $derived.by(() => {
+		const hour = new Date().getHours();
+		if (hour < 12) return 'morning';
+		if (hour < 18) return 'afternoon';
+		return 'evening';
+	});
+
+	let userPlayerId = $derived(
+		connected ? getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState()) : ''
+	);
+
+	let userPlayerName = $derived(
+		connected && userPlayerId ? getPlayerDisplayName(userPlayerId, storeCtx.obfuscatedState()) : ''
+	);
 
 	// (re)subscribe to active store id
 	$effect(() => {
@@ -56,7 +63,7 @@
 		try {
 			function onError(err?: Error) {
 				console.error('Socket error:', err);
-				didError = true;
+				errorMessage = err instanceof Error ? err.message : 'Socket error';
 			}
 			function onDisconnect() {
 				console.warn('Socket disconnected');
@@ -85,21 +92,8 @@
 		}
 	});
 
-	let roughTimeOfDay = $derived.by(() => {
-		const hour = new Date().getHours();
-		if (hour < 12) return 'morning';
-		if (hour < 18) return 'afternoon';
-		return 'evening';
-	});
-
-	let userPlayerId = $derived(
-		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
-	);
-
-	let userPlayerName = $derived(getPlayerDisplayName(userPlayerId, storeCtx.obfuscatedState()));
-
 	const navItems = [
-		{ path: '/[store_id]' as const, label: 'Chores', icon: CheckSquare },
+		{ path: '/[store_id]' as const, label: 'Chores', icon: SquareCheck },
 		{ path: '/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{ path: '/[store_id]/leaderboard' as const, label: 'Leaderboard', icon: Trophy },
 		{ path: '/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
@@ -116,223 +110,130 @@
 </svelte:head>
 
 {#if errorMessage}
-	<div class="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/30">
-		<h1 class="text-2xl font-bold text-destructive mb-2">Unable to open chores</h1>
-		<p class="text-muted-foreground">{errorMessage}</p>
+	<div class="flex flex-col items-center justify-center min-h-screen p-4">
+		<p class="text-destructive text-sm">There was an error connecting to the server.</p>
+		<a
+			href={resolve('/')}
+			onclick={() => {
+				localStorage.removeItem('last_store_id');
+			}}
+			class={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'mt-4')}>Go back to Home</a
+		>
 	</div>
 {:else if !connected}
-	<div class="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/30 space-y-4">
-		{#if didError}
-			<p class="text-destructive text-sm">There was an error connecting to the server.</p>
-			<Button
-				href={resolve('/')}
-				onclick={() => {
-					localStorage.removeItem('last_store_id');
-				}}
-				variant="outline"
-				class="ml-2 text-sm">Go back to Home</Button
-			>
-		{:else}
-			<Spinner />
-			<p class="text-muted-foreground font-medium animate-pulse">Joining household...</p>
-		{/if}
+	<div class="flex flex-col items-center justify-center min-h-screen p-4 gap-4">
+		<Spinner />
+		<p class="text-muted-foreground font-medium animate-pulse">Joining household...</p>
 	</div>
 {:else}
-	<div class="flex flex-col min-h-screen pb-20 md:pb-0 md:flex-row bg-background">
-		<!-- Mobile Top Header -->
-		<header
-			class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b px-4 py-3 flex items-center justify-between"
-		>
-			<div class="flex-1 min-w-0 mr-4">
-				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary truncate">
-					Good {roughTimeOfDay}, {userPlayerName}!
-				</p>
-				{#await getActiveStores() then stores}
-					{@const currentStore = stores.find((s) => s.storeId === params.store_id)}
-					<DropdownMenu.Root>
-						<DropdownMenu.Trigger class="flex items-center gap-1.5 group w-full text-left">
-							<h1 class="text-xl font-bold leading-tight truncate">
-								{currentStore?.name || 'Chores'}
-							</h1>
-							<ChevronDown class="w-4 h-4 text-muted-foreground" />
-						</DropdownMenu.Trigger>
-						<DropdownMenu.Content align="start" class="w-56">
-							{#if stores.length > 1}
-								<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
-								<DropdownMenu.Separator />
-								{#each stores as store (store.storeId)}
-									{#if store.storeId !== params.store_id}
-										<DropdownMenu.Item
-											onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
-										>
-											{store.name || store.storeId}
-										</DropdownMenu.Item>
-									{/if}
-								{/each}
-								<DropdownMenu.Separator />
-							{/if}
-							<DropdownMenu.Item
-								onclick={() => {
-									localStorage.removeItem('last_store_id');
-									goto(resolve('/'));
-								}}
-							>
-								<Home class="w-4 h-4 mr-2" /> Back to Home
-							</DropdownMenu.Item>
-						</DropdownMenu.Content>
-					</DropdownMenu.Root>
-				{:catch}
-					<h1 class="text-xl font-bold leading-tight">Chores</h1>
-				{/await}
-			</div>
-			{#if PUBLIC_VAPID_KEY !== 'disabled'}
-				<div
-					class="w-2 h-2 rounded-full bg-green-500 animate-pulse"
-					title="Notifications ready"
-				></div>
-			{/if}
-		</header>
-
-		<!-- Desktop Sidebar Nav -->
-		<aside
-			class="hidden md:flex flex-col w-64 border-r bg-muted/20 min-h-screen p-4 sticky top-0 h-screen"
-		>
-			<div class="mb-8">
-				<p class="text-[0.65rem] font-bold uppercase tracking-wider text-primary mb-1">
-					Good {roughTimeOfDay}, {userPlayerName}!
-				</p>
-				{#await getActiveStores() then stores}
-					{@const currentStore = stores.find((s) => s.storeId === params.store_id)}
-					<DropdownMenu.Root>
-						<DropdownMenu.Trigger
-							class="flex items-center gap-2 group w-full text-left rounded-md hover:bg-muted/50 p-1 -ml-1 transition-colors"
-						>
-							<h1 class="text-3xl font-bold tracking-tight truncate">
-								{currentStore?.name || 'Chores'}
-							</h1>
-							<ChevronDown
-								class="w-5 h-5 text-muted-foreground opacity-50 group-hover:opacity-100 transition-opacity flex-shrink-0"
-							/>
-						</DropdownMenu.Trigger>
-						<DropdownMenu.Content align="start" class="w-56">
-							{#if stores.length > 1}
-								<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
-								<DropdownMenu.Separator />
-								{#each stores as store (store.storeId)}
-									{#if store.storeId !== params.store_id}
-										<DropdownMenu.Item
-											onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
-										>
-											{store.name || store.storeId}
-										</DropdownMenu.Item>
-									{/if}
-								{/each}
-								<DropdownMenu.Separator />
-							{/if}
-							<DropdownMenu.Item
-								onclick={() => {
-									localStorage.removeItem('last_store_id');
-									goto(resolve('/'));
-								}}
-							>
-								<Home class="w-4 h-4 mr-2" /> Back to Home
-							</DropdownMenu.Item>
-						</DropdownMenu.Content>
-					</DropdownMenu.Root>
-				{:catch}
-					<h1 class="text-3xl font-bold tracking-tight">Chores</h1>
-				{/await}
-				<p class="text-xs text-muted-foreground mt-2">Manage your household chores.</p>
-			</div>
-
-			<nav class="flex-1 space-y-2">
-				{#each navItems as item (item.path)}
-					{@const href = resolve(item.path, { store_id: params.store_id })}
-					<a
-						class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:bg-muted hover:text-foreground {isActive(
-							href
-						)
-							? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
-							: 'text-muted-foreground'}"
-						{href}
-					>
-						<item.icon class="w-5 h-5" />
-						{item.label}
-					</a>
-				{/each}
-			</nav>
-		</aside>
-
-		<!-- Main Content Area -->
-		<main class="flex-1 flex flex-col w-full min-w-0 max-w-4xl mx-auto p-4 md:p-6 lg:p-8">
-			{#if !bannerDismissed && !push.isSubscribed && push.status !== 'granted'}
-				<div
-					class="mb-6 rounded-lg bg-primary/10 border border-primary/20 p-4 flex items-start gap-4"
-				>
-					<div class="p-2 bg-primary/20 rounded-full text-primary shrink-0">
-						<BellRing class="w-5 h-5" />
-					</div>
-					<div class="flex-1">
-						<h3 class="font-semibold text-sm text-foreground">Turn on Notifications</h3>
-						<p class="text-xs text-muted-foreground mt-1 mb-3">
-							Never miss a chore and get annoyed by your roommates! Enable notifications to stay up
-							to date.
-						</p>
-						<div class="flex gap-2">
-							<a
-								href={resolve('/[store_id]/settings', { store_id: params.store_id })}
-								class="text-xs font-medium bg-primary text-primary-foreground px-3 py-1.5 rounded-md hover:bg-primary/90 transition-colors"
-							>
-								Go to Settings
+	<Sidebar.Provider>
+		<AppSidebar currentStoreId={params.store_id}>
+			{#each navItems as item (item.path)}
+				{@const href = resolve(item.path, { store_id: params.store_id })}
+				<Sidebar.MenuItem>
+					<Sidebar.MenuButton isActive={isActive(href)}>
+						{#snippet child({ props })}
+							<a {href} {...props}>
+								<item.icon class="w-5 h-5" />
+								<span>{item.label}</span>
 							</a>
-						</div>
+						{/snippet}
+					</Sidebar.MenuButton>
+				</Sidebar.MenuItem>
+			{/each}
+		</AppSidebar>
+
+		<Sidebar.Inset>
+			<div class="flex flex-col min-h-screen pb-20 md:pb-0 bg-background w-full">
+				<!-- Mobile Top Header -->
+				<header
+					class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b p-2 px-4 flex items-center justify-between"
+				>
+					<div class="flex-1 min-w-0 mr-2 -ml-2">
+						<ProjectSwitcher currentStoreId={params.store_id} isMobile={true} />
 					</div>
-					<button
-						class="text-muted-foreground hover:text-foreground p-1 shrink-0"
-						aria-label="Dismiss"
-						onclick={() => {
-							bannerDismissed = true;
-							localStorage.setItem('notifications_banner_dismissed', '1');
-						}}
-					>
-						<X class="w-4 h-4" />
-					</button>
-				</div>
-			{/if}
+					{#if PUBLIC_VAPID_KEY !== 'disabled'}
+						<div
+							class="w-2 h-2 rounded-full bg-green-500 animate-pulse"
+							title="Notifications ready"
+						></div>
+					{/if}
+				</header>
 
-			{@render children()}
-		</main>
+				<!-- Main Content Area -->
+				<main class="flex-1 flex flex-col w-full min-w-0 max-w-4xl mx-auto p-4 md:p-6 lg:p-8">
+					<!-- Desktop Trigger in Main Content -->
+					<div class="hidden md:flex mb-4 items-center gap-3">
+						<Sidebar.Trigger class="-ms-1" />
+						{#if connected && userPlayerName}
+							<span class="text-sm uppercase text-primary font-bold truncate">
+								Good {roughTimeOfDay}, {userPlayerName}!
+							</span>
+						{/if}
+					</div>
 
-		<!-- Mobile Bottom Nav -->
-		<nav
-			class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
-		>
-			<div class="flex justify-around items-center h-16">
-				{#each navItems as item (item.path)}
-					{@const href = resolve(item.path, { store_id: params.store_id })}
-					{@const active = isActive(href)}
-					<a
-						class="flex flex-col items-center justify-center w-full h-full space-y-1 {active
-							? 'text-primary'
-							: 'text-muted-foreground hover:text-foreground transition-colors'}"
-						{href}
-					>
-						<div class="relative">
-							<item.icon class="w-5 h-5" />
-							{#if active}
-								<span
-									class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
-								></span>
-							{/if}
-						</div>
-						<span class="text-[0.65rem] font-medium">{item.label}</span>
-					</a>
-				{/each}
+					{#if !bannerDismissed && !push.isSubscribed && push.status !== 'granted'}
+						<Card.Root class="mb-6">
+							<Card.Header class="pb-3">
+								<Card.Title class="flex items-center gap-2">
+									<BellRing class="w-4 h-4" />
+									Turn on Notifications
+								</Card.Title>
+								<Card.Description>
+									Never miss a chore and get annoyed by your roommates! Enable notifications to stay
+									up to date.
+								</Card.Description>
+							</Card.Header>
+							<Card.Footer class="flex gap-2">
+								<a
+									class={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
+									href={resolve('/[store_id]/settings', { store_id: params.store_id })}
+								>
+									Go to Settings
+								</a>
+								<Button
+									variant="outline"
+									size="sm"
+									onclick={() => {
+										bannerDismissed = true;
+										localStorage.setItem('notifications_banner_dismissed', '1');
+									}}
+								>
+									Dismiss
+								</Button>
+							</Card.Footer>
+						</Card.Root>
+					{/if}
+
+					{@render children()}
+				</main>
+
+				<!-- Mobile Bottom Nav -->
+				<nav
+					class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
+				>
+					<div class="flex justify-around items-center h-16">
+						{#each navItems as item (item.path)}
+							{@const href = resolve(item.path, { store_id: params.store_id })}
+							{@const active = isActive(href)}
+							<a
+								{href}
+								class={cn(
+									'flex flex-col h-full justify-center items-center rounded-none gap-1 flex-1 transition-colors',
+									active ? 'text-primary font-medium' : 'text-muted-foreground hover:bg-muted/50'
+								)}
+							>
+								<item.icon class="w-5 h-5" />
+								<span class="text-[0.65rem]">{item.label}</span>
+							</a>
+						{/each}
+					</div>
+				</nav>
+
+				{#if isTestUser || import.meta.env.DEV}
+					<DevTools showByDefault={isTestUser} />
+				{/if}
 			</div>
-		</nav>
-
-		{#if isTestUser || import.meta.env.DEV}
-			<DevTools showByDefault={isTestUser} />
-		{/if}
-	</div>
+		</Sidebar.Inset>
+	</Sidebar.Provider>
 {/if}

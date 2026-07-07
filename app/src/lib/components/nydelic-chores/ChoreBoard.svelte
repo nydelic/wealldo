@@ -77,11 +77,9 @@
 			<AlertDialog.Title>Send Reminder</AlertDialog.Title>
 			<AlertDialog.Description class="space-y-4">
 				<p>
-					Are you sure you want to remind <strong class="text-foreground"
-						>{confirmRemindAssigneeName}</strong
-					> to do this chore?
+					Are you sure you want to remind <strong>{confirmRemindAssigneeName}</strong> to do this chore?
 				</p>
-				<p class="text-sm text-muted-foreground">
+				<p>
 					Note: They will only receive a push notification if they have notifications enabled for
 					this app.
 				</p>
@@ -128,9 +126,9 @@
 			<AlertDialog.Description class="space-y-4">
 				{#if confirmCompleteChore && confirmCompleteChore.assignee && userPlayerId !== confirmCompleteChore.assignee}
 					<p>
-						This chore is assigned to <strong class="text-foreground"
-							>{confirmCompleteAssigneeName}</strong
-						>. Are you sure <strong>you</strong> completed it?
+						This chore is assigned to <strong>{confirmCompleteAssigneeName}</strong>. Are you sure
+						<strong>you</strong>
+						completed it?
 						<br /><br />
 						By confirming, you will receive the points for completing this chore instead of them.
 					</p>
@@ -139,7 +137,7 @@
 				{#if confirmCompleteChore}
 					<div class="text-left space-y-3">
 						{#if confirmCompleteChore.description}
-							<p class="text-sm text-muted-foreground whitespace-pre-wrap">
+							<p class="whitespace-pre-wrap">
 								{confirmCompleteChore.description}
 							</p>
 						{/if}
@@ -147,14 +145,14 @@
 						{#if confirmCompleteChore.checklist && confirmCompleteChore.checklist.length > 0}
 							<ul class="space-y-2">
 								{#each confirmCompleteChore.checklist as item, idx (idx)}
-									<li class="flex items-start gap-2 text-sm">
-										<Check class="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+									<li class="flex items-start gap-2">
+										<Check class="w-4 h-4 mt-0.5 shrink-0" />
 										<span class="text-foreground">{item}</span>
 									</li>
 								{/each}
 							</ul>
 						{:else}
-							<p class="text-sm text-muted-foreground italic">No checklist items.</p>
+							<p class="italic">No checklist items.</p>
 						{/if}
 					</div>
 				{/if}
@@ -188,7 +186,7 @@
 		<h2 class="text-xl font-bold flex items-center gap-2">
 			Overdue
 			{#if overdue.length > 0}
-				<Badge variant="destructive" class="rounded-full px-2">{overdue.length}</Badge>
+				<Badge variant="destructive">{overdue.length}</Badge>
 			{/if}
 		</h2>
 
@@ -203,30 +201,24 @@
 				{#each overdue as scheduled (scheduled.chore.id)}
 					<Card.Root class="border-destructive/50 bg-destructive/5">
 						<Card.Content class="flex flex-row items-center gap-4">
-							<button
-								class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-primary hover:bg-primary/10 flex items-center justify-center text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group"
+							<Button
+								variant="outline"
+								class="w-10 h-10 rounded-full group shrink-0"
 								aria-label="Complete {scheduled.chore.name}"
 								onclick={() => handleCompleteClick(scheduled.chore)}
 								data-testid={`complete-${scheduled.chore.id}`}
 							>
-								<Check class="w-8 h-8 opacity-20 group-hover:opacity-100 transition-opacity" />
-							</button>
+								<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
+							</Button>
 
 							<div class="flex-grow space-y-1.5 min-w-0">
 								<h3 class="font-semibold leading-none truncate">{scheduled.chore.name}</h3>
 								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 									<span>due {formatDate(scheduled.dueAt as number)}</span>
-									<span class="px-1.5 py-0.5 rounded-md bg-background border"
-										>{getPlayerDisplayName(
-											scheduled.chore.assignee,
-											storeCtx.obfuscatedState()
-										)}</span
-									>
-									<Badge
-										variant="outline"
-										class="font-normal text-destructive border-destructive/20"
-										>{scheduled.chore.points} pts</Badge
-									>
+									<Badge variant="outline">
+										{getPlayerDisplayName(scheduled.chore.assignee, storeCtx.obfuscatedState())}
+									</Badge>
+									<Badge variant="destructive">{scheduled.chore.points} pts</Badge>
 								</div>
 							</div>
 							{#if scheduled.chore.assignee && scheduled.chore.assignee !== userPlayerId}
@@ -234,7 +226,6 @@
 									<Button
 										variant="ghost"
 										size="icon"
-										class="h-8 w-8 text-muted-foreground hover:text-foreground"
 										onclick={() => handleRemindClick(scheduled.chore)}
 										aria-label={`Remind ${getPlayerDisplayName(
 											scheduled.chore.assignee,
@@ -256,7 +247,7 @@
 		<h2 class="text-xl font-bold flex items-center gap-2">
 			Upcoming
 			{#if upcoming.length > 0}
-				<Badge variant="secondary" class="rounded-full px-2">{upcoming.length}</Badge>
+				<Badge variant="secondary">{upcoming.length}</Badge>
 			{/if}
 		</h2>
 
@@ -271,27 +262,24 @@
 				{#each upcoming as scheduled (scheduled.chore.id)}
 					<Card.Root>
 						<Card.Content class="flex flex-row items-center gap-4">
-							<button
-								class="flex-shrink-0 w-12 h-12 rounded-full border-2 border-primary hover:bg-primary/10 flex items-center justify-center text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group"
+							<Button
+								variant="outline"
+								class="w-10 h-10 rounded-full group shrink-0"
 								aria-label="Complete {scheduled.chore.name}"
 								onclick={() => handleCompleteClick(scheduled.chore)}
 								data-testid={`complete-${scheduled.chore.id}`}
 							>
-								<Check class="w-8 h-8 opacity-20 group-hover:opacity-100 transition-opacity" />
-							</button>
+								<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
+							</Button>
 
 							<div class="flex-grow space-y-1.5 min-w-0">
 								<h3 class="font-semibold leading-none truncate">{scheduled.chore.name}</h3>
 								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 									<span>due {formatDate(scheduled.dueAt as number)}</span>
-									<span class="px-1.5 py-0.5 rounded-md bg-muted"
-										>{getPlayerDisplayName(
-											scheduled.chore.assignee,
-											storeCtx.obfuscatedState()
-										)}</span
-									>
-									<Badge variant="secondary" class="font-normal">{scheduled.chore.points} pts</Badge
-									>
+									<Badge variant="secondary">
+										{getPlayerDisplayName(scheduled.chore.assignee, storeCtx.obfuscatedState())}
+									</Badge>
+									<Badge variant="secondary">{scheduled.chore.points} pts</Badge>
 								</div>
 							</div>
 						</Card.Content>

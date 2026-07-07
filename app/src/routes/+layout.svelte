@@ -22,9 +22,7 @@
 	<link rel="manifest" href="/manifest.json" />
 </svelte:head>
 
-<div
-	class="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground flex flex-col"
->
+<div class="min-h-screen flex flex-col">
 	{@render children()}
 
 	<svelte:boundary>

@@ -8,7 +8,9 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import * as Field from '$lib/components/ui/field';
+	import * as Select from '$lib/components/ui/select';
+	import { Textarea } from '$lib/components/ui/textarea';
 
 	const storeCtx = getStoreCtx();
 
@@ -109,31 +111,21 @@
 	}
 </script>
 
-<Card.Root>
-	<Card.Header>
-		<Card.Title>{chore ? 'Edit chore' : 'Add a chore'}</Card.Title>
-		<Card.Description>
-			{chore ? 'Update the task details.' : 'Create a new task for the household.'}
-		</Card.Description>
-	</Card.Header>
-	<form onsubmit={submit} data-testid="chore-form">
+<form onsubmit={submit} data-testid="chore-form">
+	<Field.Group>
 		<Card.Content class="space-y-4">
-			<div class="space-y-2">
-				<Label>Name</Label>
+			<Field.Field>
+				<Field.Label>Name</Field.Label>
 				<Input type="text" bind:value={name} data-testid="chore-name" required />
-			</div>
+			</Field.Field>
 
-			<div class="space-y-2">
-				<Label>Description</Label>
-				<textarea
-					class="flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-					bind:value={description}
-					rows="2"
-					data-testid="chore-description"></textarea>
-			</div>
+			<Field.Field>
+				<Field.Label>Description</Field.Label>
+				<Textarea bind:value={description} rows={2} data-testid="chore-description" />
+			</Field.Field>
 
-			<div class="space-y-2">
-				<Label>Add checklist items (optional)</Label>
+			<Field.Field>
+				<Field.Label>Add checklist items (optional)</Field.Label>
 				<div class="flex gap-2">
 					<Input
 						placeholder="What needs to be done?"
@@ -175,7 +167,6 @@
 									type="text"
 									placeholder="What needs to be done?"
 									bind:value={checklist[idx]}
-									class="h-8"
 									onblur={(e) => {
 										if (!e.currentTarget.value.trim()) {
 											removeChecklistItem(idx);
@@ -183,9 +174,8 @@
 									}}
 								/>
 								<Button
-									variant="ghost"
+									variant="destructive"
 									size="icon"
-									class="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
 									type="button"
 									onclick={() => removeChecklistItem(idx)}
 									aria-label="Remove checklist item"
@@ -196,45 +186,53 @@
 						{/each}
 					</ul>
 				{/if}
-			</div>
+			</Field.Field>
 
 			<div class="grid grid-cols-2 gap-4">
-				<div class="space-y-2">
-					<Label>Points</Label>
+				<Field.Field>
+					<Field.Label>Points</Field.Label>
 					<Input type="number" min="0" step="1" bind:value={points} data-testid="chore-points" />
-				</div>
-				<div class="space-y-2">
-					<Label>List</Label>
-					<select
-						class="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-						bind:value={listId}
-						data-testid="chore-list"
-					>
-						<option value="">Ungrouped</option>
-						{#each lists as list (list.id)}
-							<option value={list.id}>{list.name}</option>
-						{/each}
-					</select>
-				</div>
+				</Field.Field>
+				<Field.Field>
+					<Field.Label>List</Field.Label>
+					<Select.Root type="single" bind:value={listId}>
+						<Select.Trigger data-testid="chore-list">
+							<span>
+								{listId ? lists.find((l) => l.id === listId)?.name || 'Ungrouped' : 'Ungrouped'}
+							</span>
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="">Ungrouped</Select.Item>
+							{#each lists as list (list.id)}
+								<Select.Item value={list.id}>{list.name}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				</Field.Field>
 			</div>
 
 			<div class="grid grid-cols-2 gap-4">
-				<div class="space-y-2">
-					<Label>Repeats</Label>
-					<select
-						class="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-						bind:value={recurrenceKind}
-						data-testid="chore-recurrence"
-					>
-						<option value="none">Once</option>
-						<option value="daily">Daily</option>
-						<option value="weekly">Weekly</option>
-						<option value="monthly">Monthly</option>
-					</select>
-				</div>
+				<Field.Field>
+					<Field.Label>Repeats</Field.Label>
+					<Select.Root type="single" bind:value={recurrenceKind}>
+						<Select.Trigger data-testid="chore-recurrence">
+							<span>
+								{{ none: 'Once', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' }[
+									recurrenceKind
+								]}
+							</span>
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="none">Once</Select.Item>
+							<Select.Item value="daily">Daily</Select.Item>
+							<Select.Item value="weekly">Weekly</Select.Item>
+							<Select.Item value="monthly">Monthly</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</Field.Field>
 				{#if recurrenceKind !== 'none'}
-					<div class="space-y-2">
-						<Label>Every</Label>
+					<Field.Field>
+						<Field.Label>Every</Field.Label>
 						<Input
 							type="number"
 							min="1"
@@ -242,12 +240,12 @@
 							bind:value={interval}
 							data-testid="chore-interval"
 						/>
-					</div>
+					</Field.Field>
 				{/if}
 			</div>
 		</Card.Content>
-		<Card.Footer class="justify-end">
-			<Button type="submit" data-testid="chore-submit" class="w-full sm:w-auto">
+		<Card.Footer>
+			<Button type="submit" data-testid="chore-submit" class="w-full">
 				{#if chore}
 					<Save class="w-4 h-4 mr-2" />
 					Save changes
@@ -257,5 +255,5 @@
 				{/if}
 			</Button>
 		</Card.Footer>
-	</form>
-</Card.Root>
+	</Field.Group>
+</form>

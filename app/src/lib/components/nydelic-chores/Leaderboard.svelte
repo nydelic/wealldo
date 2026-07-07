@@ -4,6 +4,7 @@
 
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
+	import * as Avatar from '$lib/components/ui/avatar';
 	import { BellOff } from '@lucide/svelte';
 	import { getNotifiableUsers } from './notifications/getNotifiableUsers.remote';
 	import { onMount } from 'svelte';
@@ -27,33 +28,27 @@
 	});
 </script>
 
-<div class="space-y-4">
-	<div data-testid="leaderboard" class="space-y-3">
-		{#each entries as entry, index (entry.playerId)}
-			<Card.Root class={index === 0 ? 'border-primary/50 shadow-sm ring-1 ring-primary/20' : ''}>
-				<Card.Content class="flex items-center gap-4">
-					<div
-						class="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-sm shrink-0 border border-primary/75"
-					>
+<div data-testid="leaderboard" class="flex flex-col gap-3">
+	{#each entries as entry, index (entry.playerId)}
+		<Card.Root class={index === 0 ? 'border-primary' : ''}>
+			<Card.Content class="flex items-center gap-4">
+				<Avatar.Root>
+					<Avatar.Fallback class={index === 0 ? 'bg-primary text-primary-foreground' : ''}>
 						#{index + 1}
-					</div>
-					<div class="flex-1 min-w-0 flex items-center gap-2">
-						<p class="font-bold truncate text-[1.05rem]">{entry.player.displayName}</p>
-						{#if !loading && !notifiableUsers.includes(entry.player.user)}
-							<div title="Notifications disabled">
-								<BellOff class="w-4 h-4 text-muted-foreground/50" />
-							</div>
-						{/if}
-					</div>
-					<Badge
-						variant="secondary"
-						class="shrink-0 font-bold px-3 py-1 text-sm"
-						data-testid={`points-${entry.playerId}`}
-					>
-						{entry.player.points} pts
-					</Badge>
-				</Card.Content>
-			</Card.Root>
-		{/each}
-	</div>
+					</Avatar.Fallback>
+				</Avatar.Root>
+				<div class="flex-1 flex items-center gap-2">
+					<p class="font-semibold">{entry.player.displayName}</p>
+					{#if !loading && !notifiableUsers.includes(entry.player.user)}
+						<div title="Notifications disabled">
+							<BellOff class="w-3 h-3 text-muted-foreground" />
+						</div>
+					{/if}
+				</div>
+				<Badge variant="secondary" data-testid={`points-${entry.playerId}`}>
+					{entry.player.points} pts
+				</Badge>
+			</Card.Content>
+		</Card.Root>
+	{/each}
 </div>

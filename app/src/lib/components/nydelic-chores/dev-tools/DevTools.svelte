@@ -2,6 +2,10 @@
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { Button } from '$lib/components/ui/button';
+	import { Textarea } from '$lib/components/ui/textarea';
+	import * as Card from '$lib/components/ui/card';
+	import { Label } from '$lib/components/ui/label';
+	import { Separator } from '$lib/components/ui/separator';
 
 	const storeCtx = getStoreCtx();
 
@@ -68,77 +72,91 @@
 </script>
 
 <div
-	class="fixed top-4 right-4 z-[1000] text-white rounded overflow-hidden opacity-25 hover:opacity-100"
+	class="fixed top-4 right-4 z-[1000] opacity-25 hover:opacity-100 transition-opacity flex flex-col items-end gap-2"
 >
-	<button class="bg-[#2c2c2c] border-none py-2 px-4 w-[200px] text-left" onclick={toggle}
-		>Dev Tools v</button
-	>
+	<Button variant="outline" class="w-[240px] justify-start" onclick={toggle}>
+		Dev Tools {visible ? '^' : 'v'}
+	</Button>
 	{#if visible}
-		<div class="w-[240px] text-left bg-[#4d4d4d] py-2 px-4">
-			<p class="text-xs m-0 mb-1 uppercase tracking-wider opacity-75">Identity</p>
-			<p class="text-[0.8rem] leading-tight m-0 mb-3">
-				User: <strong>{storeCtx.meta().userId}</strong>
-				<br />
-				Player: <strong>{currentUserPlayerId}</strong>
-			</p>
-			<div class="mb-3">
-				<p class="text-xs m-0 mb-1 uppercase tracking-wider opacity-75">Impersonate player/user</p>
-				<div class="flex flex-wrap gap-1.5 mt-1.5 mb-2">
-					{#each availableUserIds as userId (userId)}
-						{@const playerId = getPlayerIdFromUser(userId, storeCtx.obfuscatedState())}
-						<button
-							class="bg-[#2c2c2c] border border-white rounded text-white py-1.5 px-2 text-xs {userId ===
-							storeCtx.meta().userId
-								? 'bg-[#5d3f6e]'
-								: ''}"
-							onclick={() => impersonateUser(userId)}
-							title={`${userId} (${playerId})`}
-						>
-							{playerId}
-						</button>
-					{/each}
+		<Card.Root class="w-[240px] text-left">
+			<Card.Content class="p-4 flex flex-col gap-4">
+				<div>
+					<p class="text-xs uppercase tracking-wider text-muted-foreground mb-1">Identity</p>
+					<p class="text-sm leading-tight m-0">
+						User: <strong>{storeCtx.meta().userId}</strong>
+						<br />
+						Player: <strong>{currentUserPlayerId}</strong>
+					</p>
 				</div>
-			</div>
-			<hr class="my-2" />
-			<label for="store-command" class="text-sm">Run Store Command</label>
-			<textarea
-				id="store-command"
-				wrap="soft"
-				rows="5"
-				class="w-full border-2 border-[#a4a4a4] rounded text-black p-1"
-				bind:value={storeCommand}></textarea>
-			<Button
-				class="mt-2 rounded bg-[#2c2c2c] border border-white text-white hover:bg-[#3d3d3d] disabled:opacity-50"
-				disabled={!storeCommandIsValid}
-				onclick={() => {
-					runResult = null;
-					storeCtx.socket().emit('command', JSON.parse(storeCommand), (ackResult) => {
-						runResult = JSON.stringify(ackResult, null, 2);
-					});
-				}}>Run</Button
-			>
-			{#if runResult}
-				<label for="run-results" class="block mt-2 text-sm">Run Results</label>
-				<textarea
-					id="run-results"
-					wrap="soft"
-					rows="5"
-					readonly
-					class="w-full border-2 border-[#a4a4a4] rounded text-black text-[x-small] p-1"
-					>{runResult}</textarea
-				>
-			{/if}
-			<br />
-			<br />
-			<label for="store-state" class="block text-sm">Store State</label>
-			<textarea
-				id="store-state"
-				wrap="soft"
-				rows="5"
-				readonly
-				class="w-full border-2 border-[#a4a4a4] rounded text-black text-[x-small] p-1"
-				>{JSON.stringify(storeCtx.obfuscatedState(), null, 2)}</textarea
-			>
-		</div>
+				<div>
+					<p class="text-xs uppercase tracking-wider text-muted-foreground mb-2">
+						Impersonate player/user
+					</p>
+					<div class="flex flex-wrap gap-2">
+						{#each availableUserIds as userId (userId)}
+							{@const playerId = getPlayerIdFromUser(userId, storeCtx.obfuscatedState())}
+							<Button
+								variant={userId === storeCtx.meta().userId ? 'default' : 'outline'}
+								size="sm"
+								onclick={() => impersonateUser(userId)}
+								title={`${userId} (${playerId})`}
+							>
+								{playerId}
+							</Button>
+						{/each}
+					</div>
+				</div>
+
+				<Separator />
+
+				<div class="flex flex-col gap-2">
+					<Label for="store-command">Run Store Command</Label>
+					<Textarea
+						id="store-command"
+						wrap="soft"
+						rows={5}
+						class="font-mono text-xs"
+						bind:value={storeCommand}
+					/>
+					<Button
+						disabled={!storeCommandIsValid}
+						onclick={() => {
+							runResult = null;
+							storeCtx.socket().emit('command', JSON.parse(storeCommand), (ackResult) => {
+								runResult = JSON.stringify(ackResult, null, 2);
+							});
+						}}
+					>
+						Run
+					</Button>
+				</div>
+
+				{#if runResult}
+					<div class="flex flex-col gap-2">
+						<Label for="run-results">Run Results</Label>
+						<Textarea
+							id="run-results"
+							wrap="soft"
+							rows={5}
+							readonly
+							class="font-mono text-xs"
+							value={runResult}
+						/>
+					</div>
+				{/if}
+
+				<div class="flex flex-col gap-2">
+					<Label for="store-state">Store State</Label>
+					<Textarea
+						id="store-state"
+						wrap="soft"
+						rows={5}
+						readonly
+						class="font-mono text-xs"
+						value={JSON.stringify(storeCtx.obfuscatedState(), null, 2)}
+					/>
+				</div>
+			</Card.Content>
+		</Card.Root>
 	{/if}
 </div>

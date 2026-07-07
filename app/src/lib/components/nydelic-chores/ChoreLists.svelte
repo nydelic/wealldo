@@ -7,6 +7,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import * as Dialog from '$lib/components/ui/dialog';
+	import * as Field from '$lib/components/ui/field';
 	import { Trash2, Pencil } from '@lucide/svelte';
 	import ChoreForm from './ChoreForm.svelte';
 
@@ -43,30 +44,36 @@
 </script>
 
 <section class="space-y-6">
-	<form class="flex flex-col sm:flex-row gap-3 items-start" onsubmit={createList}>
-		<Input
-			type="text"
-			placeholder="New list name"
-			bind:value={newListName}
-			data-testid="list-name"
-			class="flex-1 min-w-[8rem]"
-		/>
-		<Input
-			type="text"
-			placeholder="Description (optional)"
-			bind:value={newListDescription}
-			data-testid="list-description"
-			class="flex-1 min-w-[8rem]"
-		/>
-		<Button type="submit" data-testid="list-submit" class="w-full sm:w-auto">Add list</Button>
+	<form onsubmit={createList}>
+		<Field.Group class="flex flex-col sm:flex-row gap-3 items-start">
+			<Field.Field class="flex-1 min-w-[8rem]">
+				<Input
+					type="text"
+					placeholder="New list name"
+					bind:value={newListName}
+					data-testid="list-name"
+				/>
+			</Field.Field>
+			<Field.Field class="flex-1 min-w-[8rem]">
+				<Input
+					type="text"
+					placeholder="Description (optional)"
+					bind:value={newListDescription}
+					data-testid="list-description"
+				/>
+			</Field.Field>
+			<Field.Field>
+				<Button type="submit" data-testid="list-submit" class="w-full sm:w-auto">Add list</Button>
+			</Field.Field>
+		</Field.Group>
 	</form>
 
 	<div class="grid gap-4 sm:grid-cols-2">
 		{#each groups as group (group.list?.id ?? 'ungrouped')}
 			<Card.Root>
-				<Card.Header class="flex flex-row items-start justify-between space-y-0 pb-2">
+				<Card.Header class="flex flex-row items-start justify-between">
 					<div class="space-y-1">
-						<Card.Title class="text-base font-semibold">
+						<Card.Title>
 							{group.list ? group.list.name : 'Ungrouped'}
 						</Card.Title>
 						<Card.Description>
@@ -75,9 +82,8 @@
 					</div>
 					{#if group.list}
 						<Button
-							variant="ghost"
+							variant="destructive"
 							size="icon"
-							class="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-8 -mr-2"
 							onclick={() => (deleteListId = group.list!.id)}
 							aria-label="Delete list"
 						>
@@ -97,20 +103,18 @@
 									<span class="text-foreground flex-1">{chore.name}</span>
 									<span class="text-muted-foreground/70 text-xs shrink-0">({chore.points} pts)</span
 									>
-									<div class="flex items-center shrink-0">
+									<div class="flex gap-1 items-center shrink-0">
 										<Button
-											variant="ghost"
+											variant="outline"
 											size="icon"
-											class="h-8 w-8 text-muted-foreground hover:text-foreground"
 											onclick={() => (editChoreId = chore.id)}
 											aria-label="Edit chore"
 										>
 											<Pencil class="w-4 h-4" />
 										</Button>
 										<Button
-											variant="ghost"
+											variant="destructive"
 											size="icon"
-											class="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
 											onclick={() => (deleteChoreId = chore.id)}
 											aria-label="Delete chore"
 										>
@@ -144,7 +148,6 @@
 			<AlertDialog.Footer>
 				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
 				<AlertDialog.Action
-					class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 					onclick={() => {
 						if (deleteListId) deleteList(deleteListId);
 						deleteListId = null;
@@ -170,7 +173,6 @@
 			<AlertDialog.Footer>
 				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
 				<AlertDialog.Action
-					class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 					onclick={() => {
 						if (deleteChoreId) deleteChore(deleteChoreId);
 						deleteChoreId = null;
@@ -189,10 +191,16 @@
 		<Dialog.Content class="sm:max-w-md p-0 border-none bg-transparent shadow-none">
 			<Dialog.Title class="sr-only">Edit Chore</Dialog.Title>
 			{#if editChoreId}
-				<ChoreForm
-					chore={storeCtx.obfuscatedState().choreDefinitions[editChoreId]}
-					onsubmit={() => (editChoreId = null)}
-				/>
+				<Card.Root>
+					<Card.Header>
+						<Card.Title>Edit a chore</Card.Title>
+						<Card.Description>Update the details for this task.</Card.Description>
+					</Card.Header>
+					<ChoreForm
+						chore={storeCtx.obfuscatedState().choreDefinitions[editChoreId]}
+						onsubmit={() => (editChoreId = null)}
+					/>
+				</Card.Root>
 			{/if}
 		</Dialog.Content>
 	</Dialog.Root>
