@@ -1,15 +1,16 @@
+import { query, getRequestEvent } from '$app/server';
 import { db } from '$lib/database/db.server';
 import { validateCookieToken } from '$lib/utils/auth.server';
 import { error } from '@sveltejs/kit';
+import { z } from 'zod';
 
-export async function load({ params, cookies }) {
+export const getSettings = query(z.object({ storeId: z.string() }), async ({ storeId }) => {
+	const { cookies } = getRequestEvent();
 	const isLoggedIn = await validateCookieToken(cookies);
 
 	if (!isLoggedIn) {
 		error(401, { message: 'not-authenticated' });
 	}
-
-	const storeId = params.store_id;
 
 	const store = await db
 		.selectFrom('store')
@@ -26,4 +27,4 @@ export async function load({ params, cookies }) {
 		inviteExpiresAt: store.invite_expires_at ? Number(store.invite_expires_at) : null,
 		projectName: store.name
 	};
-}
+});

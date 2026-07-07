@@ -2,11 +2,19 @@
 	import { getLoggedInUser } from '$lib/queries/user.remote';
 	import { getActiveStores } from './activeStores.remote';
 	import { createStore } from './createStore.remote';
+	import { logout } from './logout.remote';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import * as Card from '$lib/components/ui/card';
 	import * as InputOTP from '$lib/components/ui/input-otp';
-	import { Layers, ChevronRight, PlusCircle, LayoutDashboard, KeyRound } from '@lucide/svelte';
+	import {
+		Layers,
+		ChevronRight,
+		PlusCircle,
+		LayoutDashboard,
+		KeyRound,
+		LogOut
+	} from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
@@ -18,7 +26,44 @@
 			goto(target);
 		}
 	});
+
+	function handleOTPPaste(e: ClipboardEvent) {
+		const text = e.clipboardData?.getData('text');
+		if (text && text.includes('/invite/')) {
+			const token = text.split('/invite/').pop()?.substring(0, 8);
+			if (token && token.length === 8) {
+				inviteToken = token;
+				e.preventDefault();
+			}
+		}
+	}
 </script>
+
+{#snippet createProjectForm(
+	formClass: string,
+	inputClass: string,
+	buttonClass: string,
+	buttonText: string
+)}
+	<form {...createStore} class={formClass}>
+		<Input type="text" name="name" placeholder="Project Name" required class={inputClass} />
+		<Button type="submit" class={buttonClass}>{buttonText}</Button>
+	</form>
+{/snippet}
+
+{#snippet inviteCodeInput()}
+	<div onpastecapture={handleOTPPaste}>
+		<InputOTP.Root maxlength={8} bind:value={inviteToken}>
+			{#snippet children({ cells })}
+				<InputOTP.Group>
+					{#each cells as cell (cell)}
+						<InputOTP.Slot {cell} />
+					{/each}
+				</InputOTP.Group>
+			{/snippet}
+		</InputOTP.Root>
+	</div>
+{/snippet}
 
 <svelte:boundary>
 	{@const user = await getLoggedInUser()}
@@ -30,7 +75,6 @@
 	{#snippet failed()}
 		<p class="text-destructive text-center p-8 font-medium">Error loading logged in user</p>
 	{/snippet}
-
 	{#if user}
 		<div class="container max-w-6xl mx-auto py-10 px-4 md:px-6">
 			<header class="text-center mb-12">
@@ -51,9 +95,7 @@
 					<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
 						{#each activeStores as store (store.storeId)}
 							<a
-								href={resolve
-									? resolve('/[store_id]', { store_id: store.storeId })
-									: resolveRoute('/[store_id]', { store_id: store.storeId })}
+								href={resolve('/[store_id]', { store_id: store.storeId })}
 								class="block group outline-none"
 							>
 								<Card.Root
@@ -90,10 +132,7 @@
 								<PlusCircle class="w-5 h-5 mr-2 text-muted-foreground" />
 								Start a new project
 							</h3>
-							<form {...createStore} class="flex max-w-sm gap-3">
-								<Input type="text" name="name" placeholder="Project Name" required class="flex-1" />
-								<Button type="submit">Create</Button>
-							</form>
+							{@render createProjectForm('flex max-w-sm gap-3', 'flex-1', '', 'Create')}
 						</div>
 
 						<div class="md:border-l md:pl-8">
@@ -102,21 +141,7 @@
 								Join via Invite Code
 							</h3>
 							<div class="flex max-w-sm gap-3">
-								<InputOTP.Root maxlength={8} bind:value={inviteToken}>
-									{#snippet children({ cells })}
-										<InputOTP.Group>
-											{#each cells.slice(0, 4) as cell}
-												<InputOTP.Slot {cell} />
-											{/each}
-										</InputOTP.Group>
-										<InputOTP.Separator />
-										<InputOTP.Group>
-											{#each cells.slice(4, 8) as cell}
-												<InputOTP.Slot {cell} />
-											{/each}
-										</InputOTP.Group>
-									{/snippet}
-								</InputOTP.Root>
+								{@render inviteCodeInput()}
 							</div>
 							<p class="text-sm text-muted-foreground mt-3">Enter the 8-character code to join.</p>
 						</div>
@@ -128,10 +153,12 @@
 						<div class="flex flex-col items-center justify-center">
 							<Layers class="w-12 h-12 text-muted-foreground mb-4 opacity-50" />
 							<p class="text-lg font-medium mb-6">No active projects found.</p>
-							<form {...createStore} class="flex flex-col gap-3 justify-center w-full max-w-sm">
-								<Input type="text" name="name" placeholder="Project Name" required class="w-full" />
-								<Button type="submit" class="w-full">Create New Project</Button>
-							</form>
+							{@render createProjectForm(
+								'flex flex-col gap-3 justify-center w-full max-w-sm',
+								'w-full',
+								'w-full',
+								'Create New Project'
+							)}
 						</div>
 
 						<div
@@ -140,23 +167,9 @@
 							<KeyRound class="w-12 h-12 text-muted-foreground mb-4 opacity-50" />
 							<p class="text-lg font-medium mb-6">Have an invite code?</p>
 							<div class="w-full max-w-sm flex flex-col items-center">
-								<InputOTP.Root maxlength={8} bind:value={inviteToken}>
-									{#snippet children({ cells })}
-										<InputOTP.Group>
-											{#each cells.slice(0, 4) as cell}
-												<InputOTP.Slot {cell} />
-											{/each}
-										</InputOTP.Group>
-										<InputOTP.Separator />
-										<InputOTP.Group>
-											{#each cells.slice(4, 8) as cell}
-												<InputOTP.Slot {cell} />
-											{/each}
-										</InputOTP.Group>
-									{/snippet}
-								</InputOTP.Root>
+								{@render inviteCodeInput()}
 								<p class="text-sm text-muted-foreground mt-4 text-center">
-									Enter the 8-character code to join a project.
+									Enter the 8-character code to join a project or paste the invite link.
 								</p>
 							</div>
 						</div>
@@ -169,6 +182,14 @@
 					<p class="text-destructive text-center font-medium p-8">Error loading active projects</p>
 				{/snippet}
 			</svelte:boundary>
+			<div class="mt-16 flex justify-center">
+				<form {...logout}>
+					<Button variant="ghost" type="submit" class="text-muted-foreground hover:text-foreground">
+						<LogOut class="w-4 h-4 mr-2" />
+						Logout
+					</Button>
+				</form>
+			</div>
 		</div>
 	{:else}
 		<div
@@ -184,15 +205,11 @@
 					Your ultimate chore and project management solution. Organize your household gracefully.
 				</p>
 				<div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
-					<Button
-						href={resolve ? resolve('/login') : resolveRoute('/login')}
-						size="lg"
-						class="w-full sm:w-auto text-lg px-8"
-					>
+					<Button href={resolve('/login')} size="lg" class="w-full sm:w-auto text-lg px-8">
 						Login
 					</Button>
 					<Button
-						href={resolve ? resolve('/register') : resolveRoute('/register')}
+						href={resolve('/register')}
 						variant="outline"
 						size="lg"
 						class="w-full sm:w-auto text-lg px-8"
