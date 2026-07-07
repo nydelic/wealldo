@@ -30,9 +30,9 @@
 </script>
 
 <Card.Root>
-	<Card.Content class="pt-6 flex flex-col gap-4">
+	<Card.Content class="flex flex-col gap-4">
 		{#if push.status === 'denied'}
-			<p class="text-red-500 m-0">Notifications blocked in settings!</p>
+			<p class="text-destructive">Notifications blocked in settings!</p>
 		{:else}
 			<svelte:boundary>
 				{@const isActive = push.isSubscribed}
@@ -60,7 +60,7 @@
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
 			<AlertDialog.Action
-				class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+				variant="destructive"
 				onclick={async () => {
 					showUnsubscribeConfirm = false;
 					push.unsubscribe();

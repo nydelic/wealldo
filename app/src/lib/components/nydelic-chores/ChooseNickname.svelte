@@ -4,6 +4,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { Button } from '$lib/components/ui/button';
+	import * as Field from '$lib/components/ui/field';
 
 	const storeCtx = getStoreCtx();
 	let nickname = $state('');
@@ -28,15 +29,23 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<form onsubmit={joinProject} class="flex flex-col gap-4">
-				<Input
-					type="text"
-					bind:value={nickname}
-					placeholder="Enter your nickname"
-					required
-					data-testid="nickname-input"
-				/>
-				<Button type="submit" data-testid="nickname-submit">Join Project</Button>
+			<form onsubmit={joinProject}>
+				<Field.Group>
+					<Field.Field>
+						<Field.Label for="nickname-input">Nickname</Field.Label>
+						<Input
+							id="nickname-input"
+							type="text"
+							bind:value={nickname}
+							placeholder="Enter your nickname"
+							required
+							data-testid="nickname-input"
+						/>
+					</Field.Field>
+					<Field.Field>
+						<Button type="submit" data-testid="nickname-submit">Join Project</Button>
+					</Field.Field>
+				</Field.Group>
 			</form>
 		</Card.Content>
 	</Card.Root>

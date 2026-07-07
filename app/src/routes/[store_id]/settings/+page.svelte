@@ -13,6 +13,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { CopyButton } from '$lib/components/ui/copy-button';
+	import * as Field from '$lib/components/ui/field';
 
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import { getSettings } from './getSettings.remote';
@@ -60,13 +61,13 @@
 		</div>
 	{/snippet}
 	{#snippet failed()}
-		<p class="text-destructive text-center p-8 font-medium">Error loading settings</p>
+		<p class="text-center p-8">Error loading settings</p>
 	{/snippet}
 
 	<div class="space-y-6 max-w-2xl mx-auto">
 		<Card.Root>
 			<Card.Header>
-				<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Settings</div>
+				<Card.SectionTitle>Settings</Card.SectionTitle>
 				<Card.Title>Notifications</Card.Title>
 				<Card.Description
 					>Keep the reminders button here so the page stays focused and easy to scan on mobile.</Card.Description
@@ -79,55 +80,58 @@
 
 		<Card.Root>
 			<Card.Header>
-				<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Profile</div>
+				<Card.SectionTitle>Profile</Card.SectionTitle>
 				<Card.Title>Change Nickname</Card.Title>
 				<Card.Description
-					>Your current nickname is: <strong class="text-foreground">{currentNickname}</strong
-					></Card.Description
+					>Your current nickname is: <strong>{currentNickname}</strong></Card.Description
 				>
 			</Card.Header>
 			<Card.Content>
-				<form onsubmit={changeNickname} class="flex gap-3">
-					<Input
-						type="text"
-						bind:value={nicknameInput}
-						placeholder="New nickname"
-						required
-						class="flex-1"
-					/>
-					<Button type="submit">Change</Button>
+				<form onsubmit={changeNickname}>
+					<Field.Group class="flex flex-row gap-3">
+						<Field.Field class="flex-1">
+							<Input type="text" bind:value={nicknameInput} placeholder="New nickname" required />
+						</Field.Field>
+						<Field.Field class="flex-0">
+							<Button type="submit">Change</Button>
+						</Field.Field>
+					</Field.Group>
 				</form>
 			</Card.Content>
 		</Card.Root>
 
 		<Card.Root>
 			<Card.Header>
-				<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Project</div>
+				<Card.SectionTitle>Project</Card.SectionTitle>
 				<Card.Title>Change Project Name</Card.Title>
 				<Card.Description
-					>The current project name is: <strong class="text-foreground">{data.projectName}</strong
-					></Card.Description
+					>The current project name is: <strong>{data.projectName}</strong></Card.Description
 				>
 			</Card.Header>
 			<Card.Content>
-				<form {...updateProjectName} class="flex gap-3">
-					<input type="hidden" name="storeId" value={page.params.store_id} />
-					<Input
-						type="text"
-						name="projectName"
-						bind:value={projectNameInput}
-						placeholder="New project name"
-						required
-						class="flex-1"
-					/>
-					<Button type="submit">Change</Button>
+				<form {...updateProjectName}>
+					<Field.Group class="flex flex-row gap-3">
+						<input type="hidden" name="storeId" value={page.params.store_id} />
+						<Field.Field class="flex-1">
+							<Input
+								type="text"
+								name="projectName"
+								bind:value={projectNameInput}
+								placeholder="New project name"
+								required
+							/>
+						</Field.Field>
+						<Field.Field class="flex-0">
+							<Button type="submit">Change</Button>
+						</Field.Field>
+					</Field.Group>
 				</form>
 			</Card.Content>
 		</Card.Root>
 
 		<Card.Root>
 			<Card.Header>
-				<div class="text-xs font-bold uppercase tracking-wider text-primary mb-1">Invite</div>
+				<Card.SectionTitle>Invite</Card.SectionTitle>
 				<Card.Title>Invite Flatmates</Card.Title>
 				<Card.Description>Generate a new invite link valid for 7 days.</Card.Description>
 			</Card.Header>
@@ -140,47 +144,49 @@
 								readonly
 								value="{window.location.origin}/invite/{data.inviteToken}"
 								onclick={(e) => e.currentTarget.select()}
-								class="flex-1 bg-muted/50 font-mono text-sm"
+								class="flex-1"
 							/>
 							<CopyButton
 								text={`${window.location.origin}/invite/${data.inviteToken}`}
-								variant="secondary"
+								variant="ghost"
 							>
 								Copy
 							</CopyButton>
 						</div>
-						<p class="text-xs text-muted-foreground">
+						<small>
 							Valid until: {new Date(data.inviteExpiresAt).toLocaleString()}
-						</p>
+						</small>
 					</div>
 				{/if}
 
 				<form {...generateInvite} id="invite-form">
-					<input type="hidden" name="storeId" value={page.params.store_id} />
-					{#if data.inviteToken}
-						<Button
-							type="button"
-							variant="outline"
-							class="w-full sm:w-auto"
-							onclick={() => (showRegenerateConfirm = true)}
-						>
-							Regenerate Invite Link
-						</Button>
-					{:else}
-						<Button type="submit" variant="outline" class="w-full sm:w-auto">
-							Generate Invite Link
-						</Button>
-					{/if}
+					<Field.Group>
+						<input type="hidden" name="storeId" value={page.params.store_id} />
+						<Field.Field>
+							{#if data.inviteToken}
+								<Button
+									type="button"
+									variant="outline"
+									class="w-full sm:w-auto"
+									onclick={() => (showRegenerateConfirm = true)}
+								>
+									Regenerate Invite Link
+								</Button>
+							{:else}
+								<Button type="submit" variant="outline" class="w-full sm:w-auto">
+									Generate Invite Link
+								</Button>
+							{/if}
+						</Field.Field>
+					</Field.Group>
 				</form>
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="border-destructive/50 bg-destructive/5">
+		<Card.Root>
 			<Card.Header>
-				<div class="text-xs font-bold uppercase tracking-wider text-destructive mb-1">
-					Danger Zone
-				</div>
-				<Card.Title class="text-destructive">Leave Project</Card.Title>
+				<Card.SectionTitle class="text-destructive">Danger Zone</Card.SectionTitle>
+				<Card.Title>Leave Project</Card.Title>
 				<Card.Description
 					>You will be removed from the project and lose access to all chores.</Card.Description
 				>
@@ -204,7 +210,6 @@
 				<AlertDialog.Footer>
 					<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
 					<AlertDialog.Action
-						class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 						onclick={() => {
 							showLeaveConfirm = false;
 							leaveProject();
@@ -226,7 +231,6 @@
 				<AlertDialog.Footer>
 					<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
 					<AlertDialog.Action
-						class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 						onclick={() => {
 							showRegenerateConfirm = false;
 							const form = document.getElementById('invite-form') as HTMLFormElement;
@@ -263,18 +267,20 @@
 
 		<Card.Root>
 			<Card.Header>
-				<div class="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
-					Account
-				</div>
+				<Card.SectionTitle class="text-muted-foreground">Account</Card.SectionTitle>
 				<Card.Title>Logout</Card.Title>
 				<Card.Description>Sign out of your account on this device.</Card.Description>
 			</Card.Header>
 			<Card.Content>
 				<form {...logout}>
-					<Button variant="outline" type="submit">
-						<LogOut class="w-4 h-4 mr-2" />
-						Logout
-					</Button>
+					<Field.Group>
+						<Field.Field>
+							<Button variant="outline" type="submit">
+								<LogOut class="w-4 h-4 mr-2" />
+								Logout
+							</Button>
+						</Field.Field>
+					</Field.Group>
 				</form>
 			</Card.Content>
 		</Card.Root>

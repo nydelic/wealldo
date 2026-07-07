@@ -13,7 +13,7 @@
 	{/snippet}
 	{#snippet failed()}
 		<div class="flex h-screen items-center justify-center">
-			<p class="text-destructive font-medium">Failed to process invite. Please try again.</p>
+			<p>Failed to process invite. Please try again.</p>
 		</div>
 	{/snippet}
 </svelte:boundary>

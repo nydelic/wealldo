@@ -5,10 +5,8 @@
 
 <Card.Root>
 	<Card.Header>
-		<div class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-primary mb-1">
-			Leaderboard
-		</div>
-		<Card.Title class="text-xl font-bold">Household standings</Card.Title>
+		<Card.SectionTitle>Leaderboard</Card.SectionTitle>
+		<Card.Title>Household standings</Card.Title>
 		<Card.Description
 			>See who is carrying the week and where the points are landing.</Card.Description
 		>
