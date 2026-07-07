@@ -17,8 +17,6 @@
 
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import { getSettings } from './getSettings.remote';
-	import { logout } from '../../logout.remote';
-	import { LogOut } from '@lucide/svelte';
 
 	const storeCtx = getStoreCtx();
 
@@ -264,25 +262,5 @@
 				</AlertDialog.Footer>
 			</AlertDialog.Content>
 		</AlertDialog.Root>
-
-		<Card.Root>
-			<Card.Header>
-				<Card.SectionTitle class="text-muted-foreground">Account</Card.SectionTitle>
-				<Card.Title>Logout</Card.Title>
-				<Card.Description>Sign out of your account on this device.</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<form {...logout}>
-					<Field.Group>
-						<Field.Field>
-							<Button variant="outline" type="submit">
-								<LogOut class="w-4 h-4 mr-2" />
-								Logout
-							</Button>
-						</Field.Field>
-					</Field.Group>
-				</form>
-			</Card.Content>
-		</Card.Root>
 	</div>
 </svelte:boundary>

@@ -1,9 +1,11 @@
 import { form, getRequestEvent } from '$app/server';
 import { db } from '$lib/database/db.server';
 import { validateCookieToken } from '$lib/utils/auth.server';
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { generateStore } from '$shared/store/nydelic-chores/generators/generateStore';
+import { getActiveStores } from './activeStores.remote';
+import { resolve } from '$app/paths';
 
 export const createStore = form(
 	z.object({
@@ -17,31 +19,28 @@ export const createStore = form(
 			error(401, { message: 'not-authenticated' });
 		}
 
-		try {
-			const initialData = generateStore([{ userId: isLoggedIn.id }]);
+		const initialData = generateStore([{ userId: isLoggedIn.id }]);
 
-			const newStore = await db
-				.insertInto('store')
-				.values({
-					name,
-					store_type_id: 'nydelic-chores',
-					data: JSON.stringify(initialData)
-				})
-				.returning('id')
-				.executeTakeFirstOrThrow();
+		const newStore = await db
+			.insertInto('store')
+			.values({
+				name,
+				store_type_id: 'nydelic-chores',
+				data: JSON.stringify(initialData)
+			})
+			.returning('id')
+			.executeTakeFirstOrThrow();
 
-			await db
-				.insertInto('user_store')
-				.values({
-					user_id: isLoggedIn.id,
-					store_id: newStore.id
-				})
-				.execute();
+		await db
+			.insertInto('user_store')
+			.values({
+				user_id: isLoggedIn.id,
+				store_id: newStore.id
+			})
+			.execute();
 
-			return { success: true, storeId: newStore.id };
-		} catch (err) {
-			console.error('Failed to create store', err);
-			error(500, { message: 'Failed to create store' });
-		}
+		void getActiveStores().refresh();
+
+		redirect(303, resolve('/[store_id]', { store_id: newStore.id }));
 	}
 );

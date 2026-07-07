@@ -55,7 +55,6 @@
 	$effect(() => {
 		if (params.store_id) {
 			subscribe?.(params.store_id);
-			localStorage.setItem('last_store_id', params.store_id);
 		}
 	});
 
@@ -114,9 +113,6 @@
 		<p class="text-destructive text-sm">There was an error connecting to the server.</p>
 		<a
 			href={resolve('/')}
-			onclick={() => {
-				localStorage.removeItem('last_store_id');
-			}}
 			class={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'mt-4')}>Go back to Home</a
 		>
 	</div>

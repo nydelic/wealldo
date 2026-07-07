@@ -28,19 +28,15 @@
 				</Card.Header>
 				<Card.Footer class="justify-center gap-4">
 					<form {...logout}>
-						<Field.Group>
-							<Field.Field>
-								<Button variant="outline" type="submit">
-									<LogOut class="w-4 h-4 mr-2" />
-									Logout
-								</Button>
-							</Field.Field>
-						</Field.Group>
+						<Button variant="outline" type="submit">
+							<LogOut class="w-4 h-4 mr-2" />
+							Logout
+						</Button>
 					</form>
-					<Button class={cn(buttonVariants({ variant: 'default' }))} href={resolve('/')}>
+					<a class={cn(buttonVariants({ variant: 'default' }))} href={resolve('/')}>
 						<House class="w-4 h-4 mr-2" />
 						Home
-					</Button>
+					</a>
 				</Card.Footer>
 			</Card.Root>
 		</div>
