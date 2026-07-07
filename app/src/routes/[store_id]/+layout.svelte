@@ -10,7 +10,7 @@
 	import type { LayoutProps } from './$types';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { CheckSquare, Trophy, History as HistoryIcon, Settings, ListTodo } from '@lucide/svelte';
+	import { Trophy, History as HistoryIcon, Settings, ListTodo, SquareCheck } from '@lucide/svelte';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import { useNotifications } from '$lib/components/nydelic-chores/notifications/notification.svelte.js';
 	import { BellRing } from '@lucide/svelte';
@@ -93,7 +93,7 @@
 	});
 
 	const navItems = [
-		{ path: '/[store_id]' as const, label: 'Chores', icon: CheckSquare },
+		{ path: '/[store_id]' as const, label: 'Chores', icon: SquareCheck },
 		{ path: '/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{ path: '/[store_id]/leaderboard' as const, label: 'Leaderboard', icon: Trophy },
 		{ path: '/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
@@ -127,7 +127,21 @@
 	</div>
 {:else}
 	<Sidebar.Provider>
-		<AppSidebar {navItems} currentStoreId={params.store_id} />
+		<AppSidebar currentStoreId={params.store_id}>
+			{#each navItems as item (item.path)}
+				{@const href = resolve(item.path, { store_id: params.store_id })}
+				<Sidebar.MenuItem>
+					<Sidebar.MenuButton isActive={isActive(href)}>
+						{#snippet child({ props })}
+							<a {href} {...props}>
+								<item.icon class="w-5 h-5" />
+								<span>{item.label}</span>
+							</a>
+						{/snippet}
+					</Sidebar.MenuButton>
+				</Sidebar.MenuItem>
+			{/each}
+		</AppSidebar>
 
 		<Sidebar.Inset>
 			<div class="flex flex-col min-h-screen pb-20 md:pb-0 bg-background w-full">
