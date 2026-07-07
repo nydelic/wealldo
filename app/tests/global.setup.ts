@@ -14,9 +14,7 @@ const setup = base.extend<{
 }>({
 	users: async ({ browser }, use) => {
 		const createUser = async (storageState: string, user: string, pass: string) => {
-			const page = await browser.newPage({
-				storageState: storageState
-			});
+			const page = await browser.newPage();
 			const userPage = new UserPage(page);
 			await userPage.login(user, pass);
 			return userPage;

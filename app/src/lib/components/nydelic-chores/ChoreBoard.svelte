@@ -51,7 +51,70 @@
 			);
 		}
 	}
+
+	let confirmRemindChoreId: string | null = $state(null);
+	let confirmRemindAssigneeName: string = $state('');
+	let confirmRemindChore = $derived(
+		confirmRemindChoreId ? storeCtx.obfuscatedState().choreDefinitions[confirmRemindChoreId] : null
+	);
+
+	function handleRemindClick(chore: ChoreDefinition) {
+		confirmRemindChoreId = chore.id;
+		if (chore.assignee) {
+			confirmRemindAssigneeName = getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState());
+		}
+	}
 </script>
+
+<AlertDialog.Root
+	open={!!confirmRemindChoreId}
+	onOpenChange={(open) => {
+		if (!open) confirmRemindChoreId = null;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Send Reminder</AlertDialog.Title>
+			<AlertDialog.Description class="space-y-4">
+				<p>
+					Are you sure you want to remind <strong class="text-foreground"
+						>{confirmRemindAssigneeName}</strong
+					> to do this chore?
+				</p>
+				<p class="text-sm text-muted-foreground">
+					Note: They will only receive a push notification if they have notifications enabled for
+					this app.
+				</p>
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel
+				onclick={() => {
+					confirmRemindChoreId = null;
+				}}
+			>
+				Cancel
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant="default"
+				onclick={() => {
+					if (confirmRemindChoreId && confirmRemindChore?.assignee) {
+						emitChoreMove(storeCtx, {
+							id: 'annoy-player',
+							data: {
+								targetPlayerId: confirmRemindChore.assignee as string,
+								choreId: confirmRemindChoreId
+							}
+						});
+						confirmRemindChoreId = null;
+					}
+				}}
+			>
+				Yes, remind them
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
 
 <AlertDialog.Root
 	open={!!confirmCompleteChoreId}
@@ -172,16 +235,8 @@
 										variant="ghost"
 										size="icon"
 										class="h-8 w-8 text-muted-foreground hover:text-foreground"
-										onclick={() => {
-											emitChoreMove(storeCtx, {
-												id: 'annoy-player',
-												data: {
-													targetPlayerId: scheduled.chore.assignee as string,
-													choreId: scheduled.chore.id
-												}
-											});
-										}}
-										aria-label={`Annoy ${getPlayerDisplayName(
+										onclick={() => handleRemindClick(scheduled.chore)}
+										aria-label={`Remind ${getPlayerDisplayName(
 											scheduled.chore.assignee,
 											storeCtx.obfuscatedState()
 										)}`}

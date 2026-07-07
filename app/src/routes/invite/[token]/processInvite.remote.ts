@@ -1,14 +1,14 @@
-import { redirect } from '@sveltejs/kit';
+import { query, getRequestEvent } from '$app/server';
 import { db } from '$lib/database/db.server';
 import { validateCookieToken } from '$lib/utils/auth.server';
+import { redirect } from '@sveltejs/kit';
+import { z } from 'zod';
 
-export async function load({ params, cookies }) {
-	const token = params.token;
+export const processInvite = query(z.object({ token: z.string() }), async ({ token }) => {
+	const { cookies } = getRequestEvent();
 	const isLoggedIn = await validateCookieToken(cookies);
 
 	if (!isLoggedIn) {
-		// Store invite link so they can be redirected back after login? Or just let them figure it out.
-		// A standard way is to redirect to login and then come back, but we can just redirect to login with a ?next param.
 		throw redirect(302, `/login?next=/invite/${token}`);
 	}
 
@@ -44,4 +44,4 @@ export async function load({ params, cookies }) {
 	}
 
 	throw redirect(302, `/${store.id}`);
-}
+});

@@ -29,7 +29,7 @@ export const generateInvite = form(
 		}
 
 		try {
-			const token = crypto.randomUUID();
+			const token = crypto.randomBytes(4).toString('hex').toUpperCase();
 			const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
 			await db

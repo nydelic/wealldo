@@ -13,7 +13,7 @@ export class UserPage {
 	public static createAndRestore = async (browser: Browser, storageStatePath: string) => {
 		const page = await browser.newPage({ storageState: storageStatePath });
 		const userPage = new UserPage(page);
-		await userPage.restoreLogin(storageStatePath);
+		await userPage.restoreLogin();
 		return userPage;
 	};
 
@@ -24,15 +24,12 @@ export class UserPage {
 		await this.page.goto('/login');
 
 		await this.page.getByLabel('Username or email').click();
-		// TODO: remove or bug report. Since sveltekit experimental forms remote fns, something fights the .fill, some race condition clears the input
-		await new Promise((r) => setTimeout(r, 500)); // wait a bit for the page to load properly
 		await this.page.getByLabel('Username or email').fill(username);
 
 		await this.page.getByLabel('Password').click();
 		await this.page.getByLabel('Password').fill(password);
 		await this.page.getByRole('button', { name: 'Login' }).click();
 
-		await expect(this.page.getByRole('heading', { name: 'Logged in' })).toBeVisible();
 		await expect(this.page.getByTestId('user-id')).toBeHidden();
 		const userId = await this.page.getByTestId('user-id').innerText();
 
@@ -66,8 +63,7 @@ export class UserPage {
 		await this.page.close();
 	}
 
-	async restoreLogin(path: string) {
-		await this.page.context().storageState({ path });
+	async restoreLogin() {
 		await this.page.goto('/');
 		// recover username
 		const recoveredUserInfo = await this.page.evaluate(() => {

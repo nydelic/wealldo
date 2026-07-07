@@ -64,7 +64,7 @@
 							<span class="font-bold text-destructive"
 								>🚨 {getPlayerDisplayName(event.actorPlayerId, storeCtx.obfuscatedState())}</span
 							>
-							<span class="text-muted-foreground"> annoyed </span>
+							<span class="text-muted-foreground"> reminded </span>
 							<span class="font-bold"
 								>{getPlayerDisplayName(event.targetPlayerId, storeCtx.obfuscatedState())}</span
 							>

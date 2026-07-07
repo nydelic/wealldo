@@ -25,6 +25,7 @@
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import { useNotifications } from '$lib/components/nydelic-chores/notifications/notification.svelte.js';
 	import { BellRing, X } from '@lucide/svelte';
+	import Button from '$lib/components/ui/button/button.svelte';
 
 	let { children, params }: LayoutProps = $props();
 
@@ -40,10 +41,13 @@
 
 	const authPromise = getShortLivedToken();
 
+	let didError = $state(false);
+
 	onMount(async () => {
 		try {
 			function onError(err?: Error) {
 				console.error('Socket error:', err);
+				didError = true;
 			}
 			function onDisconnect() {
 				console.warn('Socket disconnected');
@@ -100,8 +104,13 @@
 	</div>
 {:else if !connected}
 	<div class="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/30 space-y-4">
-		<Spinner />
-		<p class="text-muted-foreground font-medium animate-pulse">Joining household...</p>
+		{#if didError}
+			<p class="text-destructive text-sm">There was an error connecting to the server.</p>
+			<Button href={resolve('/')} variant="outline" class="ml-2 text-sm">Go back to Home</Button>
+		{:else}
+			<Spinner />
+			<p class="text-muted-foreground font-medium animate-pulse">Joining household...</p>
+		{/if}
 	</div>
 {:else}
 	<div class="flex flex-col min-h-screen pb-20 md:pb-0 md:flex-row bg-background">
