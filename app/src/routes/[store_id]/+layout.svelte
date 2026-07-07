@@ -35,6 +35,7 @@
 	let connected = $state(false);
 	let errorMessage = $state<string | null>(null);
 	let isTestUser = $state(false);
+	let subscribe = $state<null | ((instanceId: string) => void)>(null);
 
 	const push = useNotifications();
 	let bannerDismissed = $state(true); // default to true to prevent hydration mismatch, set in onMount
@@ -42,6 +43,13 @@
 	const authPromise = getShortLivedToken();
 
 	let didError = $state(false);
+
+	// (re)subscribe to active store id
+	$effect(() => {
+		if (params.store_id) {
+			subscribe?.(params.store_id);
+		}
+	});
 
 	onMount(async () => {
 		try {
@@ -54,15 +62,24 @@
 			}
 			const { token, user } = await authPromise;
 			setupSocket(PUBLIC_NUFS_SOCKET_URL, 'nydelic-chores', onError, onDisconnect, token, storeCtx);
-			setupStore('nydelic-chores', user.id, params.store_id, storeCtx, onError, () => {
-				connected = true;
-			});
+			const { subscribe: subscribeSocket } = setupStore(
+				'nydelic-chores',
+				user.id,
+				storeCtx,
+				onError,
+				() => {
+					connected = true;
+				}
+			);
+			subscribe = subscribeSocket;
+
 			isTestUser = localStorage.getItem('test_user') === '1';
 
 			// Notifications Banner logic
 			push.init();
 			bannerDismissed = localStorage.getItem('notifications_banner_dismissed') === '1';
 		} catch (error) {
+			console.error('Error initializing chores app:', error);
 			errorMessage = error instanceof Error ? error.message : 'Failed to start chores app';
 		}
 	});
@@ -106,7 +123,14 @@
 	<div class="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/30 space-y-4">
 		{#if didError}
 			<p class="text-destructive text-sm">There was an error connecting to the server.</p>
-			<Button href={resolve('/')} variant="outline" class="ml-2 text-sm">Go back to Home</Button>
+			<Button
+				href={resolve('/')}
+				onclick={() => {
+					localStorage.removeItem('last_store_id');
+				}}
+				variant="outline"
+				class="ml-2 text-sm">Go back to Home</Button
+			>
 		{:else}
 			<Spinner />
 			<p class="text-muted-foreground font-medium animate-pulse">Joining household...</p>
@@ -132,19 +156,29 @@
 							<ChevronDown class="w-4 h-4 text-muted-foreground" />
 						</DropdownMenu.Trigger>
 						<DropdownMenu.Content align="start" class="w-56">
-							<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
-							<DropdownMenu.Separator />
-							{#each stores as store (store.storeId)}
-								{#if store.storeId !== params.store_id}
-									<DropdownMenu.Item
-										onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
-									>
-										{store.name || store.storeId}
-									</DropdownMenu.Item>
-								{/if}
-							{/each}
-							<DropdownMenu.Separator />
-							<DropdownMenu.Item onclick={() => goto(resolve('/'))}>
+							{#if stores.length > 1}
+								<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
+								<DropdownMenu.Separator />
+								{#each stores as store (store.storeId)}
+									{#if store.storeId !== params.store_id}
+										<DropdownMenu.Item
+											onclick={() => {
+												localStorage.setItem('last_store_id', store.storeId);
+												goto(resolve('/[store_id]', { store_id: store.storeId }));
+											}}
+										>
+											{store.name || store.storeId}
+										</DropdownMenu.Item>
+									{/if}
+								{/each}
+								<DropdownMenu.Separator />
+							{/if}
+							<DropdownMenu.Item
+								onclick={() => {
+									localStorage.removeItem('last_store_id');
+									goto(resolve('/'));
+								}}
+							>
 								<Home class="w-4 h-4 mr-2" /> Back to Home
 							</DropdownMenu.Item>
 						</DropdownMenu.Content>
@@ -183,19 +217,26 @@
 							/>
 						</DropdownMenu.Trigger>
 						<DropdownMenu.Content align="start" class="w-56">
-							<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
-							<DropdownMenu.Separator />
-							{#each stores as store (store.storeId)}
-								{#if store.storeId !== params.store_id}
-									<DropdownMenu.Item
-										onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
-									>
-										{store.name || store.storeId}
-									</DropdownMenu.Item>
-								{/if}
-							{/each}
-							<DropdownMenu.Separator />
-							<DropdownMenu.Item onclick={() => goto(resolve('/'))}>
+							{#if stores.length > 1}
+								<DropdownMenu.Label>Switch Project</DropdownMenu.Label>
+								<DropdownMenu.Separator />
+								{#each stores as store (store.storeId)}
+									{#if store.storeId !== params.store_id}
+										<DropdownMenu.Item
+											onclick={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
+										>
+											{store.name || store.storeId}
+										</DropdownMenu.Item>
+									{/if}
+								{/each}
+								<DropdownMenu.Separator />
+							{/if}
+							<DropdownMenu.Item
+								onclick={() => {
+									localStorage.removeItem('last_store_id');
+									goto(resolve('/'));
+								}}
+							>
 								<Home class="w-4 h-4 mr-2" /> Back to Home
 							</DropdownMenu.Item>
 						</DropdownMenu.Content>

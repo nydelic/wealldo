@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { getLoggedInUser } from '$lib/queries/user.remote';
 	import { getActiveStores } from './activeStores.remote';
 	import { createStore } from './createStore.remote';
@@ -24,6 +25,13 @@
 		if (inviteToken.length === 8) {
 			const target = resolve('/invite/[token]', { token: inviteToken });
 			goto(target);
+		}
+	});
+
+	onMount(() => {
+		const lastStoreId = localStorage.getItem('last_store_id');
+		if (lastStoreId) {
+			goto(resolve('/[store_id]', { store_id: lastStoreId }));
 		}
 	});
 

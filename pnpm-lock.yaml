@@ -444,7 +444,7 @@ packages:
       '@emnapi/runtime': ^1.7.1
 
   '@nufs/client-svelte@file:nufs-client-svelte-0.0.1.tgz':
-    resolution: {integrity: sha512-So+BpgdmmtzDSxoDTiUITUgwFzWnnQbQKyFaP89AjUSX19QZEeA0Y3atKVPRtHTluqlVwKO47fezkmZy+QI6JA==, tarball: file:nufs-client-svelte-0.0.1.tgz}
+    resolution: {integrity: sha512-lX1JORSZUVwzRyuo++cU1z50YIgQ7j62GVnMxEnk98fUzu7eHl6ss/2d/0QTB3yThEgRXsENUx9uQsMHUYpEnw==, tarball: file:nufs-client-svelte-0.0.1.tgz}
     version: 0.0.1
     peerDependencies:
       '@nufs/common': 0.0.1
@@ -456,7 +456,7 @@ packages:
     version: 0.0.1
 
   '@nufs/server@file:nufs-server-0.0.1.tgz':
-    resolution: {integrity: sha512-dKzTCjYsEkicsqZ82atQfXKlYqQZN+2I1ElaaNXA9qqtBD03velhB3PaKUpF0ALDIT9+uzpLUs5243wgpzaZkg==, tarball: file:nufs-server-0.0.1.tgz}
+    resolution: {integrity: sha512-7L+t7bVe3mLuxElBOt3gEAy1aBVma/v5nP7WEE9xtsL7H3Eo2WfyTozGreQ7agXxBnGJkdvS6+DK6XYc28LoHw==, tarball: file:nufs-server-0.0.1.tgz}
     version: 0.0.1
     peerDependencies:
       '@nufs/common': 0.0.1
