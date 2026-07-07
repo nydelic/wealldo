@@ -40,7 +40,9 @@ export const register = form(
 			invalid(issue.email('Invalid email address'));
 		}
 		const emailNormalized = validator.normalizeEmail(email) as string;
-		if (!validator.isWhitelisted(username, 'abcdefghijklmnopqrstuvwxyz1234567890_-')) {
+		if (
+			!validator.isWhitelisted(username.toLowerCase(), 'abcdefghijklmnopqrstuvwxyz1234567890_-')
+		) {
 			invalid(issue.username('Username contains invalid characters'));
 		}
 
