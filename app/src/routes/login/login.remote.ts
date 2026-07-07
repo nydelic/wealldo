@@ -2,11 +2,12 @@ import bcrypt from 'bcryptjs';
 import { db } from '$lib/database/db.server';
 import validator from 'validator';
 import jwt from 'jsonwebtoken';
-import { invalid } from '@sveltejs/kit';
+import { invalid, redirect } from '@sveltejs/kit';
 import { JWT_SECRET } from '$env/static/private';
 import { form, getRequestEvent } from '$app/server';
 import z from 'zod';
 import { AUTH_COOKIE_NAME, AUTH_COOKIE_PATH } from '$lib/utils/auth.constants';
+import { resolve } from '$app/paths';
 
 export const login = form(
 	z.object({
@@ -63,6 +64,6 @@ export const login = form(
 			secure: process.env.NODE_ENV !== 'development'
 		});
 
-		return { success: true };
+		redirect(303, resolve('/'));
 	}
 );

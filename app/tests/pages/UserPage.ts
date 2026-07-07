@@ -32,7 +32,6 @@ export class UserPage {
 		await this.page.getByLabel('Password').fill(password);
 		await this.page.getByRole('button', { name: 'Login' }).click();
 
-		await expect(this.page.getByRole('heading', { name: 'Logged in' })).toBeVisible();
 		await expect(this.page.getByTestId('user-id')).toBeHidden();
 		const userId = await this.page.getByTestId('user-id').innerText();
 
