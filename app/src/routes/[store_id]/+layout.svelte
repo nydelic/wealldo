@@ -18,7 +18,8 @@
 
 <svelte:boundary>
 	{const auth = await getShortLivedToken()}
-	<StoreContext user={auth.user} token={auth.token} storeId={params.store_id}>
+
+	<StoreContext userId={auth.user.id} storeId={params.store_id} authToken={auth.token}>
 		<StoreNavigation storeId={params.store_id}>
 			{@render children()}
 		</StoreNavigation>

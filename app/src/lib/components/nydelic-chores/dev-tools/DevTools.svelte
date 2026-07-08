@@ -63,7 +63,9 @@
 					return;
 				}
 
-				storeCtx.impersonateUser(userId);
+				storeCtx.impersonateUser({
+					userId
+				});
 
 				storeCtx.updateObfuscatedState(ackResult.impersonatedObfuscatedState);
 			}

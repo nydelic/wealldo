@@ -6,7 +6,7 @@ import type { StoreContextContainer } from '@nufs/client-svelte';
  * Emit a chores store command and surface any failure to the user.
  */
 export function emitChoreMove(
-	storeCtx: StoreContextContainer<NydelicStores, 'nydelic-chores'>,
+	storeCtx: StoreContextContainer<NydelicStores, 'nydelic-chores', { userId: string }>,
 	command: Command<NydelicStores, 'nydelic-chores'>
 ) {
 	storeCtx.socket().emit('command', command, (ackResult) => {

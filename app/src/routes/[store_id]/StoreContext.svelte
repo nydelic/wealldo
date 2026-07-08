@@ -10,16 +10,14 @@
 
 	let {
 		children,
-		token,
-		user,
+		authToken,
+		userId,
 		storeId
 	}: {
 		children: Snippet;
+		authToken: string;
 		storeId: string;
-		token: string;
-		user: {
-			id: string;
-		};
+		userId: string;
 	} = $props();
 
 	initStoreCtx();
@@ -41,7 +39,6 @@
 	});
 
 	onMount(() => {
-		console.log('REMOUNT', storeId);
 		try {
 			function onError(err?: Error) {
 				console.error('Socket error:', err);
@@ -50,10 +47,20 @@
 			function onDisconnect() {
 				console.warn('Socket disconnected');
 			}
-			setupSocket(PUBLIC_NUFS_SOCKET_URL, 'nydelic-chores', onError, onDisconnect, token, storeCtx);
+
+			setupSocket(
+				PUBLIC_NUFS_SOCKET_URL,
+				'nydelic-chores',
+				onError,
+				onDisconnect,
+				authToken,
+				storeCtx
+			);
 			const { subscribe: subscribeSocket } = setupStore(
 				'nydelic-chores',
-				user.id,
+				{
+					userId: userId
+				},
 				storeCtx,
 				onError,
 				() => {
