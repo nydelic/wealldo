@@ -7,9 +7,6 @@ import { nydelicStoreControlMap } from './store/nydelic/nydelic-control-map';
 import { setupWebPush } from '$shared/notifications/setupWebPush';
 import { createNufsSocketIoServer } from '@nufs/server';
 import { startReminderWorker } from './notifications/reminderWorker';
-import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-import { sendNotification } from './notifications/sendNotification';
-import { syncChoreReminders } from './store/nydelic-chores/sideEffects/syncChoreReminders';
 import { hooks } from './store/hooks';
 
 setupWebPush(
@@ -26,7 +23,7 @@ const { server, io, start } = createNufsSocketIoServer<NydelicStores>(
 		controlMap: nydelicStoreControlMap,
 		config: {
 			'nydelic-chores': {
-				todo: 'configs'
+				enableImpersonation: import.meta.env.DEV
 			}
 		},
 		hooks: hooks
