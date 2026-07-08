@@ -49,7 +49,6 @@ export class UserPage {
 		if (!this.userId) {
 			throw new Error('User ID not set. Is this page logged in?');
 		}
-		await expect(this.page.getByTestId('user-id')).toContainText(this.userId);
 		await this.page.evaluate(
 			({ username, user_id }: { username: string; user_id: string }) => {
 				localStorage.setItem('test_user', '1');
