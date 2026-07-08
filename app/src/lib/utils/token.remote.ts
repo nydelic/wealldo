@@ -11,7 +11,7 @@ export const getShortLivedToken = query(async () => {
 		error(401, 'Unauthorized');
 	}
 
-	const jwtToken = jwt.sign(isLoggedIn, JWT_SECRET, { expiresIn: '5m' });
+	const jwtToken = jwt.sign(isLoggedIn, JWT_SECRET, { expiresIn: '15s' });
 
 	return { token: jwtToken, user: isLoggedIn };
 });
