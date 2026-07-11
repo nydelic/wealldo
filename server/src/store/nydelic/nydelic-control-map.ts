@@ -7,9 +7,22 @@ import getNydelicStoreById from '../generic/getNydelicStoreById';
 import { metaBuilderChores } from '../nydelic-chores/metaBuilder';
 import getObfuscatedStoreStateNydelicChores from '../nydelic-chores/getObfuscatedStoreState';
 import type { StoreDefinitions } from '@nufs/server';
+import { TokenExpiredError } from 'jsonwebtoken';
+import type { UrlWithParsedQuery } from 'url';
 
-async function nydelicValidateToken(token: string) {
-	return await validateToken(token, import.meta.env.VITE_JWT_SECRET, db, console.error);
+async function nydelicValidateToken(storeId: string, urlWQuery: UrlWithParsedQuery) {
+	const token = urlWQuery.query.token as string;
+	try {
+		return await validateToken(token, import.meta.env.VITE_JWT_SECRET, db, console.error);
+	} catch (error) {
+		console.error(`Error validating token for store ${storeId}:`, error);
+		if (error instanceof TokenExpiredError) {
+			const error: Error & { data?: { code: string } } = new Error('Token has expired');
+			error.data = { code: 'TOKEN_EXPIRED' };
+			throw error;
+		}
+		throw error;
+	}
 }
 
 export const nydelicStoreControlMap: StoreDefinitions<NydelicStores> = {
@@ -20,7 +33,7 @@ export const nydelicStoreControlMap: StoreDefinitions<NydelicStores> = {
 			buildObfuscatedState: getObfuscatedStoreStateNydelicChores
 		},
 		auth: {
-			validateToken: nydelicValidateToken
+			validateConnection: nydelicValidateToken
 		},
 		storage: {
 			retrieveInstanceById: getNydelicStoreById,

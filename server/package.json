@@ -3,7 +3,7 @@
 	"type": "module",
 	"scripts": {
 		"start": "pnpm run db:migrate && vite-node src/index.ts",
-		"dev": "pnpx cross-env NODE_ENV=development vite-node --watch src/index.ts",
+		"dev": "pnpx cross-env NODE_ENV=development NUFS_DEBUG=true vite-node --watch src/index.ts",
 		"db:migrate": "kysely migrate:latest --experimental-resolve-tsconfig-paths",
 		"db:types": "kysely-codegen --out-file ../shared/src/database/db.d.ts",
 		"db:seed": "kysely seed:run --experimental-resolve-tsconfig-paths",
@@ -21,6 +21,7 @@
 		"@types/lodash": "catalog:",
 		"@types/node": "catalog:",
 		"@types/pg": "catalog:",
+		"@types/ws": "^8.18.1",
 		"kysely-codegen": "^0.20.0",
 		"kysely-ctl": "^0.21.0",
 		"typescript": "catalog:",
@@ -39,6 +40,7 @@
 		"lodash": "catalog:",
 		"pg": "catalog:",
 		"socket.io": "^4.8.3",
-		"uuid": "catalog:"
+		"uuid": "catalog:",
+		"ws": "^8.21.0"
 	}
 }

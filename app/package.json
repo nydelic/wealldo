@@ -54,6 +54,7 @@
 	},
 	"dependencies": {
 		"@nufs/client-svelte": "file:../nufs-client-svelte-0.0.1.tgz",
+		"@nufs/client": "file:../nufs-client-0.0.1.tgz",
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"@sveltejs/adapter-node": "^5.5.7",
 		"ajv": "^8.20.0",

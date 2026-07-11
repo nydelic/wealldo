@@ -51,7 +51,7 @@
 	}
 
 	async function impersonateUser(userId: string) {
-		storeCtx.socket().emit(
+		storeCtx.socket().send(
 			'impersonateUser',
 			{
 				username: 'IMPERSONATED',
@@ -124,7 +124,7 @@
 						disabled={!storeCommandIsValid}
 						onclick={() => {
 							runResult = null;
-							storeCtx.socket().emit('command', JSON.parse(storeCommand), (ackResult) => {
+							storeCtx.socket().send('command', JSON.parse(storeCommand), (ackResult) => {
 								runResult = JSON.stringify(ackResult, null, 2);
 							});
 						}}

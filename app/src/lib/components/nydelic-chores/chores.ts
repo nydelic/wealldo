@@ -9,7 +9,7 @@ export function emitChoreMove(
 	storeCtx: StoreContextContainer<NydelicStores, 'nydelic-chores', { userId: string }>,
 	command: Command<NydelicStores, 'nydelic-chores'>
 ) {
-	storeCtx.socket().emit('command', command, (ackResult) => {
+	storeCtx.socket().send('command', command, (ackResult) => {
 		if (!ackResult.success) {
 			alert('Action failed: ' + ackResult.message);
 		}

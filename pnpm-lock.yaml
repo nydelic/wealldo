@@ -58,9 +58,12 @@ importers:
 
   app:
     dependencies:
+      '@nufs/client':
+        specifier: file:../nufs-client-0.0.1.tgz
+        version: file:nufs-client-0.0.1.tgz
       '@nufs/client-svelte':
         specifier: file:../nufs-client-svelte-0.0.1.tgz
-        version: file:nufs-client-svelte-0.0.1.tgz(@nufs/common@file:nufs-common-0.0.1.tgz)(socket.io-client@4.8.3)(svelte@5.56.4(@typescript-eslint/types@8.62.0))
+        version: file:nufs-client-svelte-0.0.1.tgz(@nufs/client@file:nufs-client-0.0.1.tgz)(@nufs/common@file:nufs-common-0.0.1.tgz)(svelte@5.56.4(@typescript-eslint/types@8.62.0))
       '@nufs/common':
         specifier: file:../nufs-common-0.0.1.tgz
         version: file:nufs-common-0.0.1.tgz
@@ -242,6 +245,9 @@ importers:
       uuid:
         specifier: 'catalog:'
         version: 14.0.1
+      ws:
+        specifier: ^8.21.0
+        version: 8.21.0
     devDependencies:
       '@types/express':
         specifier: ^5.0.6
@@ -258,6 +264,9 @@ importers:
       '@types/pg':
         specifier: 'catalog:'
         version: 8.20.0
+      '@types/ws':
+        specifier: ^8.18.1
+        version: 8.18.1
       kysely-codegen:
         specifier: ^0.20.0
         version: 0.20.0(kysely@0.29.3)(pg@8.22.0)(typescript@6.0.3)
@@ -444,19 +453,23 @@ packages:
       '@emnapi/runtime': ^1.7.1
 
   '@nufs/client-svelte@file:nufs-client-svelte-0.0.1.tgz':
-    resolution: {integrity: sha512-YeJ8JLASlk7Z7RvxPLruap+55OnoZ1ID9WSLGYABGYKuF41Bqf5dVow45zAXHt+YnRLx18KSs5bCyo2i7jwFng==, tarball: file:nufs-client-svelte-0.0.1.tgz}
+    resolution: {integrity: sha512-H6yrhoVfP/oC8qwb9he096z1MCkrOG9DkVo3T/Ywj9dyzmCzweJCFJNAtFQqFlpjaan1cixA2ym+2drLUj413g==, tarball: file:nufs-client-svelte-0.0.1.tgz}
     version: 0.0.1
     peerDependencies:
+      '@nufs/client': 0.0.1
       '@nufs/common': 0.0.1
-      socket.io-client: ^4.8.3
       svelte: ^5.0.0
 
+  '@nufs/client@file:nufs-client-0.0.1.tgz':
+    resolution: {integrity: sha512-LkzqNM9FfsQLhBPBt+LAZnG/3S908SHN1Oyum15OAUHrm33vlmBs18c4e6dShBmbm5/ZwvulJxRZ8uLq4tzWDA==, tarball: file:nufs-client-0.0.1.tgz}
+    version: 0.0.1
+
   '@nufs/common@file:nufs-common-0.0.1.tgz':
-    resolution: {integrity: sha512-Wle+zsHRD1ZW8XwfsPvbWYMOQWuLhnupIlM54k59p007QWM32yHKEHwNqSTcKWVX37iCJTF8/pGKic9cKnXu3w==, tarball: file:nufs-common-0.0.1.tgz}
+    resolution: {integrity: sha512-kc0tRgRiS7hOrqnR8Yg/eZFMxzHA5oVgIgIoHnUAtxc5t1RVrJz5UB7yNW7PCnBLa9KACmo5zchU2QVsFX/0Ww==, tarball: file:nufs-common-0.0.1.tgz}
     version: 0.0.1
 
   '@nufs/server@file:nufs-server-0.0.1.tgz':
-    resolution: {integrity: sha512-+tfbecZZlZ/AFMxxDizwqR99jTwwlf+PZ4FQlY0OVg1F7owsU5FB7hLMR0ZOlWALTsCmgTDCIbqwS6AMtNgxxg==, tarball: file:nufs-server-0.0.1.tgz}
+    resolution: {integrity: sha512-9LzydjGcaE+jMi98E3ATjGPe3xp455Pqr/OfYEXoglrhm2xg6infRo5PPwZUMQdfHOlU7xScge5j54Ep2B/OtQ==, tarball: file:nufs-server-0.0.1.tgz}
     version: 0.0.1
     peerDependencies:
       '@nufs/common': 0.0.1
@@ -2803,25 +2816,25 @@ snapshots:
       '@tybys/wasm-util': 0.10.3
     optional: true
 
-  '@nufs/client-svelte@file:nufs-client-svelte-0.0.1.tgz(@nufs/common@file:nufs-common-0.0.1.tgz)(socket.io-client@4.8.3)(svelte@5.56.4(@typescript-eslint/types@8.62.0))':
+  '@nufs/client-svelte@file:nufs-client-svelte-0.0.1.tgz(@nufs/client@file:nufs-client-0.0.1.tgz)(@nufs/common@file:nufs-common-0.0.1.tgz)(svelte@5.56.4(@typescript-eslint/types@8.62.0))':
     dependencies:
+      '@nufs/client': file:nufs-client-0.0.1.tgz
       '@nufs/common': file:nufs-common-0.0.1.tgz
-      socket.io-client: 4.8.3
       svelte: 5.56.4(@typescript-eslint/types@8.62.0)
+
+  '@nufs/client@file:nufs-client-0.0.1.tgz': {}
 
   '@nufs/common@file:nufs-common-0.0.1.tgz': {}
 
   '@nufs/server@file:nufs-server-0.0.1.tgz(@nufs/common@file:nufs-common-0.0.1.tgz)':
     dependencies:
       '@nufs/common': file:nufs-common-0.0.1.tgz
-      express: 5.2.1
       fastq: 1.20.1
       immer: 11.1.8
-      socket.io: 4.8.3
       uuid: 14.0.1
+      ws: 8.21.0
     transitivePeerDependencies:
       - bufferutil
-      - supports-color
       - utf-8-validate
 
   '@oxc-project/types@0.137.0': {}
