@@ -32,7 +32,6 @@ createNufsWsServer<NydelicStores>(wss, {
 	hooks: hooks
 });
 
-// start();
 startReminderWorker();
 
 if (import.meta.env.DEV) {
