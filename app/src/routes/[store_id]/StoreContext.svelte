@@ -39,31 +39,32 @@
 
 	onMount(async () => {
 		try {
-			function onError(err?: unknown) {
-				console.error('Socket error:', err);
-				errorMessage = err instanceof Error ? err.message : 'Socket error';
-			}
-			// function onDisconnect() {
-			// 	console.warn('Socket disconnected');
-			// }
-
-			const { subscribe: subscribeSocket } = await setupContext(
-				'nydelic-chores',
-				{
+			const { subscribe: subscribeSocket } = await setupContext({
+				storeId: 'nydelic-chores',
+				initialMeta: {
 					userId: userId
 				},
 				storeCtx,
-				PUBLIC_NUFS_SOCKET_URL,
-				async () => {
+				serverOrigin: PUBLIC_NUFS_SOCKET_URL,
+				buildConnectionQuery: async () => {
 					const { token } = await getShortLivedToken();
 					return { token };
 				},
-				onError,
-				() => {
+				onReject: () => {
+					console.error('Socket rejected subscription');
+				},
+				onSubscribed: () => {
 					connected = true;
 				}
-			);
+			});
 			subscribe = subscribeSocket;
+
+			storeCtx.socket().onClose(() => {
+				console.warn('Socket closed');
+			});
+			storeCtx.socket().onError((err) => {
+				console.error('Socket error', err);
+			});
 		} catch (error) {
 			console.error('Error initializing chores app:', error);
 			errorMessage = error instanceof Error ? error.message : 'Failed to start chores app';

@@ -32,13 +32,6 @@ createNufsWsServer<NydelicStores>(wss, {
 	hooks: hooks
 });
 
-// start server:
-wss.on('listening', () => {
-	console.log(
-		`WebSocket server is listening on ws://${import.meta.env.VITE_HOST}:${import.meta.env.VITE_PORT}`
-	);
-});
-
 // start();
 startReminderWorker();
 
