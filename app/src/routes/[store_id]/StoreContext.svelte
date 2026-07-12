@@ -52,6 +52,7 @@
 				},
 				onReject: () => {
 					console.error('Socket rejected subscription');
+					errorMessage = 'Failed to connect to server. Please try again later.';
 				},
 				onSubscribed: () => {
 					connected = true;
@@ -61,9 +62,11 @@
 
 			storeCtx.socket().onClose(() => {
 				console.warn('Socket closed');
+				errorMessage = 'Connection to server lost. Please refresh the page.';
 			});
 			storeCtx.socket().onError((err) => {
 				console.error('Socket error', err);
+				errorMessage = 'Connection to server failed. Please refresh the page.';
 			});
 		} catch (error) {
 			console.error('Error initializing chores app:', error);
