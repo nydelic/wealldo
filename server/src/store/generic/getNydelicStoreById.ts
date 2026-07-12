@@ -2,6 +2,39 @@ import { db } from '$server/database/db';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import type { StoreInstance } from '@nufs/server';
 
+async function migrateNydelicChoresStore(
+	id: string,
+	store: StoreInstance<NydelicStores, 'nydelic-chores'>
+) {
+	const state = store.initial as any;
+
+	if (state.version === undefined) {
+		console.log(`Migrating nydelic-chores store "${id}" to version 0`);
+		// Migration to version 0
+		for (const choreId in state.choreDefinitions) {
+			const chore = state.choreDefinitions[choreId];
+			if (!chore.kind) chore.kind = 'scheduled';
+			if (!chore.completionsByAssignee) chore.completionsByAssignee = {};
+			if (chore.overriddenNextDueDate === undefined) chore.overriddenNextDueDate = null;
+		}
+
+		for (const event of state.history || []) {
+			if (event.kind === 'completion' && event.assigneeId === undefined) {
+				event.assigneeId = null;
+			}
+		}
+
+		state.version = 0;
+
+		// Write migrated data back to db
+		await db
+			.updateTable('store')
+			.set({ data: store as any })
+			.where('id', '=', id)
+			.execute();
+	}
+}
+
 /**
  * Load a `StoreInstance` from db by id. Throws if the store does not exist.
  *
@@ -26,7 +59,17 @@ async function getNydelicStoreById<TStoreTypeId extends 'nydelic-chores'>(
 		throw new Error(`Store "${id}" has invalid data`);
 	}
 
-	return row.data as unknown as StoreInstance<NydelicStores, TStoreTypeId>;
+	const store = row.data as unknown as StoreInstance<NydelicStores, TStoreTypeId>;
+
+	// Run migrations
+	if (storeTypeId === 'nydelic-chores') {
+		await migrateNydelicChoresStore(
+			id,
+			store as unknown as StoreInstance<NydelicStores, 'nydelic-chores'>
+		);
+	}
+
+	return store;
 }
 
 export default getNydelicStoreById;

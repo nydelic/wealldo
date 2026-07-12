@@ -14,6 +14,7 @@ export function generateStore(
 	return {
 		type: 'nydelic-chores',
 		initial: {
+			version: 0,
 			choreDefinitions: {},
 			choreLists: {},
 			history: [],
