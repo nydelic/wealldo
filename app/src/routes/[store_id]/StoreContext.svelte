@@ -39,9 +39,8 @@
 
 	onMount(async () => {
 		try {
-			function onError(err?: Error & { data?: { code: string } }) {
+			function onError(err?: unknown) {
 				console.error('Socket error:', err);
-				console.error('Socket error data:', err?.data);
 				errorMessage = err instanceof Error ? err.message : 'Socket error';
 			}
 			// function onDisconnect() {
@@ -61,24 +60,10 @@
 				},
 				onError,
 				() => {
-					console.debug('Socket subscribed');
 					connected = true;
 				}
 			);
 			subscribe = subscribeSocket;
-
-			// const socket = storeCtx.socket();
-
-			// socket.io.on('reconnect_attempt', async (attemptNumber) => {
-			// 	console.log(`Reconnection attempt ${attemptNumber}. Fetching new token...`);
-
-			// 	// const newToken = await fetchMyAwesomeToken();
-
-			// 	await new Promise((resolve) => setTimeout(resolve, 5000)); // Simulate token fetch delay
-
-			// 	// // Mutate the auth object directly; the manager will use this for the next handshake
-			// 	// socket.auth.token = newToken;
-			// });
 		} catch (error) {
 			console.error('Error initializing chores app:', error);
 			errorMessage = error instanceof Error ? error.message : 'Failed to start chores app';

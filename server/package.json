@@ -39,7 +39,6 @@
 		"kysely": "catalog:",
 		"lodash": "catalog:",
 		"pg": "catalog:",
-		"socket.io": "^4.8.3",
 		"uuid": "catalog:",
 		"ws": "^8.21.0"
 	}

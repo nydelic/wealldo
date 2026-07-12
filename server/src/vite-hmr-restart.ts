@@ -1,16 +1,15 @@
-import type { Server as HttpServer } from 'http';
-import type { Server as IoServer } from 'socket.io';
+import { WebSocketServer } from 'ws';
 
-function stopHttpAndSocketServers(ioServer: IoServer, httpServer: HttpServer) {
-	ioServer.close();
-	httpServer.close();
+function stopWsServer(wss: WebSocketServer) {
+	wss.close();
 }
 
-export async function registerViteHmrServerRestart(ioServer: IoServer, httpServer: HttpServer) {
+export async function registerViteHmrServerRestart(wss: WebSocketServer) {
 	if (import.meta.hot) await import.meta.hot.data.stopping;
 	if (import.meta.hot) {
 		let reload = () => (
-			console.info('Performing an HMR reload...'), stopHttpAndSocketServers(ioServer, httpServer)
+			console.info('Performing an HMR reload...'),
+			stopWsServer(wss)
 		);
 		import.meta.hot.on('vite:beforeFullReload', () => {
 			const stopping = reload();

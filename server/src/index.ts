@@ -7,6 +7,7 @@ import { createNufsWsServer } from '@nufs/server';
 import { startReminderWorker } from './notifications/reminderWorker';
 import { hooks } from './store/hooks';
 import { WebSocketServer } from 'ws';
+import { registerViteHmrServerRestart } from './vite-hmr-restart';
 
 setupWebPush(
 	import.meta.env.VITE_VAPID_CONTACT_EMAIL,
@@ -15,6 +16,7 @@ setupWebPush(
 );
 
 // init on VITE_HOST AND PORT
+// const corsOrigins = import.meta.env.VITE_CORS_ORIGINS.split(',');
 const wss = new WebSocketServer({
 	port: import.meta.env.VITE_PORT,
 	host: import.meta.env.VITE_HOST
@@ -37,24 +39,9 @@ wss.on('listening', () => {
 	);
 });
 
-// const { server, io, start } = createNufsWsServer<NydelicStores>(
-// 	import.meta.env.VITE_PORT,
-// 	import.meta.env.VITE_HOST,
-// 	import.meta.env.VITE_CORS_ORIGINS.split(','),
-// 	{
-// 		controlMap: nydelicStoreControlMap,
-// 		config: {
-// 			'nydelic-chores': {
-// 				enableImpersonation: import.meta.env.DEV
-// 			}
-// 		},
-// 		hooks: hooks
-// 	}
-// );
-
 // start();
 startReminderWorker();
 
-// if (import.meta.env.DEV) {
-// 	registerViteHmrServerRestart(io, server);
-// }
+if (import.meta.env.DEV) {
+	registerViteHmrServerRestart(wss);
+}
