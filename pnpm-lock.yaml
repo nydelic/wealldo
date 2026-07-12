@@ -15,9 +15,6 @@ catalogs:
     '@types/node':
       specifier: ^26.0.1
       version: 26.0.1
-    '@types/pg':
-      specifier: 8.20.0
-      version: 8.20.0
     bcryptjs:
       specifier: ^3.0.3
       version: 3.0.3
@@ -30,9 +27,6 @@ catalogs:
     lodash:
       specifier: ^4.18.1
       version: 4.18.1
-    pg:
-      specifier: 8.22.0
-      version: 8.22.0
     typescript:
       specifier: ^6.0.3
       version: 6.0.3
@@ -42,9 +36,6 @@ catalogs:
     vite:
       specifier: ^8.1.0
       version: 8.1.0
-    vite-node:
-      specifier: ^6.0.0
-      version: 6.0.0
     vitest:
       specifier: ^4.1.9
       version: 4.1.9
@@ -158,9 +149,6 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
-      dotenv:
-        specifier: ^17.4.2
-        version: 17.4.2
       eslint:
         specifier: ^10.6.0
         version: 10.6.0(jiti@2.7.0)
