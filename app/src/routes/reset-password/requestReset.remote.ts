@@ -5,6 +5,7 @@ import z from 'zod';
 import { sendPasswordResetEmail } from '$lib/server/mailer';
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
+import validator from 'validator';
 
 export const requestReset = form(
 	z.object({
@@ -13,10 +14,12 @@ export const requestReset = form(
 	async ({ email }) => {
 		const { url } = getRequestEvent();
 
+		const normalizedEmail = (validator.normalizeEmail(email) || email) as string;
+
 		const user = await db
 			.selectFrom('user')
 			.select(['id', 'email'])
-			.where('email', '=', email)
+			.where('email', '=', normalizedEmail)
 			.executeTakeFirst();
 
 		if (user) {
