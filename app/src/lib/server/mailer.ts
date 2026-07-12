@@ -1,12 +1,13 @@
 import nodemailer from 'nodemailer';
+import { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } from '$env/static/private';
 
 // Use Ethereal for testing, or environment variables in production
 export const transporter = nodemailer.createTransport({
-	host: import.meta.env.VITE_SMTP_HOST || 'smtp.ethereal.email',
-	port: Number(import.meta.env.VITE_SMTP_PORT) || 587,
+	host: SMTP_HOST || 'smtp.ethereal.email',
+	port: Number(SMTP_PORT) || 587,
 	auth: {
-		user: import.meta.env.VITE_SMTP_USER || 'test@ethereal.email',
-		pass: import.meta.env.VITE_SMTP_PASS || 'pass123'
+		user: SMTP_USER || 'test@ethereal.email',
+		pass: SMTP_PASS || 'pass123'
 	}
 });
 

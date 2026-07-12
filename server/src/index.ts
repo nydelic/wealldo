@@ -18,7 +18,7 @@ setupWebPush(
 // init on VITE_HOST AND PORT
 // const corsOrigins = import.meta.env.VITE_CORS_ORIGINS.split(',');
 const wss = new WebSocketServer({
-	port: Number(import.meta.env.VITE_PORT),
+	port: import.meta.env.VITE_PORT,
 	host: import.meta.env.VITE_HOST
 });
 
