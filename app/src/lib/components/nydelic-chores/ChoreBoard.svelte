@@ -43,8 +43,20 @@
 		Object.entries(storeCtx.obfuscatedState().player).map(([id, p]) => ({ id, ...p }))
 	);
 
+	let recentlyCompletedIds: string[] = $state([]);
+
 	function complete(choreId: string) {
 		emitChoreMove(storeCtx, { id: 'complete-chore', data: { choreId } });
+		const chore = storeCtx.obfuscatedState().choreDefinitions[choreId];
+		if (chore?.kind === 'continuous') {
+			recentlyCompletedIds.push(choreId);
+			setTimeout(() => {
+				const idx = recentlyCompletedIds.indexOf(choreId);
+				if (idx > -1) {
+					recentlyCompletedIds.splice(idx, 1);
+				}
+			}, 2000);
+		}
 	}
 
 	let userPlayerId = $derived(
@@ -284,7 +296,12 @@
 	dueAt: number | null = null
 )}
 	<Card.Root
-		class={isScheduled && dueAt && dueAt <= now ? 'border-destructive/50 bg-destructive/5' : ''}
+		class={[
+			isScheduled && dueAt && dueAt <= now ? 'border-destructive/50 bg-destructive/5' : '',
+			recentlyCompletedIds.includes(chore.id)
+				? 'border-green-500/50 bg-green-500/10 transition-colors duration-300'
+				: 'transition-colors duration-1000'
+		].join(' ')}
 		data-testid={`chore-card-${chore.id}`}
 	>
 		<Card.Content class="flex flex-row items-center gap-4">
