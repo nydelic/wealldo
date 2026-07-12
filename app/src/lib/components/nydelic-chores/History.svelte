@@ -80,6 +80,22 @@
 							</div>
 						</Card.Content>
 					</Card.Root>
+				{:else if event.kind === 'scores-reset'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong class="text-destructive">
+										{getPlayerDisplayName(event.resetBy, storeCtx.obfuscatedState())}
+									</strong>
+									<span class="text-muted-foreground"> reset the scores!</span>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap"
+									>{formatDate(event.timestamp)}</span
+								>
+							</div>
+						</Card.Content>
+					</Card.Root>
 				{:else}
 					<Card.Root size="sm">
 						<Card.Content>

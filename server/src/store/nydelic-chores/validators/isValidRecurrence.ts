@@ -10,7 +10,7 @@ import type { NydelicStores } from '$shared/store/nydelic-store-map';
  */
 export const isValidRecurrence = (recurrence: Recurrence) =>
 	createCommandValidator<NydelicStores, 'nydelic-chores'>(() => {
-		if (recurrence.kind === 'none') {
+		if (recurrence.kind === 'none' || recurrence.kind === 'continuous') {
 			return;
 		}
 

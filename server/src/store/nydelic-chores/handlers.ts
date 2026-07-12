@@ -9,6 +9,9 @@ import { deleteChoreList } from './handlers/deleteChoreList';
 import { annoyPlayer } from './handlers/annoyPlayer';
 import { joinProject } from './handlers/joinProject';
 import { leaveProject } from './handlers/leaveProject';
+import { reassignChore } from './handlers/reassignChore';
+import { rescheduleChore } from './handlers/rescheduleChore';
+import { resetScores } from './handlers/resetScores';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 
 export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
@@ -21,5 +24,8 @@ export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
 	'delete-chore-list': deleteChoreList,
 	'annoy-player': annoyPlayer,
 	'join-project': joinProject,
-	'leave-project': leaveProject
+	'leave-project': leaveProject,
+	'reassign-chore': reassignChore,
+	'reschedule-chore': rescheduleChore,
+	'reset-scores': resetScores
 };

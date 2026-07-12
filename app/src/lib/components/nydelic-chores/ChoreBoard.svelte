@@ -11,13 +11,19 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { Bell, Check } from '@lucide/svelte';
+	import { Bell, Check, MoreHorizontal } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import * as Dialog from '$lib/components/ui/dialog';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import * as Select from '$lib/components/ui/select';
+	import { Input } from '$lib/components/ui/input';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
-	import type { ChoreDefinition } from '$shared/store/nydelic-chores/types/chore-definition';
+	import type { ChoreDefinition, ScheduledChore } from '$shared/store/nydelic-chores/types/chore-definition';
+	import type { Player } from '$shared/store/nydelic-chores/types/player';
+	import { Label } from '$lib/components/ui/label';
 
 	const storeCtx = getStoreCtx();
 
@@ -25,6 +31,15 @@
 	const now = Date.now();
 	const overdue = $derived(getOverdueChores(storeCtx.obfuscatedState(), now));
 	const upcoming = $derived(getUpcomingChores(storeCtx.obfuscatedState(), now));
+	const continuous = $derived(
+		Object.values(storeCtx.obfuscatedState().choreDefinitions).filter(
+			(c) => c.kind === 'continuous'
+		)
+	);
+
+	const players = $derived(
+		Object.entries(storeCtx.obfuscatedState().player).map(([id, p]) => ({ id, ...p }))
+	);
 
 	function complete(choreId: string) {
 		emitChoreMove(storeCtx, { id: 'complete-chore', data: { choreId } });
@@ -44,7 +59,7 @@
 
 	function handleCompleteClick(chore: ChoreDefinition) {
 		confirmCompleteChoreId = chore.id;
-		if (chore.assignee && userPlayerId !== chore.assignee) {
+		if (chore.kind === 'scheduled' && chore.assignee && userPlayerId !== chore.assignee) {
 			confirmCompleteAssigneeName = getPlayerDisplayName(
 				chore.assignee,
 				storeCtx.obfuscatedState()
@@ -58,13 +73,87 @@
 		confirmRemindChoreId ? storeCtx.obfuscatedState().choreDefinitions[confirmRemindChoreId] : null
 	);
 
-	function handleRemindClick(chore: ChoreDefinition) {
+	function handleRemindClick(chore: ScheduledChore) {
 		confirmRemindChoreId = chore.id;
 		if (chore.assignee) {
 			confirmRemindAssigneeName = getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState());
 		}
 	}
+
+	let reassignChoreId: string | null = $state(null);
+	let reassignAssigneeId: string = $state('');
+
+	let rescheduleChoreId: string | null = $state(null);
+	let rescheduleDate: string = $state('');
+
+	function handleReassign(choreId: string) {
+		if (reassignAssigneeId) {
+			emitChoreMove(storeCtx, {
+				id: 'reassign-chore',
+				data: { choreId, assigneeId: reassignAssigneeId }
+			});
+			reassignChoreId = null;
+			reassignAssigneeId = '';
+		}
+	}
+
+	function handleReschedule(choreId: string) {
+		if (rescheduleDate) {
+			const nextDueDate = new Date(rescheduleDate).getTime();
+			emitChoreMove(storeCtx, {
+				id: 'reschedule-chore',
+				data: { choreId, nextDueDate }
+			});
+			rescheduleChoreId = null;
+			rescheduleDate = '';
+		}
+	}
 </script>
+
+<Dialog.Root open={!!reassignChoreId} onOpenChange={(o) => !o && (reassignChoreId = null)}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Reassign Chore</Dialog.Title>
+			<Dialog.Description>Select a new assignee for this chore.</Dialog.Description>
+		</Dialog.Header>
+		<div class="grid gap-4 py-4">
+			<Label>Assignee</Label>
+			<Select.Root type="single" bind:value={reassignAssigneeId}>
+				<Select.Trigger>
+					<span>
+						{reassignAssigneeId ? players.find((p) => p.id === reassignAssigneeId)?.displayName || 'Select a user' : 'Select a user'}
+					</span>
+				</Select.Trigger>
+				<Select.Content>
+					{#each players as p}
+						<Select.Item value={p.id}>{p.displayName}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+		</div>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (reassignChoreId = null)}>Cancel</Button>
+			<Button onclick={() => reassignChoreId && handleReassign(reassignChoreId)}>Save</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
+
+<Dialog.Root open={!!rescheduleChoreId} onOpenChange={(o) => !o && (rescheduleChoreId = null)}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Reschedule Chore</Dialog.Title>
+			<Dialog.Description>Set a new due date for this chore.</Dialog.Description>
+		</Dialog.Header>
+		<div class="grid gap-4 py-4">
+			<Label>Next Due Date</Label>
+			<Input type="date" bind:value={rescheduleDate} />
+		</div>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (rescheduleChoreId = null)}>Cancel</Button>
+			<Button onclick={() => rescheduleChoreId && handleReschedule(rescheduleChoreId)}>Save</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
 
 <AlertDialog.Root
 	open={!!confirmRemindChoreId}
@@ -96,7 +185,7 @@
 			<AlertDialog.Action
 				variant="default"
 				onclick={() => {
-					if (confirmRemindChoreId && confirmRemindChore?.assignee) {
+					if (confirmRemindChoreId && confirmRemindChore?.kind === 'scheduled' && confirmRemindChore?.assignee) {
 						emitChoreMove(storeCtx, {
 							id: 'annoy-player',
 							data: {
@@ -124,7 +213,7 @@
 		<AlertDialog.Header>
 			<AlertDialog.Title>Confirm Completion</AlertDialog.Title>
 			<AlertDialog.Description class="space-y-4">
-				{#if confirmCompleteChore && confirmCompleteChore.assignee && userPlayerId !== confirmCompleteChore.assignee}
+				{#if confirmCompleteChore && confirmCompleteChore.kind === 'scheduled' && confirmCompleteChore.assignee && userPlayerId !== confirmCompleteChore.assignee}
 					<p>
 						This chore is assigned to <strong>{confirmCompleteAssigneeName}</strong>. Are you sure
 						<strong>you</strong>
@@ -181,6 +270,71 @@
 	</AlertDialog.Content>
 </AlertDialog.Root>
 
+{#snippet choreCard(chore: any, isScheduled: boolean = false, dueAt: number | null = null)}
+	<Card.Root class={isScheduled && dueAt && dueAt <= now ? "border-destructive/50 bg-destructive/5" : ""}>
+		<Card.Content class="flex flex-row items-center gap-4">
+			<Button
+				variant="outline"
+				class="w-10 h-10 rounded-full group shrink-0"
+				aria-label="Complete {chore.name}"
+				onclick={() => handleCompleteClick(chore)}
+				data-testid={`complete-${chore.id}`}
+			>
+				<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
+			</Button>
+
+			<div class="flex-grow space-y-1.5 min-w-0">
+				<h3 class="font-semibold leading-none truncate">{chore.name}</h3>
+				<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+					{#if isScheduled && dueAt}
+						<span>due {formatDate(dueAt)}</span>
+					{/if}
+					{#if isScheduled && chore.assignee}
+						<Badge variant="outline">
+							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
+						</Badge>
+					{/if}
+					<Badge variant={isScheduled && dueAt && dueAt <= now ? "destructive" : "secondary"}>{chore.points} pts</Badge>
+				</div>
+			</div>
+			{#if isScheduled}
+				<div class="flex items-center gap-2 flex-shrink-0">
+					{#if chore.assignee && chore.assignee !== userPlayerId}
+						<Button
+							variant="ghost"
+							size="icon"
+							onclick={() => handleRemindClick(chore)}
+							aria-label={`Remind ${getPlayerDisplayName(
+								chore.assignee,
+								storeCtx.obfuscatedState()
+							)}`}
+						>
+							<Bell class="h-4 w-4" />
+						</Button>
+					{/if}
+					
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger>
+							{#snippet child({ props })}
+								<Button {...props} variant="ghost" size="icon">
+									<MoreHorizontal class="h-4 w-4" />
+								</Button>
+							{/snippet}
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content align="end">
+							<DropdownMenu.Item onclick={() => (reassignChoreId = chore.id)}>Reassign</DropdownMenu.Item>
+							<DropdownMenu.Item onclick={() => {
+								rescheduleChoreId = chore.id;
+								rescheduleDate = new Date().toISOString().split('T')[0];
+							}}>Reschedule</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				</div>
+			{/if}
+		</Card.Content>
+	</Card.Root>
+{/snippet}
+
 <div class="space-y-8">
 	<section class="space-y-4">
 		<h2 class="text-xl font-bold flex items-center gap-2">
@@ -199,45 +353,7 @@
 		{:else}
 			<div class="space-y-3" data-testid="overdue-list">
 				{#each overdue as scheduled (scheduled.chore.id)}
-					<Card.Root class="border-destructive/50 bg-destructive/5">
-						<Card.Content class="flex flex-row items-center gap-4">
-							<Button
-								variant="outline"
-								class="w-10 h-10 rounded-full group shrink-0"
-								aria-label="Complete {scheduled.chore.name}"
-								onclick={() => handleCompleteClick(scheduled.chore)}
-								data-testid={`complete-${scheduled.chore.id}`}
-							>
-								<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
-							</Button>
-
-							<div class="flex-grow space-y-1.5 min-w-0">
-								<h3 class="font-semibold leading-none truncate">{scheduled.chore.name}</h3>
-								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-									<span>due {formatDate(scheduled.dueAt as number)}</span>
-									<Badge variant="outline">
-										{getPlayerDisplayName(scheduled.chore.assignee, storeCtx.obfuscatedState())}
-									</Badge>
-									<Badge variant="destructive">{scheduled.chore.points} pts</Badge>
-								</div>
-							</div>
-							{#if scheduled.chore.assignee && scheduled.chore.assignee !== userPlayerId}
-								<div class="flex items-center gap-2 flex-shrink-0">
-									<Button
-										variant="ghost"
-										size="icon"
-										onclick={() => handleRemindClick(scheduled.chore)}
-										aria-label={`Remind ${getPlayerDisplayName(
-											scheduled.chore.assignee,
-											storeCtx.obfuscatedState()
-										)}`}
-									>
-										<Bell class="h-4 w-4" />
-									</Button>
-								</div>
-							{/if}
-						</Card.Content>
-					</Card.Root>
+					{@render choreCard(scheduled.chore, true, scheduled.dueAt)}
 				{/each}
 			</div>
 		{/if}
@@ -260,30 +376,30 @@
 		{:else}
 			<div class="space-y-3" data-testid="upcoming-list">
 				{#each upcoming as scheduled (scheduled.chore.id)}
-					<Card.Root>
-						<Card.Content class="flex flex-row items-center gap-4">
-							<Button
-								variant="outline"
-								class="w-10 h-10 rounded-full group shrink-0"
-								aria-label="Complete {scheduled.chore.name}"
-								onclick={() => handleCompleteClick(scheduled.chore)}
-								data-testid={`complete-${scheduled.chore.id}`}
-							>
-								<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
-							</Button>
+					{@render choreCard(scheduled.chore, true, scheduled.dueAt)}
+				{/each}
+			</div>
+		{/if}
+	</section>
 
-							<div class="flex-grow space-y-1.5 min-w-0">
-								<h3 class="font-semibold leading-none truncate">{scheduled.chore.name}</h3>
-								<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-									<span>due {formatDate(scheduled.dueAt as number)}</span>
-									<Badge variant="secondary">
-										{getPlayerDisplayName(scheduled.chore.assignee, storeCtx.obfuscatedState())}
-									</Badge>
-									<Badge variant="secondary">{scheduled.chore.points} pts</Badge>
-								</div>
-							</div>
-						</Card.Content>
-					</Card.Root>
+	<section class="space-y-4">
+		<h2 class="text-xl font-bold flex items-center gap-2">
+			Continuous
+			{#if continuous.length > 0}
+				<Badge variant="secondary">{continuous.length}</Badge>
+			{/if}
+		</h2>
+
+		{#if continuous.length === 0}
+			<Card.Root class="bg-muted/30 border-dashed">
+				<Card.Content class="p-6 text-center text-muted-foreground">
+					No continuous chores.
+				</Card.Content>
+			</Card.Root>
+		{:else}
+			<div class="space-y-3" data-testid="continuous-list">
+				{#each continuous as chore (chore.id)}
+					{@render choreCard(chore, false, null)}
 				{/each}
 			</div>
 		{/if}

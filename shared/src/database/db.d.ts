@@ -38,6 +38,14 @@ export interface ChoreReminder {
   user_id: string;
 }
 
+export interface PasswordReset {
+  created_at: Generated<Timestamp>;
+  expires_at: Timestamp;
+  id: Generated<string>;
+  token: string;
+  user_id: string;
+}
+
 export interface Store {
   created_at: Generated<Timestamp>;
   data: Json;
@@ -70,6 +78,7 @@ export interface UserStore {
 
 export interface DB {
   chore_reminder: ChoreReminder;
+  password_reset: PasswordReset;
   store: Store;
   user: User;
   user_push_subscription: UserPushSubscription;

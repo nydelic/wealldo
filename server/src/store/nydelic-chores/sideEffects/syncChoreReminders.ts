@@ -23,7 +23,7 @@ export async function syncChoreReminders(
 	const dueAt = getNextDueDate(chore);
 	if (dueAt === null) return; // No upcoming due date
 
-	if (!chore.assignee) return;
+	if (chore.kind !== 'scheduled' || !chore.assignee) return;
 
 	const player = state.player[chore.assignee];
 	if (!player) return;

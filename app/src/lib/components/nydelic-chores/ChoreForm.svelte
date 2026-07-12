@@ -33,11 +33,16 @@
 			checklist = chore.checklist ? [...chore.checklist] : [];
 			points = chore.points;
 			listId = chore.listId ?? '';
-			recurrenceKind = chore.recurrence.kind;
-			interval =
-				chore.recurrence.kind !== 'none' && chore.recurrence.interval
-					? chore.recurrence.interval
-					: 1;
+			if (chore.kind === 'scheduled') {
+				recurrenceKind = chore.recurrence.kind;
+				interval =
+					chore.recurrence.kind !== 'none' && ('interval' in chore.recurrence)
+						? chore.recurrence.interval
+						: 1;
+			} else {
+				recurrenceKind = 'continuous';
+				interval = 1;
+			}
 		}
 	});
 
@@ -53,6 +58,8 @@
 				return { kind: 'weekly', interval };
 			case 'monthly':
 				return { kind: 'monthly', interval };
+			case 'continuous':
+				return { kind: 'continuous' };
 		}
 	}
 
@@ -72,9 +79,10 @@
 						description: description.trim(),
 						points,
 						listId: listId === '' ? null : listId,
-						recurrence: buildRecurrence(),
+						kind: recurrenceKind === 'continuous' ? 'continuous' : 'scheduled',
+						recurrence: recurrenceKind !== 'continuous' ? buildRecurrence() : undefined,
 						checklist: checklist.length > 0 ? checklist : null
-					}
+					} as any
 				}
 			});
 		} else {
@@ -85,9 +93,10 @@
 					description: description.trim(),
 					points,
 					listId: listId === '' ? null : listId,
-					recurrence: buildRecurrence(),
+					kind: recurrenceKind === 'continuous' ? 'continuous' : 'scheduled',
+					recurrence: recurrenceKind !== 'continuous' ? buildRecurrence() : undefined,
 					checklist: checklist.length > 0 ? checklist : null
-				}
+				} as any
 			});
 		}
 
@@ -217,7 +226,7 @@
 					<Select.Root type="single" bind:value={recurrenceKind}>
 						<Select.Trigger data-testid="chore-recurrence">
 							<span>
-								{{ none: 'Once', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' }[
+								{{ none: 'Once', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', continuous: 'Continuous' }[
 									recurrenceKind
 								]}
 							</span>
@@ -227,10 +236,11 @@
 							<Select.Item value="daily">Daily</Select.Item>
 							<Select.Item value="weekly">Weekly</Select.Item>
 							<Select.Item value="monthly">Monthly</Select.Item>
+							<Select.Item value="continuous">Continuous</Select.Item>
 						</Select.Content>
 					</Select.Root>
 				</Field.Field>
-				{#if recurrenceKind !== 'none'}
+				{#if recurrenceKind !== 'none' && recurrenceKind !== 'continuous'}
 					<Field.Field>
 						<Field.Label>Every</Field.Label>
 						<Input

@@ -1,5 +1,5 @@
 import { createMutator } from '@nufs/server';
-import { getLowestRankingPlayer } from '$shared/store/nydelic-chores/aggregators/getLowestRankingPlayer';
+import { getNextAssigneeForChore } from '$shared/store/nydelic-chores/aggregators/getNextAssigneeForChore';
 import type { Completion } from '$shared/store/nydelic-chores/types/completion';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 
@@ -29,8 +29,18 @@ export const mutCompleteChore = createMutator<
 	chore.lastCompletedAt = completion.completedAt;
 	player.points += completion.pointsAwarded;
 
-	const nextLowestRankingPlayer = getLowestRankingPlayer(stateDraft);
-	chore.assignee = nextLowestRankingPlayer.playerId;
+	if (chore.completionsByAssignee) {
+		chore.completionsByAssignee[completion.playerId] =
+			(chore.completionsByAssignee[completion.playerId] || 0) + 1;
+	} else {
+		chore.completionsByAssignee = { [completion.playerId]: 1 };
+	}
+
+	if (chore.kind === 'scheduled') {
+		const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
+		chore.assignee = nextAssignee.playerId;
+		chore.overriddenNextDueDate = null;
+	}
 
 	stateDraft.history.push({ ...completion, kind: 'completion' });
 });

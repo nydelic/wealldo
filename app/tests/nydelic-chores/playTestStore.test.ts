@@ -80,8 +80,9 @@ test('flatmates can manage and complete chores', async ({ players }) => {
 			id: 'create-chore',
 			data: {
 				name: 'Vacuum living room',
-				description: 'Hoover the whole living room',
+				description: 'Vacuum the living room rug and hardwood floor.',
 				points: 3,
+				kind: 'scheduled',
 				recurrence: { kind: 'weekly', interval: 1 },
 				checklist: null
 			}

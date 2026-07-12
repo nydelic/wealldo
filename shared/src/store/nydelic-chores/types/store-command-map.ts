@@ -13,7 +13,8 @@ export interface StoreCommandMap {
 			description: string;
 			points: number;
 			listId?: string | null;
-			recurrence: Recurrence;
+			kind: 'scheduled' | 'continuous';
+			recurrence?: Recurrence;
 			/** Epoch ms basis for the recurrence; defaults to "now" if omitted. */
 			anchorDate?: number;
 			checklist: string[] | null;
@@ -31,6 +32,7 @@ export interface StoreCommandMap {
 				description?: string;
 				points?: number;
 				listId?: string | null;
+				kind?: 'scheduled' | 'continuous';
 				recurrence?: Recurrence;
 				anchorDate?: number;
 				assignee?: string;
@@ -90,6 +92,27 @@ export interface StoreCommandMap {
 	};
 	/** Leave the current project. */
 	'leave-project': {
+		data: {};
+	};
+
+	/** Reassign a chore to a new player. */
+	'reassign-chore': {
+		data: {
+			choreId: string;
+			assigneeId: string;
+		};
+	};
+
+	/** Override the next due date for a scheduled chore. */
+	'reschedule-chore': {
+		data: {
+			choreId: string;
+			nextDueDate: number;
+		};
+	};
+
+	/** Reset scores for all players and clear chore completion counts. */
+	'reset-scores': {
 		data: {};
 	};
 }

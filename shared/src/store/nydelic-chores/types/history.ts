@@ -1,7 +1,6 @@
 import type { Completion } from './completion';
 
-export type HistoryEvent = CompletionEvent | JoinLeaveUpdateEvent | AnnoyEvent;
-
+export type HistoryEvent = CompletionEvent | JoinLeaveUpdateEvent | AnnoyEvent | ScoresResetEvent;
 export interface CompletionEvent extends Completion {
 	kind: 'completion';
 }
@@ -20,5 +19,12 @@ export interface AnnoyEvent {
 	actorPlayerId: string;
 	targetPlayerId: string;
 	choreId: string;
+	timestamp: number;
+}
+
+export interface ScoresResetEvent {
+	id: string;
+	kind: 'scores-reset';
+	resetBy: string;
 	timestamp: number;
 }

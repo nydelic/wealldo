@@ -6,7 +6,7 @@ import { isExistingChoreList } from '../validators/isExistingChoreList';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { isValidPoints } from '../validators/isValidPoints';
 import { isValidRecurrence } from '../validators/isValidRecurrence';
-import { getLowestRankingPlayer } from '$shared/store/nydelic-chores/aggregators/getLowestRankingPlayer';
+import { getNextAssigneeForChore } from '$shared/store/nydelic-chores/aggregators/getNextAssigneeForChore';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 
@@ -16,26 +16,47 @@ export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 		const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
 		validateCommand(isPlayerJoined(userPlayerId));
 		validateCommand(isValidPoints(commandData.points));
-		validateCommand(isValidRecurrence(commandData.recurrence));
+		if (commandData.kind !== 'continuous') {
+			validateCommand(isValidRecurrence(commandData.recurrence!));
+		}
+		
 		if (commandData.listId) {
 			validateCommand(isExistingChoreList(commandData.listId));
 		}
 
-		const lowestRankingPlayer = getLowestRankingPlayer(state.current);
-
-		const chore: ChoreDefinition = {
-			id: uuid(),
-			listId: commandData.listId ?? null,
-			name: commandData.name,
-			description: commandData.description,
-			points: commandData.points,
-			recurrence: commandData.recurrence,
-			anchorDate: commandData.anchorDate ?? Date.now(),
-			lastCompletedAt: null,
-			createdBy: userPlayerId as string,
-			assignee: lowestRankingPlayer.playerId,
-			checklist: commandData.checklist ?? null
-		};
+		const nextAssignee = getNextAssigneeForChore(state.current);
+		let chore: ChoreDefinition;
+		if (commandData.kind === 'continuous') {
+			chore = {
+				id: uuid(),
+				kind: 'continuous',
+				listId: commandData.listId ?? null,
+				name: commandData.name,
+				description: commandData.description,
+				points: commandData.points,
+				lastCompletedAt: null,
+				createdBy: userPlayerId as string,
+				checklist: commandData.checklist ?? null,
+				completionsByAssignee: {}
+			};
+		} else {
+			chore = {
+				id: uuid(),
+				kind: 'scheduled',
+				listId: commandData.listId ?? null,
+				name: commandData.name,
+				description: commandData.description,
+				points: commandData.points,
+				recurrence: commandData.recurrence!,
+				anchorDate: commandData.anchorDate ?? Date.now(),
+				lastCompletedAt: null,
+				createdBy: userPlayerId as string,
+				assignee: nextAssignee.playerId,
+				checklist: commandData.checklist ?? null,
+				overriddenNextDueDate: null,
+				completionsByAssignee: {}
+			};
+		}
 
 		mut(mutAddChore, { chore });
 

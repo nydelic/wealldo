@@ -13,7 +13,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * otherwise `null` (a one-off chore is "done" once completed).
  */
 export function getNextDueDate(chore: ChoreDefinition): number | null {
-	const { recurrence, anchorDate, lastCompletedAt } = chore;
+	if (chore.kind === 'continuous') {
+		return null;
+	}
+
+	const { recurrence, anchorDate, lastCompletedAt, overriddenNextDueDate } = chore;
+
+	if (overriddenNextDueDate !== null && overriddenNextDueDate !== undefined) {
+		return overriddenNextDueDate;
+	}
 
 	if (recurrence.kind === 'none') {
 		return lastCompletedAt === null ? anchorDate : null;
@@ -34,7 +42,7 @@ export function getNextDueDate(chore: ChoreDefinition): number | null {
 			return advanceBy(anchorDate, reference, stepMs);
 		}
 		// With weekdays, find the next matching weekday strictly after reference.
-		const sorted = [...new Set(recurrence.weekdays)].sort((a, b) => a - b);
+		const sorted = [...new Set(recurrence.weekdays)].sort((a: number, b: number) => a - b);
 		for (let dayOffset = 1; dayOffset <= 7; dayOffset++) {
 			const candidate = startOfDay(reference) + dayOffset * DAY_MS;
 			if (sorted.includes(new Date(candidate).getDay())) {
@@ -44,20 +52,24 @@ export function getNextDueDate(chore: ChoreDefinition): number | null {
 		return startOfDay(reference) + DAY_MS;
 	}
 
-	// monthly
-	const intervalMonths = Math.max(1, recurrence.interval);
-	let next = new Date(anchorDate);
-	if (recurrence.dayOfMonth !== undefined) {
-		next.setDate(recurrence.dayOfMonth);
+	if (recurrence.kind === 'monthly') {
+		// monthly
+		const intervalMonths = Math.max(1, recurrence.interval);
+		let next = new Date(anchorDate);
+		if (recurrence.dayOfMonth !== undefined) {
+			next.setDate(recurrence.dayOfMonth);
+		}
+		// Advance month-by-month until strictly after the reference point.
+		let guard = 0;
+		while (next.getTime() <= reference && guard < 1000) {
+			next = new Date(next);
+			next.setMonth(next.getMonth() + intervalMonths);
+			guard++;
+		}
+		return next.getTime();
 	}
-	// Advance month-by-month until strictly after the reference point.
-	let guard = 0;
-	while (next.getTime() <= reference && guard < 1000) {
-		next = new Date(next);
-		next.setMonth(next.getMonth() + intervalMonths);
-		guard++;
-	}
-	return next.getTime();
+
+	return null;
 }
 
 /** Advance `anchor` by whole `stepMs` increments until strictly past `reference`. */
