@@ -15,12 +15,17 @@ if (isRunningFromVSCode) {
 	);
 }
 
-console.info('Loading environment variables from .env file for Playwright tests...');
-const envContent = readFileSync(path.join(__dirname, '.env'), 'utf-8');
-const parsed = parseEnv(envContent);
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+	console.info('Loading environment variables from .env file for Playwright tests...');
+	const envContent = readFileSync(envPath, 'utf-8');
+	const parsed = parseEnv(envContent);
 
-// Manually merge it into process.env
-Object.assign(process.env, parsed);
+	// Manually merge it into process.env
+	Object.assign(process.env, parsed);
+} else {
+	console.info('No .env file found. Relying on existing environment variables.');
+}
 
 export const STORAGE_STATE_U1 = path.join(__dirname, 'playwright', '.auth', 'user1.json');
 export const STORAGE_STATE_U2 = path.join(__dirname, 'playwright', '.auth', 'user2.json');
