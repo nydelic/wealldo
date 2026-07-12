@@ -8,9 +8,6 @@ import { startReminderWorker } from './notifications/reminderWorker';
 import { hooks } from './store/hooks';
 import { WebSocketServer } from 'ws';
 import { registerViteHmrServerRestart } from './vite-hmr-restart';
-import express from 'express';
-import http from 'http';
-import authRouter from './auth';
 
 setupWebPush(
 	import.meta.env.VITE_VAPID_CONTACT_EMAIL,
@@ -20,19 +17,9 @@ setupWebPush(
 
 // init on VITE_HOST AND PORT
 // const corsOrigins = import.meta.env.VITE_CORS_ORIGINS.split(',');
-
-const app = express();
-app.use(express.json());
-app.use('/api/auth', authRouter);
-
-const server = http.createServer(app);
-
 const wss = new WebSocketServer({
-	server
-});
-
-server.listen(Number(import.meta.env.VITE_PORT), import.meta.env.VITE_HOST, () => {
-	console.log(`Server listening on ${import.meta.env.VITE_HOST}:${import.meta.env.VITE_PORT}`);
+	port: Number(import.meta.env.VITE_PORT),
+	host: import.meta.env.VITE_HOST
 });
 
 createNufsWsServer<NydelicStores>(wss, {

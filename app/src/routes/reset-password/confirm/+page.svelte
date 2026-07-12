@@ -1,40 +1,20 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { confirmReset } from './confirmReset.remote';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import * as Field from '$lib/components/ui/field';
 	import * as Card from '$lib/components/ui/card';
 
-	let newPassword = $state('');
-	let status = $state<'idle' | 'loading' | 'success' | 'error'>('idle');
-	let errorMessage = $state('');
-
 	const token = $derived(page.url.searchParams.get('token'));
+	const isSuccess = $derived(page.url.searchParams.get('success') === 'true');
 
-	async function handleSubmit(e: SubmitEvent) {
-		e.preventDefault();
-		if (!newPassword || !token) return;
-
-		status = 'loading';
-		try {
-			const res = await fetch('/api/auth/reset-password', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ token, newPassword })
-			});
-			if (res.ok) {
-				status = 'success';
-			} else {
-				const data = await res.json().catch(() => ({}));
-				errorMessage = data.message || 'Failed to reset password';
-				status = 'error';
-			}
-		} catch {
-			errorMessage = 'Network error';
-			status = 'error';
+	$effect(() => {
+		if (token) {
+			confirmReset.fields.token.set(token);
 		}
-	}
+	});
 </script>
 
 <div class="flex items-center justify-center min-h-screen p-4">
@@ -43,7 +23,7 @@
 			<Card.Title>Choose New Password</Card.Title>
 			<Card.Description>Enter your new password below.</Card.Description>
 		</Card.Header>
-		{#if !token}
+		{#if !token && !isSuccess}
 			<Card.Content>
 				<p class="text-sm text-destructive text-center">
 					Invalid or missing reset token. Please request a new password reset link.
@@ -54,7 +34,7 @@
 					<Button variant="outline" class="w-full">Request Reset Link</Button>
 				</a>
 			</Card.Footer>
-		{:else if status === 'success'}
+		{:else if isSuccess}
 			<Card.Content>
 				<p class="text-sm text-muted-foreground text-center">
 					Your password has been successfully reset.
@@ -66,27 +46,32 @@
 				</a>
 			</Card.Footer>
 		{:else}
-			<form onsubmit={handleSubmit}>
+			<form {...confirmReset}>
+				<input type="hidden" {...confirmReset.fields.token.as('text')} />
 				<Field.Group>
 					<Card.Content class="space-y-4">
 						<Field.Field>
-							<Field.Label for="password">New Password</Field.Label>
+							<Field.Label for="newPassword">New Password</Field.Label>
 							<Input
-								id="password"
-								type="password"
-								bind:value={newPassword}
+								id="newPassword"
+								{...confirmReset.fields.newPassword.as('password')}
 								required
 								minlength={8}
 							/>
+							{#each confirmReset.fields.newPassword.issues() as issue, idx (idx)}
+								<Field.Description class="text-xs text-destructive">
+									{issue.message}
+								</Field.Description>
+							{/each}
 						</Field.Field>
-						{#if status === 'error'}
-							<p class="text-xs text-destructive">{errorMessage}</p>
-						{/if}
+						{#each confirmReset.fields.token.issues() as issue, idx (idx)}
+							<p class="text-xs text-destructive">{issue.message}</p>
+						{/each}
 					</Card.Content>
 					<Card.Footer class="flex flex-col gap-4 pt-4">
-						<Button type="submit" class="w-full" disabled={status === 'loading'}>
-							{status === 'loading' ? 'Resetting...' : 'Reset Password'}
-						</Button>
+						<Field.Field class="w-full">
+							<Button type="submit" class="w-full">Reset Password</Button>
+						</Field.Field>
 					</Card.Footer>
 				</Field.Group>
 			</form>

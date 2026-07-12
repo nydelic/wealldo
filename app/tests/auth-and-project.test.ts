@@ -8,16 +8,21 @@ test.describe('Auth & Project Management', () => {
 
 		// 1. Registering
 		await page.goto('/register');
-		await page.waitForTimeout(500);
+		// TODO: remove or bug report. Since sveltekit experimental forms remote fns, something fights the .fill, some race condition clears the input
+		await new Promise((r) => setTimeout(r, 500)); // wait a bit for the page to load properly
+		await page.getByLabel('Username').click();
 		await page.getByLabel('Username').fill(uniqueUser);
+		await page.getByLabel('Email').click();
 		await page.getByLabel('Email').fill(uniqueEmail);
+		await page.getByLabel('Password').click();
 		await page.getByLabel('Password').fill('OldPassword123!');
 		await page.getByRole('button', { name: 'Register' }).click();
 
 		// Wait for redirect to login page and login
 		await page.waitForURL('**/login');
 		await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
-		await page.waitForTimeout(500);
+		// TODO: remove or bug report. Since sveltekit experimental forms remote fns, something fights the .fill, some race condition clears the input
+		await new Promise((r) => setTimeout(r, 500)); // wait a bit for the page to load properly
 		await page.getByLabel('Username or email').fill(uniqueEmail);
 		await page.getByLabel('Password').fill('OldPassword123!');
 		await page.getByRole('button', { name: 'Login' }).click();
