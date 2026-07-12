@@ -16,7 +16,6 @@
 		"test": "vitest"
 	},
 	"devDependencies": {
-		"@types/bcryptjs": "^3.0.0",
 		"@types/jsonwebtoken": "catalog:",
 		"@types/lodash": "catalog:",
 		"@types/node": "catalog:",
@@ -33,7 +32,6 @@
 	"dependencies": {
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
-		"bcryptjs": "catalog:",
 		"fastq": "^1.20.1",
 		"immer": "^11.1.8",
 		"jsonwebtoken": "catalog:",
