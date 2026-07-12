@@ -36,7 +36,7 @@
 			if (chore.kind === 'scheduled') {
 				recurrenceKind = chore.recurrence.kind;
 				interval =
-					chore.recurrence.kind !== 'none' && ('interval' in chore.recurrence)
+					chore.recurrence.kind !== 'none' && 'interval' in chore.recurrence
 						? chore.recurrence.interval
 						: 1;
 			} else {
@@ -82,7 +82,7 @@
 						kind: recurrenceKind === 'continuous' ? 'continuous' : 'scheduled',
 						recurrence: recurrenceKind !== 'continuous' ? buildRecurrence() : undefined,
 						checklist: checklist.length > 0 ? checklist : null
-					} as any
+					}
 				}
 			});
 		} else {
@@ -96,7 +96,7 @@
 					kind: recurrenceKind === 'continuous' ? 'continuous' : 'scheduled',
 					recurrence: recurrenceKind !== 'continuous' ? buildRecurrence() : undefined,
 					checklist: checklist.length > 0 ? checklist : null
-				} as any
+				}
 			});
 		}
 
@@ -226,9 +226,13 @@
 					<Select.Root type="single" bind:value={recurrenceKind}>
 						<Select.Trigger data-testid="chore-recurrence">
 							<span>
-								{{ none: 'Once', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', continuous: 'Continuous' }[
-									recurrenceKind
-								]}
+								{{
+									none: 'Once',
+									daily: 'Daily',
+									weekly: 'Weekly',
+									monthly: 'Monthly',
+									continuous: 'Continuous'
+								}[recurrenceKind]}
 							</span>
 						</Select.Trigger>
 						<Select.Content>

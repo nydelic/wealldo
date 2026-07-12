@@ -4,7 +4,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import * as Field from '$lib/components/ui/field';
 	import * as Card from '$lib/components/ui/card';
-	
+
 	let email = $state('');
 	let status = $state<'idle' | 'loading' | 'success' | 'error'>('idle');
 	let errorMessage = $state('');
@@ -27,7 +27,7 @@
 				errorMessage = data.message || 'Failed to request password reset';
 				status = 'error';
 			}
-		} catch (err) {
+		} catch {
 			errorMessage = 'Network error';
 			status = 'error';
 		}
@@ -43,14 +43,13 @@
 		{#if status === 'success'}
 			<Card.Content>
 				<p class="text-sm text-muted-foreground text-center">
-					If an account exists with that email, a password reset link has been sent. Please check your inbox.
+					If an account exists with that email, a password reset link has been sent. Please check
+					your inbox.
 				</p>
 			</Card.Content>
 			<Card.Footer>
 				<a class="w-full flex items-center justify-center" href={resolve('/login')}>
-					<Button variant="outline" class="w-full">
-						Back to Login
-					</Button>
+					<Button variant="outline" class="w-full">Back to Login</Button>
 				</a>
 			</Card.Footer>
 		{:else}

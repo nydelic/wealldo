@@ -5,7 +5,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import * as Field from '$lib/components/ui/field';
 	import * as Card from '$lib/components/ui/card';
-	
+
 	let newPassword = $state('');
 	let status = $state<'idle' | 'loading' | 'success' | 'error'>('idle');
 	let errorMessage = $state('');
@@ -30,7 +30,7 @@
 				errorMessage = data.message || 'Failed to reset password';
 				status = 'error';
 			}
-		} catch (err) {
+		} catch {
 			errorMessage = 'Network error';
 			status = 'error';
 		}
@@ -51,9 +51,7 @@
 			</Card.Content>
 			<Card.Footer>
 				<a class="w-full flex items-center justify-center" href={resolve('/reset-password')}>
-					<Button variant="outline" class="w-full">
-						Request Reset Link
-					</Button>
+					<Button variant="outline" class="w-full">Request Reset Link</Button>
 				</a>
 			</Card.Footer>
 		{:else if status === 'success'}
@@ -64,9 +62,7 @@
 			</Card.Content>
 			<Card.Footer>
 				<a class="w-full flex items-center justify-center" href={resolve('/login')}>
-					<Button variant="default" class="w-full">
-						Login Now
-					</Button>
+					<Button variant="default" class="w-full">Login Now</Button>
 				</a>
 			</Card.Footer>
 		{:else}
@@ -75,7 +71,13 @@
 					<Card.Content class="space-y-4">
 						<Field.Field>
 							<Field.Label for="password">New Password</Field.Label>
-							<Input id="password" type="password" bind:value={newPassword} required minlength={8} />
+							<Input
+								id="password"
+								type="password"
+								bind:value={newPassword}
+								required
+								minlength={8}
+							/>
 						</Field.Field>
 						{#if status === 'error'}
 							<p class="text-xs text-destructive">{errorMessage}</p>

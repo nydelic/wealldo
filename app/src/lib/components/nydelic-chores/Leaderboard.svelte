@@ -41,24 +41,33 @@
 	}
 </script>
 
-<AlertDialog.Root open={confirmReset} onOpenChange={(o) => confirmReset = o}>
+<AlertDialog.Root open={confirmReset} onOpenChange={(o) => (confirmReset = o)}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Reset all scores?</AlertDialog.Title>
 			<AlertDialog.Description>
-				Are you sure you want to permanently reset all points to 0 for everyone? This will also clear all chore history for fairness.
+				Are you sure you want to permanently reset all points to 0 for everyone? This will also
+				clear all chore history for fairness.
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel onclick={() => confirmReset = false}>Cancel</AlertDialog.Cancel>
-			<AlertDialog.Action class="bg-destructive hover:bg-destructive/90 text-destructive-foreground" onclick={resetScores}>Reset Scores</AlertDialog.Action>
+			<AlertDialog.Cancel onclick={() => (confirmReset = false)}>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action
+				class="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+				onclick={resetScores}>Reset Scores</AlertDialog.Action
+			>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>
 
 <div data-testid="leaderboard" class="flex flex-col gap-3">
 	<div class="flex justify-end mb-2">
-		<Button variant="outline" size="sm" onclick={() => confirmReset = true} class="text-destructive border-destructive/20 hover:bg-destructive/10">
+		<Button
+			variant="outline"
+			size="sm"
+			onclick={() => (confirmReset = true)}
+			class="text-destructive border-destructive/20 hover:bg-destructive/10"
+		>
 			<RefreshCw class="w-4 h-4 mr-2" />
 			Reset Scores
 		</Button>

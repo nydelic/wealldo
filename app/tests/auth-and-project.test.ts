@@ -65,7 +65,7 @@ test.describe('Auth & Project Management', () => {
 		await expect(page.getByText(`Welcome, ${uniqueUser}!`)).toBeVisible();
 	});
 
-	test('Creating household, renaming, inviting, nicknames', async ({ page, context }) => {
+	test('Creating household, renaming, inviting, nicknames', async ({ page }) => {
 		const uniqueUser = `projuser_${Date.now()}`;
 		const uniqueEmail = `${uniqueUser}@example.com`;
 
@@ -108,7 +108,7 @@ test.describe('Auth & Project Management', () => {
 			.filter({ has: page.getByPlaceholder('New project name') })
 			.getByRole('button', { name: 'Change' })
 			.click();
-		
+
 		await expect(page.getByText('The current project name is: My Renamed Project')).toBeVisible();
 
 		// 3. Changing nickname
@@ -118,7 +118,7 @@ test.describe('Auth & Project Management', () => {
 			.filter({ has: page.getByPlaceholder('New nickname') })
 			.getByRole('button', { name: 'Change' })
 			.click();
-		
+
 		await expect(page.getByRole('dialog').getByText('Change Nickname?')).toBeVisible();
 		await page.getByRole('button', { name: 'Change Nickname' }).click();
 

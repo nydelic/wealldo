@@ -21,8 +21,10 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
-	import type { ChoreDefinition, ScheduledChore } from '$shared/store/nydelic-chores/types/chore-definition';
-	import type { Player } from '$shared/store/nydelic-chores/types/player';
+	import type {
+		ChoreDefinition,
+		ScheduledChore
+	} from '$shared/store/nydelic-chores/types/chore-definition';
 	import { Label } from '$lib/components/ui/label';
 
 	const storeCtx = getStoreCtx();
@@ -121,11 +123,13 @@
 			<Select.Root type="single" bind:value={reassignAssigneeId}>
 				<Select.Trigger>
 					<span>
-						{reassignAssigneeId ? players.find((p) => p.id === reassignAssigneeId)?.displayName || 'Select a user' : 'Select a user'}
+						{reassignAssigneeId
+							? players.find((p) => p.id === reassignAssigneeId)?.displayName || 'Select a user'
+							: 'Select a user'}
 					</span>
 				</Select.Trigger>
 				<Select.Content>
-					{#each players as p}
+					{#each players as p (p.id)}
 						<Select.Item value={p.id}>{p.displayName}</Select.Item>
 					{/each}
 				</Select.Content>
@@ -185,7 +189,11 @@
 			<AlertDialog.Action
 				variant="default"
 				onclick={() => {
-					if (confirmRemindChoreId && confirmRemindChore?.kind === 'scheduled' && confirmRemindChore?.assignee) {
+					if (
+						confirmRemindChoreId &&
+						confirmRemindChore?.kind === 'scheduled' &&
+						confirmRemindChore?.assignee
+					) {
 						emitChoreMove(storeCtx, {
 							id: 'annoy-player',
 							data: {
@@ -270,8 +278,15 @@
 	</AlertDialog.Content>
 </AlertDialog.Root>
 
-{#snippet choreCard(chore: any, isScheduled: boolean = false, dueAt: number | null = null)}
-	<Card.Root class={isScheduled && dueAt && dueAt <= now ? "border-destructive/50 bg-destructive/5" : ""} data-testid={`chore-card-${chore.id}`}>
+{#snippet choreCard(
+	chore: ChoreDefinition,
+	isScheduled: boolean = false,
+	dueAt: number | null = null
+)}
+	<Card.Root
+		class={isScheduled && dueAt && dueAt <= now ? 'border-destructive/50 bg-destructive/5' : ''}
+		data-testid={`chore-card-${chore.id}`}
+	>
 		<Card.Content class="flex flex-row items-center gap-4">
 			<Button
 				variant="outline"
@@ -289,21 +304,23 @@
 					{#if isScheduled && dueAt}
 						<span>due {formatDate(dueAt)}</span>
 					{/if}
-					{#if isScheduled && chore.assignee}
+					{#if chore.kind === 'scheduled' && chore.assignee}
 						<Badge variant="outline">
 							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
 						</Badge>
 					{/if}
-					<Badge variant={isScheduled && dueAt && dueAt <= now ? "destructive" : "secondary"}>{chore.points} pts</Badge>
+					<Badge variant={isScheduled && dueAt && dueAt <= now ? 'destructive' : 'secondary'}
+						>{chore.points} pts</Badge
+					>
 				</div>
 			</div>
 			{#if isScheduled}
 				<div class="flex items-center gap-2 flex-shrink-0">
-					{#if chore.assignee && chore.assignee !== userPlayerId}
+					{#if chore.kind === 'scheduled' && chore.assignee && chore.assignee !== userPlayerId}
 						<Button
 							variant="ghost"
 							size="icon"
-							onclick={() => handleRemindClick(chore)}
+							onclick={() => handleRemindClick(chore as ScheduledChore)}
 							aria-label={`Remind ${getPlayerDisplayName(
 								chore.assignee,
 								storeCtx.obfuscatedState()
@@ -312,21 +329,32 @@
 							<Bell class="h-4 w-4" />
 						</Button>
 					{/if}
-					
+
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							{#snippet child({ props })}
-								<Button {...props} variant="ghost" size="icon" data-testid={`chore-menu-${chore.id}`}>
+								<Button
+									{...props}
+									variant="ghost"
+									size="icon"
+									data-testid={`chore-menu-${chore.id}`}
+								>
 									<MoreHorizontal class="h-4 w-4" />
 								</Button>
 							{/snippet}
 						</DropdownMenu.Trigger>
 						<DropdownMenu.Content align="end">
-							<DropdownMenu.Item data-testid={`reassign-chore-${chore.id}`} onclick={() => (reassignChoreId = chore.id)}>Reassign</DropdownMenu.Item>
-							<DropdownMenu.Item data-testid={`reschedule-chore-${chore.id}`} onclick={() => {
-								rescheduleChoreId = chore.id;
-								rescheduleDate = new Date().toISOString().split('T')[0];
-							}}>Reschedule</DropdownMenu.Item>
+							<DropdownMenu.Item
+								data-testid={`reassign-chore-${chore.id}`}
+								onclick={() => (reassignChoreId = chore.id)}>Reassign</DropdownMenu.Item
+							>
+							<DropdownMenu.Item
+								data-testid={`reschedule-chore-${chore.id}`}
+								onclick={() => {
+									rescheduleChoreId = chore.id;
+									rescheduleDate = new Date().toISOString().split('T')[0];
+								}}>Reschedule</DropdownMenu.Item
+							>
 						</DropdownMenu.Content>
 					</DropdownMenu.Root>
 				</div>

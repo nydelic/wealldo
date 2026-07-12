@@ -11,7 +11,7 @@ test.describe('Chore Lifecycle', () => {
 		await page.goto('/');
 
 		// Verify we are redirected to the project store automatically
-		await expect(page).toHaveURL(/\/([a-f0-9\-]{36})/);
+		await expect(page).toHaveURL(/\/([a-f0-9-]{36})/);
 	});
 
 	test.afterEach(async () => {
@@ -55,7 +55,7 @@ test.describe('Chore Lifecycle', () => {
 		// 3. Edit Scheduled Chore
 		const scheduledChoreItem = page.locator('li').filter({ hasText: 'My Scheduled Chore' });
 		await scheduledChoreItem.getByLabel('Edit chore').click();
-		
+
 		// Edit modal/form appears
 		await expect(page.getByText('Edit a chore')).toBeVisible();
 		// Use locator inside dialog in case it overlaps with main form
@@ -70,13 +70,13 @@ test.describe('Chore Lifecycle', () => {
 		const continuousChoreItem = page.locator('li').filter({ hasText: 'My Continuous Chore' });
 		await continuousChoreItem.getByLabel('Delete chore').click();
 		await page.getByRole('button', { name: 'Delete', exact: true }).click();
-		
+
 		// Wait for it to be removed
 		await expect(page.getByText('My Continuous Chore')).not.toBeVisible();
 
 		// 5. Basic completion of chore on the Board
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
-		
+
 		// Wait for the card to be visible
 		await expect(page.getByText('My Scheduled Chore')).toBeVisible();
 

@@ -171,7 +171,7 @@
 			</nav>
 
 			{#if isTestUser || import.meta.env.DEV}
-				<DevTools showByDefault={isTestUser} />
+				<DevTools />
 			{/if}
 		</div>
 	</Sidebar.Inset>
