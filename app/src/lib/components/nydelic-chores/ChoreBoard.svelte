@@ -145,8 +145,8 @@
 			<Dialog.Description>Set a new due date for this chore.</Dialog.Description>
 		</Dialog.Header>
 		<div class="grid gap-4 py-4">
-			<Label>Next Due Date</Label>
-			<Input type="date" bind:value={rescheduleDate} />
+			<Label for="reschedule-date">Next Due Date</Label>
+			<Input id="reschedule-date" type="date" bind:value={rescheduleDate} />
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (rescheduleChoreId = null)}>Cancel</Button>
@@ -271,7 +271,7 @@
 </AlertDialog.Root>
 
 {#snippet choreCard(chore: any, isScheduled: boolean = false, dueAt: number | null = null)}
-	<Card.Root class={isScheduled && dueAt && dueAt <= now ? "border-destructive/50 bg-destructive/5" : ""}>
+	<Card.Root class={isScheduled && dueAt && dueAt <= now ? "border-destructive/50 bg-destructive/5" : ""} data-testid={`chore-card-${chore.id}`}>
 		<Card.Content class="flex flex-row items-center gap-4">
 			<Button
 				variant="outline"
@@ -316,14 +316,14 @@
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							{#snippet child({ props })}
-								<Button {...props} variant="ghost" size="icon">
+								<Button {...props} variant="ghost" size="icon" data-testid={`chore-menu-${chore.id}`}>
 									<MoreHorizontal class="h-4 w-4" />
 								</Button>
 							{/snippet}
 						</DropdownMenu.Trigger>
 						<DropdownMenu.Content align="end">
-							<DropdownMenu.Item onclick={() => (reassignChoreId = chore.id)}>Reassign</DropdownMenu.Item>
-							<DropdownMenu.Item onclick={() => {
+							<DropdownMenu.Item data-testid={`reassign-chore-${chore.id}`} onclick={() => (reassignChoreId = chore.id)}>Reassign</DropdownMenu.Item>
+							<DropdownMenu.Item data-testid={`reschedule-chore-${chore.id}`} onclick={() => {
 								rescheduleChoreId = chore.id;
 								rescheduleDate = new Date().toISOString().split('T')[0];
 							}}>Reschedule</DropdownMenu.Item>

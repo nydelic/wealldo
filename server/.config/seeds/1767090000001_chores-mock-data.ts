@@ -75,12 +75,15 @@ export async function seed(db: Kysely<DB>): Promise<void> {
 			name: 'Do the dishes',
 			description: 'Wash, dry and put away all dishes',
 			points: 2,
+			kind: 'scheduled',
 			recurrence: { kind: 'daily', interval: 1 },
 			anchorDate: now - 2 * DAY_MS,
 			lastCompletedAt: null,
 			createdBy: 'player-1',
 			checklist: ['Wash', 'Dry', 'Put away'],
-			assignee: 'player-1'
+			assignee: 'player-1',
+			completionsByAssignee: {},
+			overriddenNextDueDate: null
 		},
 		'chore-trash': {
 			id: 'chore-trash',
@@ -88,12 +91,15 @@ export async function seed(db: Kysely<DB>): Promise<void> {
 			name: 'Take out the trash',
 			description: 'Empty bins and replace liners',
 			points: 1,
+			kind: 'scheduled',
 			recurrence: { kind: 'weekly', interval: 1 },
 			anchorDate: now - 1 * DAY_MS,
 			lastCompletedAt: null,
 			createdBy: 'player-1',
 			checklist: null,
-			assignee: 'player-2'
+			assignee: 'player-2',
+			completionsByAssignee: {},
+			overriddenNextDueDate: null
 		},
 		'chore-bathroom': {
 			id: 'chore-bathroom',
@@ -101,12 +107,15 @@ export async function seed(db: Kysely<DB>): Promise<void> {
 			name: 'Clean the bathroom',
 			description: 'Scrub sink, toilet and shower',
 			points: 5,
+			kind: 'scheduled',
 			recurrence: { kind: 'monthly', interval: 1 },
 			anchorDate: now + 5 * DAY_MS,
 			lastCompletedAt: null,
 			createdBy: 'player-2',
 			checklist: ['Scrub sink', 'Scrub toilet', 'Scrub shower'],
-			assignee: 'player-2'
+			assignee: 'player-2',
+			completionsByAssignee: {},
+			overriddenNextDueDate: null
 		}
 	};
 

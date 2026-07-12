@@ -109,55 +109,6 @@
 					</div>
 				</div>
 
-				<Separator />
-
-				<div class="flex flex-col gap-2">
-					<Label for="store-command">Run Store Command</Label>
-					<Textarea
-						id="store-command"
-						wrap="soft"
-						rows={5}
-						class="font-mono text-xs"
-						bind:value={storeCommand}
-					/>
-					<Button
-						disabled={!storeCommandIsValid}
-						onclick={() => {
-							runResult = null;
-							storeCtx.socket().send('command', JSON.parse(storeCommand), (ackResult) => {
-								runResult = JSON.stringify(ackResult, null, 2);
-							});
-						}}
-					>
-						Run
-					</Button>
-				</div>
-
-				{#if runResult}
-					<div class="flex flex-col gap-2">
-						<Label for="run-results">Run Results</Label>
-						<Textarea
-							id="run-results"
-							wrap="soft"
-							rows={5}
-							readonly
-							class="font-mono text-xs"
-							value={runResult}
-						/>
-					</div>
-				{/if}
-
-				<div class="flex flex-col gap-2">
-					<Label for="store-state">Store State</Label>
-					<Textarea
-						id="store-state"
-						wrap="soft"
-						rows={5}
-						readonly
-						class="font-mono text-xs"
-						value={JSON.stringify(storeCtx.obfuscatedState(), null, 2)}
-					/>
-				</div>
 			</Card.Content>
 		</Card.Root>
 	{/if}
