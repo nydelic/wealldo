@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { execSync } from 'child_process';
-
+import { createDb } from '../../shared/src/database/createDb';
 test.describe('Auth & Project Management', () => {
 	test('Complete password reset flow', async ({ page }) => {
 		const uniqueUser = `resetuser_${Date.now()}`;
@@ -44,12 +43,20 @@ test.describe('Auth & Project Management', () => {
 			page.getByText('If an account exists with that email, a password reset link has been sent.')
 		).toBeVisible();
 
-		// Retrieve token from DB
-		const tokenStr = execSync(
-			`psql -d postgresql://nydelic:nydelic@localhost:5433/nydelic -t -c "SELECT token FROM password_reset JOIN \\"user\\" u ON u.id = user_id WHERE u.email = '${uniqueEmail}' ORDER BY expires_at DESC LIMIT 1;"`
-		)
-			.toString()
-			.trim();
+		// Retrieve token directly via DB (uses same env var as the app/server)
+		if (!process.env.DATABASE_URL) {
+			throw new Error('DATABASE_URL is not set in the environment variables.');
+		}
+		const db = createDb(process.env.DATABASE_URL);
+		const row = await db
+			.selectFrom('password_reset')
+			.innerJoin('user', 'user.id', 'password_reset.user_id')
+			.select('password_reset.token')
+			.where('user.email', '=', uniqueEmail)
+			.orderBy('password_reset.expires_at', 'desc')
+			.limit(1)
+			.executeTakeFirst();
+		const tokenStr = row?.token;
 
 		expect(tokenStr).toBeTruthy();
 
@@ -68,6 +75,8 @@ test.describe('Auth & Project Management', () => {
 		await page.getByRole('button', { name: 'Login' }).click();
 
 		await expect(page.getByText(`Welcome, ${uniqueUser}!`)).toBeVisible();
+
+		await page.close();
 	});
 
 	test('Creating household, renaming, inviting, nicknames', async ({ page }) => {
@@ -124,7 +133,7 @@ test.describe('Auth & Project Management', () => {
 			.getByRole('button', { name: 'Change' })
 			.click();
 
-		await expect(page.getByRole('dialog').getByText('Change Nickname?')).toBeVisible();
+		await expect(page.getByRole('alertdialog').getByText('Change Nickname?')).toBeVisible();
 		await page.getByRole('button', { name: 'Change Nickname' }).click();
 
 		await expect(page.getByText('Your current nickname is: Super Nick')).toBeVisible();
@@ -135,8 +144,10 @@ test.describe('Auth & Project Management', () => {
 
 		// Optionally check regenerate confirmation
 		await page.getByRole('button', { name: 'Regenerate Invite Link' }).click();
-		await expect(page.getByRole('dialog').getByText('Regenerate Invite Link?')).toBeVisible();
-		await page.getByRole('button', { name: 'Regenerate' }).click();
+		await expect(page.getByRole('alertdialog').getByText('Regenerate Invite Link?')).toBeVisible();
+		await page.getByRole('button', { name: 'Regenerate', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Regenerate Invite Link' })).toBeVisible();
+
+		await page.close();
 	});
 });
