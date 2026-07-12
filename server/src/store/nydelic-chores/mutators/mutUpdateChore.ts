@@ -1,23 +1,11 @@
 import { createMutator } from '@nufs/server';
-import type { ChoreDefinition } from '$shared/store/nydelic-chores/types/chore-definition';
+import type { StoreCommandMap } from '$shared/store/nydelic-chores/types/store-command-map';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 
 interface MutUpdateChoreArgs {
 	choreId: string;
 	/** Partial set of editable fields to apply. */
-	patch: Partial<
-		Pick<
-			ChoreDefinition,
-			| 'name'
-			| 'description'
-			| 'points'
-			| 'listId'
-			| 'recurrence'
-			| 'anchorDate'
-			| 'assignee'
-			| 'checklist'
-		>
-	>;
+	patch: StoreCommandMap['update-chore']['data']['patch'];
 }
 
 /**

@@ -16,10 +16,10 @@
 		"test": "vitest"
 	},
 	"devDependencies": {
-		"@types/express": "^5.0.6",
 		"@types/jsonwebtoken": "catalog:",
 		"@types/lodash": "catalog:",
 		"@types/node": "catalog:",
+		"@types/nodemailer": "^8.0.1",
 		"@types/pg": "catalog:",
 		"@types/ws": "^8.18.1",
 		"kysely-codegen": "^0.20.0",
@@ -32,12 +32,12 @@
 	"dependencies": {
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
-		"express": "^5.2.1",
 		"fastq": "^1.20.1",
 		"immer": "^11.1.8",
 		"jsonwebtoken": "catalog:",
 		"kysely": "catalog:",
 		"lodash": "catalog:",
+		"nodemailer": "^9.0.3",
 		"pg": "catalog:",
 		"uuid": "catalog:",
 		"ws": "^8.21.0"

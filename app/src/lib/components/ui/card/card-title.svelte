@@ -13,6 +13,7 @@
 <div
 	bind:this={ref}
 	data-slot="card-title"
+	role="heading"
 	class={cn('text-sm font-medium', className)}
 	{...restProps}
 >

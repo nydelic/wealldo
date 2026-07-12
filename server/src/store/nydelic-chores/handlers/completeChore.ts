@@ -27,7 +27,7 @@ export const completeChore = createCommandHandler<
 		playerId: userPlayerId as string,
 		pointsAwarded: chore.points,
 		completedAt: Date.now(),
-		assigneeId: chore.assignee
+		assigneeId: chore.kind === 'scheduled' ? chore.assignee : null
 	};
 
 	mut(mutCompleteChore, { completion });

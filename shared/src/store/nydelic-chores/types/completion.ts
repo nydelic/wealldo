@@ -13,8 +13,8 @@ export interface Completion {
 	choreName: string;
 	/** The `playerId` who completed the chore. */
 	playerId: string;
-	/** The `playerId` who was assigned to complete the chore. */
-	assigneeId: string;
+	/** The `playerId` who was assigned to complete the chore. null if continuous. */
+	assigneeId: string | null;
 	/** Points awarded for this completion. */
 	pointsAwarded: number;
 	/** Epoch ms at which the chore was completed. */

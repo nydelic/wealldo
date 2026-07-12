@@ -7,6 +7,8 @@ import type { Player } from './player';
  * Authoritative server-side state for a `nydelic-chores` household.
  */
 export interface StoreState {
+	/** Version for tracking migrations. */
+	version: number;
 	/** All chore definitions indexed by `choreId`. */
 	choreDefinitions: {
 		[ChoreId in string]: ChoreDefinition;

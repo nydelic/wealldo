@@ -5,10 +5,13 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Avatar from '$lib/components/ui/avatar';
-	import { BellOff } from '@lucide/svelte';
+	import { BellOff, RefreshCw } from '@lucide/svelte';
 	import { getNotifiableUsers } from './notifications/getNotifiableUsers.remote';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { emitChoreMove } from './chores';
+	import { Button } from '$lib/components/ui/button';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 
 	const storeCtx = getStoreCtx();
 	const entries = $derived(getLeaderboard(storeCtx.obfuscatedState()));
@@ -26,9 +29,49 @@
 		}
 		loading = false;
 	});
+
+	let confirmReset = $state(false);
+
+	function resetScores() {
+		emitChoreMove(storeCtx, {
+			id: 'reset-scores',
+			data: {}
+		});
+		confirmReset = false;
+	}
 </script>
 
+<AlertDialog.Root open={confirmReset} onOpenChange={(o) => (confirmReset = o)}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Reset all scores?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Are you sure you want to permanently reset all points to 0 for everyone? This will also
+				clear all chore history for fairness.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel onclick={() => (confirmReset = false)}>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action
+				class="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+				onclick={resetScores}>Reset Scores</AlertDialog.Action
+			>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
 <div data-testid="leaderboard" class="flex flex-col gap-3">
+	<div class="flex justify-end mb-2">
+		<Button
+			variant="outline"
+			size="sm"
+			onclick={() => (confirmReset = true)}
+			class="text-destructive border-destructive/20 hover:bg-destructive/10"
+		>
+			<RefreshCw class="w-4 h-4 mr-2" />
+			Reset Scores
+		</Button>
+	</div>
 	{#each entries as entry, index (entry.playerId)}
 		<Card.Root class={index === 0 ? 'border-primary' : ''}>
 			<Card.Content class="flex items-center gap-4">

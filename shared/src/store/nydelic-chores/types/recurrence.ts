@@ -12,7 +12,8 @@ export type Recurrence =
 	| { kind: 'none' }
 	| { kind: 'daily'; interval: number }
 	| { kind: 'weekly'; interval: number; weekdays?: number[] }
-	| { kind: 'monthly'; interval: number; dayOfMonth?: number };
+	| { kind: 'monthly'; interval: number; dayOfMonth?: number }
+	| { kind: 'continuous' };
 
 /** The discriminant values a {@link Recurrence} can take. */
 export type RecurrenceKind = Recurrence['kind'];

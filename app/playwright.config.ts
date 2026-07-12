@@ -2,8 +2,30 @@ import fs from 'fs';
 import path from 'path';
 import { defineConfig } from '@playwright/test';
 import { fileURLToPath } from 'url';
+import { parseEnv } from 'node:util';
+import { readFileSync } from 'node:fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// detect if running from VSCODE extension
+const isRunningFromVSCode = process.env.VSCODE_PID !== undefined;
+if (isRunningFromVSCode) {
+	console.info(
+		'⏳ Detected running from VSCode extension. Slowing down Playwright for debugging... ⏳'
+	);
+}
+
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+	console.info('Loading environment variables from .env file for Playwright tests...');
+	const envContent = readFileSync(envPath, 'utf-8');
+	const parsed = parseEnv(envContent);
+
+	// Manually merge it into process.env
+	Object.assign(process.env, parsed);
+} else {
+	console.info('No .env file found. Relying on existing environment variables.');
+}
 
 export const STORAGE_STATE_U1 = path.join(__dirname, 'playwright', '.auth', 'user1.json');
 export const STORAGE_STATE_U2 = path.join(__dirname, 'playwright', '.auth', 'user2.json');
@@ -22,6 +44,7 @@ allUserStates.forEach((statePath) => {
 
 export default defineConfig({
 	retries: process.env.CI ? 1 : 0,
+	fullyParallel: true,
 	webServer: [
 		{
 			name: 'App',
@@ -55,7 +78,10 @@ export default defineConfig({
 		baseURL: 'http://localhost:5173',
 		viewport: { width: 620, height: 900 },
 		screenshot: 'only-on-failure',
-		trace: 'on-first-retry'
+		trace: 'on-first-retry',
+		launchOptions: {
+			slowMo: isRunningFromVSCode ? 100 : 0 // slow down for debugging in VSCode
+		}
 	},
 	reporter: [['html', { open: !process.env.CI }]]
 });
