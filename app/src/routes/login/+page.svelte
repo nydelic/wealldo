@@ -64,7 +64,15 @@
 								{/each}
 							</Field.Field>
 							<Field.Field>
-								<Field.Label for="password">Password</Field.Label>
+								<div class="flex items-center">
+									<Field.Label for="password">Password</Field.Label>
+									<a
+										href={resolve('/reset-password')}
+										class="text-primary ml-auto underline-offset-4 hover:underline"
+									>
+										Forgot your password?
+									</a>
+								</div>
 								<Input
 									id="password"
 									{...login.fields.password.as('password')}
