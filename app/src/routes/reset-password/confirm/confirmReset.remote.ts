@@ -24,16 +24,9 @@ export const confirmReset = form(
 		const hash = await bcrypt.hash(newPassword, 10);
 
 		await db.transaction().execute(async (trx) => {
-			await trx
-				.updateTable('user')
-				.set({ hash })
-				.where('id', '=', resetRecord.user_id)
-				.execute();
+			await trx.updateTable('user').set({ hash }).where('id', '=', resetRecord.user_id).execute();
 
-			await trx
-				.deleteFrom('password_reset')
-				.where('token', '=', token)
-				.execute();
+			await trx.deleteFrom('password_reset').where('token', '=', token).execute();
 		});
 
 		redirect(303, resolve('/reset-password/confirm?success=true'));
