@@ -44,6 +44,7 @@ allUserStates.forEach((statePath) => {
 
 export default defineConfig({
 	retries: process.env.CI ? 1 : 0,
+	fullyParallel: true,
 	webServer: [
 		{
 			name: 'App',
