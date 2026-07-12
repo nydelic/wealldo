@@ -13,7 +13,7 @@
 		"dev:app": "pnpm --prefix app dev",
 		"dev:server": "pnpm --prefix server dev",
 		"dev:db": "docker compose up",
-		"dev": "pnpm run --stream /^dev:/",
+		"dev": "FORCE_COLOR=1 pnpm run --stream /^dev:/",
 		"check": "pnpm --filter \"*\" check",
 		"lint": "pnpm --filter \"*\" lint",
 		"test": "pnpm --filter \"*\" test",

@@ -1,21 +1,20 @@
 <script lang="ts">
 	import { PUBLIC_NUFS_SOCKET_URL } from '$env/static/public';
 	import { onMount, type Snippet } from 'svelte';
-	import { setupSocket, setupStore } from '@nufs/client-svelte';
+	import { setupContext } from '@nufs/client-svelte';
 	import { getStoreCtx, initStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { resolve } from '$app/paths';
 	import { buttonVariants } from '$lib/components/ui/button';
 	import { cn } from '$lib/utils';
 	import { Spinner } from '$lib/components/ui/spinner';
+	import { getShortLivedToken } from '$lib/utils/token.remote';
 
 	let {
 		children,
-		authToken,
 		userId,
 		storeId
 	}: {
 		children: Snippet;
-		authToken: string;
 		storeId: string;
 		userId: string;
 	} = $props();
@@ -38,36 +37,37 @@
 		}
 	});
 
-	onMount(() => {
+	onMount(async () => {
 		try {
-			function onError(err?: Error) {
-				console.error('Socket error:', err);
-				errorMessage = err instanceof Error ? err.message : 'Socket error';
-			}
-			function onDisconnect() {
-				console.warn('Socket disconnected');
-			}
-
-			setupSocket(
-				PUBLIC_NUFS_SOCKET_URL,
-				'nydelic-chores',
-				onError,
-				onDisconnect,
-				authToken,
-				storeCtx
-			);
-			const { subscribe: subscribeSocket } = setupStore(
-				'nydelic-chores',
-				{
+			const { subscribe: subscribeSocket } = await setupContext({
+				storeId: 'nydelic-chores',
+				initialMeta: {
 					userId: userId
 				},
 				storeCtx,
-				onError,
-				() => {
+				serverOrigin: PUBLIC_NUFS_SOCKET_URL,
+				buildConnectionQuery: async () => {
+					const { token } = await getShortLivedToken();
+					return { token };
+				},
+				onReject: () => {
+					console.error('Socket rejected subscription');
+					errorMessage = 'Failed to connect to server. Please try again later.';
+				},
+				onSubscribed: () => {
 					connected = true;
 				}
-			);
+			});
 			subscribe = subscribeSocket;
+
+			storeCtx.socket().onClose(() => {
+				console.warn('Socket closed');
+				errorMessage = 'Connection to server lost. Please refresh the page.';
+			});
+			storeCtx.socket().onError((err) => {
+				console.error('Socket error', err);
+				errorMessage = 'Connection to server failed. Please refresh the page.';
+			});
 		} catch (error) {
 			console.error('Error initializing chores app:', error);
 			errorMessage = error instanceof Error ? error.message : 'Failed to start chores app';

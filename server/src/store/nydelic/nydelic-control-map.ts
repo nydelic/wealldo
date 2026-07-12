@@ -7,8 +7,10 @@ import getNydelicStoreById from '../generic/getNydelicStoreById';
 import { metaBuilderChores } from '../nydelic-chores/metaBuilder';
 import getObfuscatedStoreStateNydelicChores from '../nydelic-chores/getObfuscatedStoreState';
 import type { StoreDefinitions } from '@nufs/server';
+import type { UrlWithParsedQuery } from 'url';
 
-async function nydelicValidateToken(token: string) {
+async function nydelicValidateToken(_: string, urlWQuery: UrlWithParsedQuery) {
+	const token = urlWQuery.query.token as string;
 	return await validateToken(token, import.meta.env.VITE_JWT_SECRET, db, console.error);
 }
 
@@ -20,7 +22,7 @@ export const nydelicStoreControlMap: StoreDefinitions<NydelicStores> = {
 			buildObfuscatedState: getObfuscatedStoreStateNydelicChores
 		},
 		auth: {
-			validateToken: nydelicValidateToken
+			validateConnection: nydelicValidateToken
 		},
 		storage: {
 			retrieveInstanceById: getNydelicStoreById,

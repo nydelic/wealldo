@@ -2,8 +2,8 @@
 	import { resolve } from '$app/paths';
 	import { buttonVariants } from '$lib/components/ui/button';
 	import { Spinner } from '$lib/components/ui/spinner';
+	import { getLoggedInUser } from '$lib/queries/user.remote';
 	import { cn } from '$lib/utils';
-	import { getShortLivedToken } from '$lib/utils/token.remote';
 	import type { LayoutProps } from './$types';
 
 	import StoreContext from './StoreContext.svelte';
@@ -17,13 +17,17 @@
 </svelte:head>
 
 <svelte:boundary>
-	{const auth = await getShortLivedToken()}
+	{const user = await getLoggedInUser()}
 
-	<StoreContext userId={auth.user.id} storeId={params.store_id} authToken={auth.token}>
-		<StoreNavigation storeId={params.store_id}>
-			{@render children()}
-		</StoreNavigation>
-	</StoreContext>
+	{#if user}
+		<StoreContext userId={user.id} storeId={params.store_id}>
+			<StoreNavigation storeId={params.store_id}>
+				{@render children()}
+			</StoreNavigation>
+		</StoreContext>
+	{:else}
+		<div>Not logged in.</div>
+	{/if}
 
 	{#snippet pending()}
 		<div class="flex flex-col items-center justify-center min-h-screen p-4 gap-4">
