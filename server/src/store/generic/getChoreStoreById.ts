@@ -40,15 +40,14 @@ async function migrateNydelicChoresStore(
  *
  * @param id - Store id/key to load from db
  */
-async function getNydelicStoreById<TStoreTypeId extends 'nydelic-chores'>(
-	id: string,
-	storeTypeId: TStoreTypeId
-): Promise<StoreInstance<NydelicStores, TStoreTypeId>> {
+export async function getChoreStoreById(
+	id: string
+): Promise<StoreInstance<NydelicStores, 'nydelic-chores'>> {
 	const row = await db
 		.selectFrom('store')
 		.select('data')
 		.where('id', '=', id)
-		.where('store_type_id', '=', storeTypeId)
+		.where('store_type_id', '=', 'nydelic-chores')
 		.executeTakeFirst();
 	if (!row || !row.data) {
 		throw new Error(`Store "${id}" not found`);
@@ -59,17 +58,12 @@ async function getNydelicStoreById<TStoreTypeId extends 'nydelic-chores'>(
 		throw new Error(`Store "${id}" has invalid data`);
 	}
 
-	const store = row.data as unknown as StoreInstance<NydelicStores, TStoreTypeId>;
+	const store = row.data as unknown as StoreInstance<NydelicStores, 'nydelic-chores'>;
 
-	// Run migrations
-	if (storeTypeId === 'nydelic-chores') {
-		await migrateNydelicChoresStore(
-			id,
-			store as unknown as StoreInstance<NydelicStores, 'nydelic-chores'>
-		);
-	}
+	await migrateNydelicChoresStore(
+		id,
+		store as unknown as StoreInstance<NydelicStores, 'nydelic-chores'>
+	);
 
 	return store;
 }
-
-export default getNydelicStoreById;

@@ -3,7 +3,7 @@ import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import { db } from '$server/database/db';
 import { validateToken } from '$shared/utils/auth';
 import { updateNydelicStore } from '../generic/publishNydelicStore';
-import getNydelicStoreById from '../generic/getNydelicStoreById';
+import { getChoreStoreById } from '../generic/getChoreStoreById';
 import { metaBuilderChores } from '../nydelic-chores/metaBuilder';
 import getObfuscatedStoreStateNydelicChores from '../nydelic-chores/getObfuscatedStoreState';
 import type { StoreDefinitions } from '@nufs/server';
@@ -25,7 +25,7 @@ export const nydelicStoreControlMap: StoreDefinitions<NydelicStores> = {
 			validateConnection: nydelicValidateToken
 		},
 		storage: {
-			retrieveInstanceById: getNydelicStoreById,
+			retrieveInstanceById: getChoreStoreById,
 			persistStoreInstance: updateNydelicStore,
 			createNewInstance: async (payload) => {
 				return {

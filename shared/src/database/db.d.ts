@@ -46,6 +46,15 @@ export interface PasswordReset {
   user_id: string;
 }
 
+export interface RefreshToken {
+  created_at: Generated<Timestamp>;
+  device_info: string | null;
+  expires_at: Timestamp;
+  id: Generated<string>;
+  token_hash: string;
+  user_id: string;
+}
+
 export interface Store {
   created_at: Generated<Timestamp>;
   data: Json;
@@ -79,6 +88,7 @@ export interface UserStore {
 export interface DB {
   chore_reminder: ChoreReminder;
   password_reset: PasswordReset;
+  refresh_token: RefreshToken;
   store: Store;
   user: User;
   user_push_subscription: UserPushSubscription;

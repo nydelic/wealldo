@@ -3,13 +3,14 @@
 	import ChooseNickname from './ChooseNickname.svelte';
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import * as Card from '$lib/components/ui/card';
 	import { buttonVariants } from '$lib/components/ui/button';
 	import { cn } from '$lib/utils';
 
 	const storeCtx = getStoreCtx();
+
+	let { storeId }: { storeId: string } = $props();
 
 	let userPlayerId = $derived(
 		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
@@ -34,7 +35,9 @@
 				<Card.Content>
 					<a
 						class={cn(buttonVariants({ variant: 'default', size: 'default' }))}
-						href={resolve('/[store_id]/settings', { store_id: page.params.store_id as string })}
+						href={resolve('/(authed)/chores/[store_id]/settings', {
+							store_id: storeId
+						})}
 						data-testid="go-to-settings"
 					>
 						Go to Settings

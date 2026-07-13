@@ -82,6 +82,7 @@
 {#if errorMessage}
 	<div class="flex flex-col items-center justify-center min-h-screen p-4">
 		<p class="text-destructive text-sm">There was an error connecting to the server.</p>
+		<p class="text-muted-foreground text-xs">{errorMessage}</p>
 		<a
 			href={resolve('/')}
 			class={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'mt-4')}>Go back to Home</a

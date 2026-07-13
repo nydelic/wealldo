@@ -27,10 +27,12 @@ test.describe('Auth & Project Management', () => {
 		await page.getByRole('button', { name: 'Login' }).click();
 
 		// Wait for redirect to dashboard/home
-		await page.waitForURL('**/');
+		await page.waitForURL('**/app');
 		await expect(page.getByText(`Welcome, ${uniqueUser}!`)).toBeVisible({ timeout: 10000 });
 
 		// Logout
+		await page.getByRole('button', { name: 'Settings' }).click();
+		await page.waitForURL('**/settings');
 		await page.getByRole('button', { name: 'Logout' }).click();
 		await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
 
@@ -99,7 +101,7 @@ test.describe('Auth & Project Management', () => {
 		await page.getByLabel('Password').fill('Password123!');
 		await page.getByRole('button', { name: 'Login' }).click();
 
-		await page.waitForURL('**/');
+		await page.waitForURL('**/app');
 		await expect(page.getByText(`Welcome, ${uniqueUser}!`)).toBeVisible({ timeout: 10000 });
 
 		// 1. Creating a new household

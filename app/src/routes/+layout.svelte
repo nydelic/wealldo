@@ -1,18 +1,10 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
 	import './styles.css';
 	import type { LayoutProps } from './$types';
-	import { getLoggedInUser } from '$lib/queries/user.remote';
 	import { ModeWatcher } from 'mode-watcher';
+	import AuthUserContext from '$lib/context/AuthUserContext.svelte';
 
-	let { children }: LayoutProps = $props();
-
-	// Register the service worker for push notifications if we're in the browser and service workers are supported.
-	$effect(() => {
-		if (browser && 'serviceWorker' in navigator) {
-			navigator.serviceWorker.register('/notificationssw.js', { scope: '/' });
-		}
-	});
+	let { children, data }: LayoutProps = $props();
 </script>
 
 <ModeWatcher defaultMode="system" />
@@ -23,15 +15,12 @@
 </svelte:head>
 
 <div class="min-h-screen flex flex-col">
-	{@render children()}
-
-	<svelte:boundary>
-		{@const user = await getLoggedInUser()}
-		{#snippet failed()}
-			<p>Error loading logged in user</p>
-		{/snippet}
-		{#if user}
-			<div class="hidden" data-testid="user-id">{user.id}</div>
-		{/if}
-	</svelte:boundary>
+	{#if data.user}
+		<AuthUserContext user={data.user}>
+			{@render children()}
+		</AuthUserContext>
+		<div class="hidden" data-testid="user-id">{data.user.id}</div>
+	{:else}
+		{@render children()}
+	{/if}
 </div>
