@@ -1,3 +1,4 @@
+import { resolve } from '$app/paths';
 import { query, getRequestEvent } from '$app/server';
 import { db } from '$lib/database/db.server';
 import { validateCookieToken } from '$lib/utils/auth.server';
@@ -43,5 +44,5 @@ export const processInvite = query(z.object({ token: z.string() }), async ({ tok
 			.execute();
 	}
 
-	throw redirect(302, `/${store.id}`);
+	throw redirect(302, resolve('/(authed)/chores/[store_id]', { store_id: store.id }));
 });
