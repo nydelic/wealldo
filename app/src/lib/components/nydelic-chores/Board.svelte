@@ -34,7 +34,9 @@
 				<Card.Content>
 					<a
 						class={cn(buttonVariants({ variant: 'default', size: 'default' }))}
-						href={resolve('/[store_id]/settings', { store_id: page.params.store_id as string })}
+						href={resolve('/(authed)/[store_id]/settings', {
+							store_id: page.params.store_id as string
+						})}
 						data-testid="go-to-settings"
 					>
 						Go to Settings

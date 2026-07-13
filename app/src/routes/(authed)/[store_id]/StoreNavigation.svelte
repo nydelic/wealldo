@@ -54,11 +54,11 @@
 	});
 
 	const navItems = [
-		{ path: '/[store_id]' as const, label: 'Chores', icon: SquareCheck },
-		{ path: '/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
-		{ path: '/[store_id]/leaderboard' as const, label: 'Leaderboard', icon: Trophy },
-		{ path: '/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
-		{ path: '/[store_id]/settings' as const, label: 'Settings', icon: Settings }
+		{ path: '/(authed)/[store_id]' as const, label: 'Chores', icon: SquareCheck },
+		{ path: '/(authed)/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
+		{ path: '/(authed)/[store_id]/leaderboard' as const, label: 'Leaderboard', icon: Trophy },
+		{ path: '/(authed)/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
+		{ path: '/(authed)/[store_id]/settings' as const, label: 'Settings', icon: Settings }
 	];
 
 	function isActive(href: string) {
@@ -127,7 +127,7 @@
 						<Card.Footer class="flex gap-2">
 							<a
 								class={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-								href={resolve('/[store_id]/settings', { store_id: storeId })}
+								href={resolve('/(authed)/[store_id]/settings', { store_id: storeId })}
 							>
 								Go to Settings
 							</a>

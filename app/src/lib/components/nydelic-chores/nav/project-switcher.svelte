@@ -99,7 +99,7 @@
 					{@const activeStores = await getActiveStores()}
 					{#each activeStores as store (store.storeId)}
 						<DropdownMenu.Item
-							onSelect={() => goto(resolve('/[store_id]', { store_id: store.storeId }))}
+							onSelect={() => goto(resolve('/(authed)/[store_id]', { store_id: store.storeId }))}
 						>
 							{store.name || store.storeId}
 							{#if store.storeId === currentStoreId}

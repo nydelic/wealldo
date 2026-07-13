@@ -41,6 +41,6 @@ export const createStore = form(
 
 		void getActiveStores().refresh();
 
-		redirect(303, resolve('/[store_id]', { store_id: newStore.id }));
+		redirect(303, resolve('/(authed)/[store_id]', { store_id: newStore.id }));
 	}
 );
