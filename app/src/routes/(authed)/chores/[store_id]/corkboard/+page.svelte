@@ -186,7 +186,7 @@
 			{:else if !editMode}
 				<p class="text-muted-foreground text-sm">
 					No links added yet. Click "Edit Corkboard" to add some useful links, such as a shared
-					Google Drive, a Splitwise group, or the local recycling center schedule.
+					Google Drive, a Splid group, or the local recycling center schedule.
 				</p>
 			{/if}
 
@@ -197,11 +197,11 @@
 				<div class="flex flex-col md:flex-row gap-4 items-end">
 					<div class="grid w-full items-center gap-1.5">
 						<Label for="linkTitle">Title</Label>
-						<Input id="linkTitle" bind:value={newLinkTitle} placeholder="e.g. Splitwise" />
+						<Input id="linkTitle" bind:value={newLinkTitle} placeholder="e.g. Splid" />
 					</div>
 					<div class="grid w-full items-center gap-1.5">
 						<Label for="linkUrl">URL</Label>
-						<Input id="linkUrl" bind:value={newLinkUrl} placeholder="e.g. splitwise.com" />
+						<Input id="linkUrl" bind:value={newLinkUrl} placeholder="e.g. Splid.net" />
 					</div>
 					<div class="grid items-center gap-1.5">
 						<Label for="linkColor">Color</Label>
