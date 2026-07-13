@@ -9,44 +9,35 @@
 	import { logout } from '../logout.remote';
 	import { House, LogOut } from '@lucide/svelte';
 	import { cn } from '$lib/utils';
-	import { getLoggedInUser } from '$lib/queries/getLoggedInUser.remote';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 </script>
 
-<svelte:boundary>
-	{@const user = await getLoggedInUser()}
-	{#snippet failed(error)}
-		{console.error(error)}
-		{@render loginForm()}
-	{/snippet}
-	{#if user}
-		<div class="flex items-center justify-center min-h-screen p-4">
-			<Card.Root class="w-full max-w-sm">
-				<Card.Header>
-					<Card.Title>Already logged in</Card.Title>
-					<Card.Description
-						>You are already logged in. Please log out to switch accounts.</Card.Description
-					>
-				</Card.Header>
-				<Card.Footer class="justify-center gap-4">
-					<form {...logout}>
-						<Button variant="outline" type="submit">
-							<LogOut class="w-4 h-4 mr-2" />
-							Logout
-						</Button>
-					</form>
-					<a class={cn(buttonVariants({ variant: 'default' }))} href={resolve('/')}>
-						<House class="w-4 h-4 mr-2" />
-						Home
-					</a>
-				</Card.Footer>
-			</Card.Root>
-		</div>
-	{:else}
-		{@render loginForm()}
-	{/if}
-</svelte:boundary>
-
-{#snippet loginForm()}
+{#if data.user}
+	<div class="flex items-center justify-center min-h-screen p-4">
+		<Card.Root class="w-full max-w-sm">
+			<Card.Header>
+				<Card.Title>Already logged in</Card.Title>
+				<Card.Description
+					>You are already logged in. Please log out to switch accounts.</Card.Description
+				>
+			</Card.Header>
+			<Card.Footer class="justify-center gap-4">
+				<form {...logout}>
+					<Button variant="outline" type="submit">
+						<LogOut class="w-4 h-4 mr-2" />
+						Logout
+					</Button>
+				</form>
+				<a class={cn(buttonVariants({ variant: 'default' }))} href={resolve('/')}>
+					<House class="w-4 h-4 mr-2" />
+					Home
+				</a>
+			</Card.Footer>
+		</Card.Root>
+	</div>
+{:else}
 	<div class="flex items-center justify-center min-h-screen p-4">
 		<Card.Root class="w-full max-w-sm">
 			<Card.Header>
@@ -138,4 +129,4 @@
 			</form>
 		</Card.Root>
 	</div>
-{/snippet}
+{/if}

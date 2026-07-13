@@ -2,8 +2,9 @@
 	import './styles.css';
 	import type { LayoutProps } from './$types';
 	import { ModeWatcher } from 'mode-watcher';
+	import AuthUserContext from '$lib/context/AuthUserContext.svelte';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 </script>
 
 <ModeWatcher defaultMode="system" />
@@ -14,5 +15,12 @@
 </svelte:head>
 
 <div class="min-h-screen flex flex-col">
-	{@render children()}
+	{#if data.user}
+		<AuthUserContext user={data.user}>
+			{@render children()}
+		</AuthUserContext>
+		<div class="hidden" data-testid="user-id">{data.user.id}</div>
+	{:else}
+		{@render children()}
+	{/if}
 </div>

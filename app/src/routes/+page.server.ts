@@ -1,15 +1,8 @@
-import { getLoggedInUser } from '$lib/queries/getLoggedInUser.remote.js';
 import { redirect } from '@sveltejs/kit';
 
-export async function load() {
-	const user = await getLoggedInUser().catch((error) => {
-		if (import.meta.env.DEV) {
-			console.error('Error checking login status:', error);
-		}
-		return false;
-	});
-
-	if (user) {
+export async function load({ parent }) {
+	const parentData = await parent();
+	if (parentData.user) {
 		throw redirect(302, '/app');
 	}
 }
