@@ -6,7 +6,16 @@ import { invalid, redirect } from '@sveltejs/kit';
 import { JWT_SECRET } from '$env/static/private';
 import { form, getRequestEvent } from '$app/server';
 import z from 'zod';
-import { AUTH_COOKIE_NAME, AUTH_COOKIE_PATH } from '$lib/utils/auth.constants';
+import crypto from 'node:crypto';
+import {
+	AUTH_COOKIE_AGE_SECONDS,
+	AUTH_COOKIE_NAME,
+	AUTH_COOKIE_PATH,
+	REFRESH_COOKIE_AGE_SECONDS,
+	REFRESH_COOKIE_NAME,
+	REFRESH_COOKIE_PATH
+} from '$lib/utils/auth.constants';
+
 import { resolve } from '$app/paths';
 
 export const login = form(
@@ -15,7 +24,7 @@ export const login = form(
 		password: z.string().min(1, 'Password is required')
 	}),
 	async ({ usernameEmail, password }, issue) => {
-		const { cookies } = getRequestEvent();
+		const { request, cookies } = getRequestEvent();
 		const isEmail = validator.isEmail(usernameEmail);
 
 		let foundUser;
@@ -44,8 +53,6 @@ export const login = form(
 			invalid(issue.password('Incorrect password'));
 		}
 
-		const expiryInSeconds = 60 * 60 * 24;
-
 		const token = jwt.sign(
 			{
 				id: foundUser.id,
@@ -53,14 +60,37 @@ export const login = form(
 				email: foundUser.email
 			},
 			JWT_SECRET,
-			{ expiresIn: expiryInSeconds }
+			{ expiresIn: AUTH_COOKIE_AGE_SECONDS }
 		);
+
+		const refreshToken = crypto.randomBytes(32).toString('hex');
+		const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+		const refreshExpiresAt = new Date(Date.now() + REFRESH_COOKIE_AGE_SECONDS * 1000);
+		const userAgent = request.headers.get('user-agent') || 'Unknown Device';
+
+		await db
+			.insertInto('refresh_token')
+			.values({
+				user_id: foundUser.id,
+				token_hash: tokenHash,
+				expires_at: refreshExpiresAt,
+				device_info: userAgent
+			})
+			.execute();
 
 		cookies.set(AUTH_COOKIE_NAME, token, {
 			httpOnly: true,
 			path: AUTH_COOKIE_PATH,
 			sameSite: 'strict',
-			maxAge: expiryInSeconds,
+			maxAge: AUTH_COOKIE_AGE_SECONDS,
+			secure: process.env.NODE_ENV !== 'development'
+		});
+
+		cookies.set(REFRESH_COOKIE_NAME, refreshToken, {
+			httpOnly: true,
+			path: REFRESH_COOKIE_PATH,
+			sameSite: 'strict',
+			maxAge: REFRESH_COOKIE_AGE_SECONDS,
 			secure: process.env.NODE_ENV !== 'development'
 		});
 

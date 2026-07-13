@@ -6,12 +6,11 @@
 	import * as InputOTP from '$lib/components/ui/input-otp/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Check, ChevronsUpDown, LayoutDashboard, KeyRound, LogOut, Plus } from '@lucide/svelte';
+	import { Check, ChevronsUpDown, LayoutDashboard, KeyRound, Plus, Settings } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getActiveStores } from '../../../../routes/activeStores.remote';
 	import { createStore } from '../../../../routes/createStore.remote';
-	import { logout } from '../../../../routes/logout.remote';
 
 	import { cn } from '$lib/utils';
 	import { Spinner } from '$lib/components/ui/spinner';
@@ -128,17 +127,9 @@
 					<KeyRound class="size-4 mr-2" /> Join via Invite
 				</DropdownMenu.Item>
 				<DropdownMenu.Separator />
-				<form {...logout} class="w-full">
-					<DropdownMenu.Item
-						onclick={(e) => {
-							e.preventDefault();
-							logout.submit();
-						}}
-						class="w-full text-destructive/50"
-					>
-						<LogOut class="size-4 mr-2" /> Logout
-					</DropdownMenu.Item>
-				</form>
+				<DropdownMenu.Item onSelect={() => goto(resolve('/settings'))}>
+					<Settings class="size-4 mr-2" /> Settings
+				</DropdownMenu.Item>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	</Sidebar.MenuItem>

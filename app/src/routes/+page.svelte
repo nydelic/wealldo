@@ -12,8 +12,7 @@
 	import * as InputOTP from '$lib/components/ui/input-otp';
 	import { Input } from '$lib/components/ui/input';
 	import { createStore } from './createStore.remote';
-	import { logout } from './logout.remote';
-	import { LogOut, Layers, CirclePlus, KeyRound } from '@lucide/svelte';
+	import { Layers, CirclePlus, KeyRound, Settings } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 
 	let showCreateDialog = $state(false);
@@ -103,17 +102,15 @@
 						</div>
 					</div>
 
-					<div class="mt-16 flex justify-center">
-						<form {...logout} class="w-full max-w-xs">
-							<Field.Group>
-								<Field.Field>
-									<Button variant="ghost" class="w-full text-muted-foreground" type="submit">
-										<LogOut class="w-4 h-4 mr-2" />
-										Logout
-									</Button>
-								</Field.Field>
-							</Field.Group>
-						</form>
+					<div class="mt-16 flex justify-center gap-4">
+						<Button
+							variant="outline"
+							class="w-full max-w-37.5 text-muted-foreground"
+							onclick={() => goto(resolve('/settings'))}
+						>
+							<Settings class="w-4 h-4 mr-2" />
+							Settings
+						</Button>
 					</div>
 				</div>
 
