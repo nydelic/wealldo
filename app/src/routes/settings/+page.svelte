@@ -66,8 +66,7 @@
 							<Spinner />
 						</div>
 					{/snippet}
-					{#snippet failed(error)}
-						{$inspect(error)}
+					{#snippet failed()}
 						<p class="text-destructive">Failed to load active sessions.</p>
 					{/snippet}
 
