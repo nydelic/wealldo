@@ -7,7 +7,14 @@
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { Trophy, History as HistoryIcon, Settings, ListTodo, SquareCheck } from '@lucide/svelte';
+	import {
+		Trophy,
+		History as HistoryIcon,
+		Settings,
+		ListTodo,
+		SquareCheck,
+		StickyNote
+	} from '@lucide/svelte';
 	import { useNotifications } from '$lib/components/nydelic-chores/notifications/notification.svelte.js';
 	import { BellRing } from '@lucide/svelte';
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
@@ -55,6 +62,11 @@
 
 	const navItems = [
 		{ path: '/(authed)/chores/[store_id]' as const, label: 'Chores', icon: SquareCheck },
+		{
+			path: '/(authed)/chores/[store_id]/corkboard' as const,
+			label: 'Corkboard',
+			icon: StickyNote
+		},
 		{ path: '/(authed)/chores/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{
 			path: '/(authed)/chores/[store_id]/leaderboard' as const,

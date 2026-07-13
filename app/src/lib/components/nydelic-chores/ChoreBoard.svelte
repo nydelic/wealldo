@@ -315,7 +315,7 @@
 				<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
 			</Button>
 
-			<div class="flex-grow space-y-1.5 min-w-0">
+			<div class="grow space-y-1.5 min-w-0">
 				<h3 class="font-semibold leading-none truncate">{chore.name}</h3>
 				<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 					{#if isScheduled && dueAt}
@@ -332,7 +332,7 @@
 				</div>
 			</div>
 			{#if isScheduled}
-				<div class="flex items-center gap-2 flex-shrink-0">
+				<div class="flex items-center gap-2 shrink-0">
 					{#if chore.kind === 'scheduled' && chore.assignee && chore.assignee !== userPlayerId}
 						<Button
 							variant="ghost"

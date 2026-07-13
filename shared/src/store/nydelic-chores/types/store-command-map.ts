@@ -115,4 +115,44 @@ export interface StoreCommandMap {
 	'reset-scores': {
 		data: {};
 	};
+
+	/** Add a new corkboard pinned note. */
+	'add-corkboard-note': {
+		data: {
+			content: string;
+		};
+		result: {
+			noteId: string;
+		};
+	};
+	/** Update an existing corkboard note. */
+	'update-corkboard-note': {
+		data: {
+			noteId: string;
+			patch: {
+				content?: string;
+			};
+		};
+	};
+	/** Delete a corkboard note. */
+	'delete-corkboard-note': {
+		data: {
+			noteId: string;
+		};
+	};
+	/** Add a new external link to the corkboard. */
+	'add-corkboard-link': {
+		data: { title: string; url: string; color: string };
+		result: { linkId: string };
+	};
+	/** Update an existing corkboard link. */
+	'update-corkboard-link': {
+		data: { linkId: string; patch: { title?: string; url?: string; color?: string } };
+	};
+	/** Delete a corkboard link. */
+	'delete-corkboard-link': {
+		data: {
+			linkId: string;
+		};
+	};
 }
