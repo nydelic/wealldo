@@ -6,15 +6,17 @@ import type { StoreState } from '$shared/store/nydelic-chores/types/store-state'
  * Each user becomes a player with zero points. Chores, lists and completion
  * history start empty — flatmates populate them via store actions.
  */
-export function generateStore(
-	users: { userId: string }[]
-) {
+export function generateStore(users: { userId: string }[]): {
+	type: 'nydelic-chores';
+	initial: StoreState;
+	events: [];
+} {
 	const playerMap: StoreState['player'] = {};
 
 	return {
 		type: 'nydelic-chores',
 		initial: {
-			version: 0,
+			version: 1,
 			choreDefinitions: {},
 			choreLists: {},
 			history: [],

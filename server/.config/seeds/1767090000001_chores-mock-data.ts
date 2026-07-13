@@ -25,7 +25,6 @@ async function createStoreForUsers(
 
 	// 2. Generate Store Data
 	const generatedStore = generateStore(users);
-	generatedStore.initial.version = 1;
 	generatedStore.initial.player = {
 		'player-1': {
 			user: users[0].userId,
