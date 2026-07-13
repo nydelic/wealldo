@@ -41,12 +41,12 @@ import { getRequestEvent, query } from '$app/server';
 import { z } from 'zod';
 
 export const getActiveStores = query(
-  z.object({ storeType: z.string().optional() }).optional(),
-  async ({ storeType } = {}) => {
-    const { cookies } = getRequestEvent();
-    // Implement data fetching logic...
-    return [];
-  }
+	z.object({ storeType: z.string().optional() }).optional(),
+	async ({ storeType } = {}) => {
+		const { cookies } = getRequestEvent();
+		// Implement data fetching logic...
+		return [];
+	}
 );
 ```
 
@@ -59,8 +59,8 @@ import { z } from 'zod';
 import { redirect } from '@sveltejs/kit';
 
 export const createStore = form(z.object({ name: z.string().min(1) }), async ({ name }) => {
-  const { cookies } = getRequestEvent();
-  // Implement mutation logic...
-  redirect(303, '/success');
+	const { cookies } = getRequestEvent();
+	// Implement mutation logic...
+	redirect(303, '/success');
 });
 ```
