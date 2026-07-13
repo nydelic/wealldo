@@ -7,6 +7,7 @@ async function migrateNydelicChoresStore(
 	store: StoreInstance<NydelicStores, 'nydelic-chores'>
 ) {
 	const state = store.initial as any;
+	let changed = false;
 
 	if (state.version === undefined) {
 		console.log(`Migrating nydelic-chores store "${id}" to version 0`);
@@ -25,7 +26,18 @@ async function migrateNydelicChoresStore(
 		}
 
 		state.version = 0;
+		changed = true;
+	}
 
+	if (state.version === 0) {
+		console.log(`Migrating nydelic-chores store "${id}" to version 1`);
+		state.corkboardNotes = {};
+		state.corkboardLinks = {};
+		state.version = 1;
+		changed = true;
+	}
+
+	if (changed) {
 		// Write migrated data back to db
 		await db
 			.updateTable('store')

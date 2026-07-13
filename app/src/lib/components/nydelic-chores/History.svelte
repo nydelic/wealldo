@@ -96,7 +96,32 @@
 							</div>
 						</Card.Content>
 					</Card.Root>
-				{:else}
+				{:else if event.kind === 'corkboard-update'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
+									>
+									<span class="text-muted-foreground">
+										{#if event.action === 'add-note' || event.action === 'update-note'}
+											updated a note
+										{:else if event.action === 'delete-note'}
+											deleted a note
+										{:else if event.action === 'add-link' || event.action === 'update-link'}
+											updated a link
+										{:else if event.action === 'delete-link'}
+											deleted a link
+										{/if}
+									</span>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap"
+									>{formatDate(event.timestamp)}</span
+								>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{:else if event.kind === 'join' || event.kind === 'leave' || event.kind === 'update'}
 					<Card.Root size="sm">
 						<Card.Content>
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">

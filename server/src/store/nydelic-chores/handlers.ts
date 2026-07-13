@@ -12,6 +12,14 @@ import { leaveProject } from './handlers/leaveProject';
 import { reassignChore } from './handlers/reassignChore';
 import { rescheduleChore } from './handlers/rescheduleChore';
 import { resetScores } from './handlers/resetScores';
+import {
+	handleAddCorkboardNote,
+	handleUpdateCorkboardNote,
+	handleDeleteCorkboardNote,
+	handleAddCorkboardLink,
+	handleUpdateCorkboardLink,
+	handleDeleteCorkboardLink
+} from './handlers/corkboardHandlers';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 
 export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
@@ -27,5 +35,11 @@ export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
 	'leave-project': leaveProject,
 	'reassign-chore': reassignChore,
 	'reschedule-chore': rescheduleChore,
-	'reset-scores': resetScores
+	'reset-scores': resetScores,
+	'add-corkboard-note': handleAddCorkboardNote,
+	'update-corkboard-note': handleUpdateCorkboardNote,
+	'delete-corkboard-note': handleDeleteCorkboardNote,
+	'add-corkboard-link': handleAddCorkboardLink,
+	'update-corkboard-link': handleUpdateCorkboardLink,
+	'delete-corkboard-link': handleDeleteCorkboardLink
 };

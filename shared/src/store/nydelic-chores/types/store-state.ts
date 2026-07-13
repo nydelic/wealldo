@@ -2,13 +2,15 @@ import type { ChoreDefinition } from './chore-definition';
 import type { ChoreList } from './chore-list';
 import type { HistoryEvent } from './history';
 import type { Player } from './player';
+import type { CorkboardLink } from './corkboard-link';
+import type { CorkboardNote } from './corkboard-note';
 
 /**
  * Authoritative server-side state for a `nydelic-chores` household.
  */
 export interface StoreState {
 	/** Version for tracking migrations. */
-	version: number;
+	version: 1;
 	/** All chore definitions indexed by `choreId`. */
 	choreDefinitions: {
 		[ChoreId in string]: ChoreDefinition;
@@ -22,5 +24,13 @@ export interface StoreState {
 	/** All flatmates in the household indexed by `playerId`. */
 	player: {
 		[PlayerId in string]: Player;
+	};
+	/** Shared corkboard pinned notes (markdown). */
+	corkboardNotes?: {
+		[NoteId in string]: CorkboardNote;
+	};
+	/** External links for the corkboard indexed by linkId. */
+	corkboardLinks?: {
+		[LinkId in string]: CorkboardLink;
 	};
 }

@@ -24,6 +24,14 @@ When working with store components (validators, mutators, handlers, etc.), you *
 
 ---
 
+## Package Manager (IMPORTANT)
+
+- This project strictly uses `pnpm`.
+- **DO NOT** use `npm`, `npx`, `yarn`, or any other package manager.
+- If you need to execute a binary from `node_modules`, use `pnpm exec` or `pnpx`.
+
+---
+
 ## Strict TypeScript Rules (VERY IMPORTANT)
 
 - **No `any` or `as unknown as`**: You are strictly forbidden from using `any` or `as unknown as Type` anywhere in the codebase.
