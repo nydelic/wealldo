@@ -160,9 +160,14 @@
 			<Dialog.Title>Reschedule Chore</Dialog.Title>
 			<Dialog.Description>Set a new due date for this chore.</Dialog.Description>
 		</Dialog.Header>
-		<div class="grid gap-4 py-4">
+		<div class="flex flex-col gap-4 py-4">
 			<Label for="reschedule-date">Next Due Date</Label>
-			<Input id="reschedule-date" type="date" bind:value={rescheduleDate} />
+			<Input
+				id="reschedule-date"
+				type="date"
+				bind:value={rescheduleDate}
+				class="block w-full max-w-full"
+			/>
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (rescheduleChoreId = null)}>Cancel</Button>
