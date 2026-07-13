@@ -75,10 +75,14 @@
 					{:else}
 						<div class="space-y-4">
 							{#each sessions as session (session.id)}
-								<Card.Root>
-									<Card.Content class="flex items-center justify-between gap-4">
+								<Card.Root class={session.isCurrent ? 'border-green-500/30 bg-green-500/5' : ''}>
+									<Card.Content class="flex items-center justify-between gap-4 p-4">
 										<div class="flex items-center gap-4 shrink">
-											<div class="bg-muted p-2 rounded-full">
+											<div
+												class="p-2 rounded-full {session.isCurrent
+													? 'bg-green-500/20 text-green-600'
+													: 'bg-muted text-muted-foreground'}"
+											>
 												{#if session.device_info
 													?.toLowerCase()
 													.includes('mobile') || session.device_info
@@ -86,14 +90,20 @@
 														.includes('android') || session.device_info
 														?.toLowerCase()
 														.includes('iphone')}
-													<Smartphone class="w-5 h-5 text-muted-foreground" />
+													<Smartphone class="w-5 h-5" />
 												{:else}
-													<Laptop class="w-5 h-5 text-muted-foreground" />
+													<Laptop class="w-5 h-5" />
 												{/if}
 											</div>
 											<div>
-												<p class="font-medium">
+												<p class="font-medium flex items-center gap-2">
 													{session.device_info || 'Unknown Device'}
+													{#if session.isCurrent}
+														<span
+															class="text-[10px] uppercase font-bold tracking-wider bg-green-500/20 text-green-600 px-2 py-0.5 rounded-full"
+															>Current</span
+														>
+													{/if}
 												</p>
 												<p class="text-xs text-muted-foreground">
 													Started: {new Date(session.created_at).toLocaleDateString()}
@@ -101,13 +111,15 @@
 												</p>
 											</div>
 										</div>
-										<form {...revokeSession.for(session.id)} class="shrink-0">
-											<input type="hidden" name="sessionId" value={session.id} />
-											<Button variant="destructive" size="sm" type="submit">
-												<Trash2 class="w-4 h-4 mr-2" />
-												Revoke
-											</Button>
-										</form>
+										{#if !session.isCurrent}
+											<form {...revokeSession.for(session.id)} class="shrink-0">
+												<input type="hidden" name="sessionId" value={session.id} />
+												<Button variant="destructive" size="sm" type="submit">
+													<Trash2 class="w-4 h-4 mr-2" />
+													Revoke
+												</Button>
+											</form>
+										{/if}
 									</Card.Content>
 								</Card.Root>
 							{/each}

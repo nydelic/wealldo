@@ -3,6 +3,8 @@ import { db } from '$lib/database/db.server';
 import z from 'zod';
 import { error } from '@sveltejs/kit';
 import { validateCookieToken } from '$lib/utils/auth.server';
+import crypto from 'node:crypto';
+import { REFRESH_COOKIE_NAME } from '$lib/utils/auth.constants';
 
 export const getSessions = query(async () => {
 	const { cookies } = getRequestEvent();
@@ -12,14 +14,25 @@ export const getSessions = query(async () => {
 		error(401, { message: 'not-authenticated' });
 	}
 
+	const refreshToken = cookies.get(REFRESH_COOKIE_NAME);
+	let currentHash = '';
+	if (refreshToken) {
+		currentHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+	}
+
 	const sessions = await db
 		.selectFrom('refresh_token')
-		.select(['id', 'device_info', 'created_at', 'expires_at'])
+		.select(['id', 'device_info', 'created_at', 'expires_at', 'token_hash'])
 		.where('user_id', '=', isLoggedIn.id)
 		.orderBy('created_at', 'desc')
 		.execute();
 
-	return sessions;
+	return sessions.map((s) => {
+		const isCurrent = s.token_hash === currentHash;
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
+		const { token_hash, ...rest } = s;
+		return { ...rest, isCurrent };
+	});
 });
 
 export const revokeSession = form(
