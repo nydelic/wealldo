@@ -154,7 +154,7 @@
 							</a>
 							{#if editMode}
 								<div
-									class="absolute -top-3 -right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-background rounded-full shadow-sm"
+									class="absolute -top-3 -right-3 flex gap-1 transition-opacity bg-background rounded-full shadow-sm"
 								>
 									<Button
 										variant="secondary"
@@ -258,7 +258,7 @@
 							<Button
 								variant="destructive"
 								size="icon"
-								class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+								class="absolute top-2 right-2 transition-opacity shadow-sm"
 								onclick={() => deleteNote(note.noteId)}
 							>
 								<Trash2 class="w-4 h-4" />

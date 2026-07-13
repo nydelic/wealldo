@@ -4,7 +4,7 @@
 	import { setupContext } from '@nufs/client-svelte';
 	import { getStoreCtx, initStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { resolve } from '$app/paths';
-	import { buttonVariants } from '$lib/components/ui/button';
+	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import { cn } from '$lib/utils';
 	import { Spinner } from '$lib/components/ui/spinner';
 	import { getShortLivedToken } from '$lib/utils/token.remote';
@@ -87,6 +87,17 @@
 			href={resolve('/')}
 			class={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'mt-4')}>Go back to Home</a
 		>
+		<Button
+			type="button"
+			variant="outline"
+			size="default"
+			class="mt-4"
+			onclick={() => {
+				window.location.reload();
+			}}
+		>
+			Reload
+		</Button>
 	</div>
 {:else if !connected}
 	<div class="flex flex-col items-center justify-center min-h-screen p-4 gap-4">
