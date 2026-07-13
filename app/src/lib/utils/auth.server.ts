@@ -9,7 +9,9 @@ export async function validateCookieToken(cookies: Cookies) {
 	const isLoggedIn =
 		!!token &&
 		(await validateToken(token, JWT_SECRET, db, (error) => {
-			console.error('Invalid token in cookies', error);
+			if (import.meta.env.DEV) {
+				console.error('Invalid token in cookies', error);
+			}
 			// TODO: delete invalid cookie (cant clear here in a remote function)
 		}));
 
