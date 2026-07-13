@@ -2,6 +2,13 @@
 
 This guide defines the modern architecture, conventions, and workflows for the `nydelic` repository. This repository relies on the generic `@nufs` framework to provide multiplayer real-time store functionality.
 
+## Context-Specific Agent Rules
+
+When working within specific subdirectories, you **MUST** read and follow their respective `AGENTS.md` files:
+
+- **App (Frontend)**: If modifying files in `/app`, you MUST read and follow `app/AGENTS.md`.
+- **Server (Backend)**: If modifying files in `/server`, you MUST read and follow `server/AGENTS.md`.
+
 ## SKILLS
 
 - [Store Type Explorer Skill](./.agents/skills/store-type-explorer/SKILL.md)
@@ -14,6 +21,27 @@ This guide defines the modern architecture, conventions, and workflows for the `
 ### Skill Invocation Policy
 
 When working with store components (validators, mutators, handlers, etc.), you **MUST** read the corresponding skill (`SKILL.md`) first. These skills contain the authoritative conventions for building store logic on top of the `@nufs/server` framework. Do not use ad-hoc methods.
+
+---
+
+## Strict TypeScript Rules (VERY IMPORTANT)
+
+- **No `any` or `as unknown as`**: You are strictly forbidden from using `any` or `as unknown as Type` anywhere in the codebase.
+- The ONLY exception to this rule is when writing tests and mocking dependencies.
+- Types must be strictly defined and inferred correctly.
+
+---
+
+## Testing & Quality Assurance
+
+- **Keep Tests Updated**: Whenever you add new features or make changes to existing code, you MUST update or add the corresponding tests (Unit, E2E, etc.) to reflect those changes.
+- **Run Checks on Completion**: Once your code changes are done, you MUST run the lint, format, and typecheck commands to ensure the codebase remains clean.
+
+```bash
+pnpm test          # All tests
+pnpm check         # Typecheck
+pnpm lint --fix    # Auto-format
+```
 
 ---
 
@@ -47,20 +75,6 @@ Use standard aliases:
 - `$shared/*` -> `shared/src/*`
 
 ---
-
-## Testing
-
-- **App Unit Tests**: `Vitest` in `app/src/lib/**/__test__/`
-- **App E2E**: `Playwright` in `app/tests/` (Uses a seeded database to simulate complete store flows).
-- **Server/Shared**: `Vitest` co-located with files (`src/**/*.test.ts`).
-
-To run:
-
-```bash
-pnpm test          # All tests
-pnpm check         # Typecheck
-pnpm lint --fix    # Auto-format
-```
 
 ## Adding a New Store Type
 
