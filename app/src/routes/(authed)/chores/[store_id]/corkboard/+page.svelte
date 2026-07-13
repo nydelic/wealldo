@@ -219,7 +219,7 @@
 						<Button
 							onclick={saveLink}
 							disabled={!newLinkTitle || !newLinkUrl}
-							class="w-full md:w-auto"
+							class="flex-1 md:flex-none md:w-auto"
 						>
 							{#if editingLinkId}
 								<Check class="w-4 h-4 mr-2" /> Save

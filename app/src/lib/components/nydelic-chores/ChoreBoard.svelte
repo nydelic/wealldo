@@ -18,7 +18,6 @@
 	import * as Dialog from '$lib/components/ui/dialog';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import * as Select from '$lib/components/ui/select';
-	import { Input } from '$lib/components/ui/input';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
 	import type {
@@ -162,12 +161,16 @@
 		</Dialog.Header>
 		<div class="flex flex-col gap-4 py-4">
 			<Label for="reschedule-date">Next Due Date</Label>
-			<Input
-				id="reschedule-date"
-				type="date"
-				bind:value={rescheduleDate}
-				class="block w-full max-w-full"
-			/>
+			<div
+				class="relative w-full overflow-hidden rounded-md border border-input bg-input/20 dark:bg-input/30 focus-within:ring-2 focus-within:ring-ring/30 focus-within:border-ring"
+			>
+				<input
+					id="reschedule-date"
+					type="date"
+					bind:value={rescheduleDate}
+					class="block h-9 w-full min-w-0 appearance-none border-0 bg-transparent px-3 py-1 text-base outline-none"
+				/>
+			</div>
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (rescheduleChoreId = null)}>Cancel</Button>
