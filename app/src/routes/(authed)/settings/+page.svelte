@@ -6,7 +6,7 @@
 	import { goto } from '$app/navigation';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import { LogOut, Laptop, Smartphone, Trash2 } from '@lucide/svelte';
-	import { logout } from '../logout.remote';
+	import { logout } from '../../logout.remote';
 	import { getUserCtx } from '$lib/context/userContext';
 
 	let user = getUserCtx();
