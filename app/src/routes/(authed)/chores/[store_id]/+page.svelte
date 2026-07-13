@@ -1,0 +1,7 @@
+<script lang="ts">
+	import Board from '$lib/components/nydelic-chores/Board.svelte';
+	import type { PageProps } from './$types';
+	let { params }: PageProps = $props();
+</script>
+
+<Board storeId={params.store_id} />

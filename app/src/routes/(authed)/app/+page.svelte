@@ -49,7 +49,9 @@
 		<p class="text-destructive text-center p-8">Error loading active projects</p>
 	{/snippet}
 	{#if activeStores.length > 0}
-		<Redirector href={resolve('/(authed)/[store_id]', { store_id: activeStores[0].storeId })} />
+		<Redirector
+			href={resolve('/(authed)/chores/[store_id]', { store_id: activeStores[0].storeId })}
+		/>
 	{:else}
 		<div class="container mx-auto py-10 px-4 min-h-[80vh] flex flex-col justify-center">
 			<header class="mb-12 text-center">
