@@ -10,7 +10,7 @@ import type { CorkboardNote } from './corkboard-note';
  */
 export interface StoreState {
 	/** Version for tracking migrations. */
-	version: number;
+	version: 1;
 	/** All chore definitions indexed by `choreId`. */
 	choreDefinitions: {
 		[ChoreId in string]: ChoreDefinition;
