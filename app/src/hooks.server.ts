@@ -82,7 +82,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			}
 		}
 	} catch (error) {
-		logIfDev('error', 'Error in handle hook:', error);
+		console.error('Unexpected error in handle hook:', error);
 	}
 
 	return await resolve(event);
