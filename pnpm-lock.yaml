@@ -15,6 +15,9 @@ catalogs:
     '@types/node':
       specifier: ^26.0.1
       version: 26.0.1
+    '@types/pg':
+      specifier: 8.20.0
+      version: 8.20.0
     bcryptjs:
       specifier: ^3.0.3
       version: 3.0.3
@@ -27,6 +30,9 @@ catalogs:
     lodash:
       specifier: ^4.18.1
       version: 4.18.1
+    pg:
+      specifier: 8.22.0
+      version: 8.22.0
     typescript:
       specifier: ^6.0.3
       version: 6.0.3
@@ -36,6 +42,9 @@ catalogs:
     vite:
       specifier: ^8.1.0
       version: 8.1.0
+    vite-node:
+      specifier: ^6.0.0
+      version: 6.0.0
     vitest:
       specifier: ^4.1.9
       version: 4.1.9
@@ -441,7 +450,7 @@ packages:
       '@emnapi/runtime': ^1.7.1
 
   '@nufs/client-svelte@file:nufs-client-svelte-0.0.1.tgz':
-    resolution: {integrity: sha512-0dq88okGRstuPO3ixZvL71HRXoD/aAsS++LeJ8Q5btA2RwZUbGWbKsPrIgkF3DnAKvzyjoBllWw+sykYyO3gzQ==, tarball: file:nufs-client-svelte-0.0.1.tgz}
+    resolution: {integrity: sha512-m1rlkoSb08VGFdwgYXsq8cCGZrF7rptRv3L/o/1jdH0FIN25L1QeRacJMR5Jzei7kAj7RReNhk2cAAlTBZD1tw==, tarball: file:nufs-client-svelte-0.0.1.tgz}
     version: 0.0.1
     peerDependencies:
       '@nufs/client': 0.0.1
@@ -449,7 +458,7 @@ packages:
       svelte: ^5.0.0
 
   '@nufs/client@file:nufs-client-0.0.1.tgz':
-    resolution: {integrity: sha512-CwGoMwU0oEloRNXDR/chwnGUp7rlR4jAzmnQ2Y6zfHJn2cJM3BUirBVaHAuMqaTGmJse5k9u8E+N3ty0myQ7vQ==, tarball: file:nufs-client-0.0.1.tgz}
+    resolution: {integrity: sha512-bnOmTEdRYjBiJrQvB1Y/vNc8L7r40vvLiv1xnpg8Mozss6WyOAue4YAXraodiuxmVeHJvIVGwzjcXFZxr+f4kQ==, tarball: file:nufs-client-0.0.1.tgz}
     version: 0.0.1
 
   '@nufs/common@file:nufs-common-0.0.1.tgz':

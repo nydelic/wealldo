@@ -24,27 +24,16 @@
 
 	let connected = $state(false);
 	let errorMessage = $state<string | null>(null);
-	let subscribe = $state<null | ((instanceId: string) => void)>(null);
 
-	let previousStoreId = $state<string | null>(null);
-
-	// (re)subscribe to active store id
-	$effect(() => {
-		// on navigate $effect still runs maybe cuz of subscribe being a fn? simple optimization here to avoid resubbing
-		if (storeId !== previousStoreId && subscribe) {
-			previousStoreId = storeId;
-			subscribe(storeId);
-		}
-	});
-
-	onMount(async () => {
+	onMount(() => {
 		try {
-			const { subscribe: subscribeSocket } = await setupContext({
+			setupContext({
 				storeId: 'nydelic-chores',
 				initialMeta: {
 					userId: userId
 				},
 				storeCtx,
+				retryCount: 5,
 				serverOrigin: PUBLIC_NUFS_SOCKET_URL,
 				buildConnectionQuery: async () => {
 					const { token } = await getShortLivedToken();
@@ -56,17 +45,22 @@
 				},
 				onSubscribed: () => {
 					connected = true;
+				},
+				onClientReady: (connectedSocket, subscribeFn) => {
+					connectedSocket.onClose(() => {
+						console.warn('Socket closed');
+						connected = false;
+					});
+					connectedSocket.onOpen(() => {
+						console.log('Socket opened');
+						// (re)subscribe to active store id
+						subscribeFn(storeId);
+					});
+					connectedSocket.onError((err) => {
+						console.error('Socket error', err);
+						errorMessage = 'Connection to server failed. Please refresh the page.';
+					});
 				}
-			});
-			subscribe = subscribeSocket;
-
-			storeCtx.socket().onClose(() => {
-				console.warn('Socket closed');
-				errorMessage = 'Connection to server lost. Please refresh the page.';
-			});
-			storeCtx.socket().onError((err) => {
-				console.error('Socket error', err);
-				errorMessage = 'Connection to server failed. Please refresh the page.';
 			});
 		} catch (error) {
 			console.error('Error initializing chores app:', error);
