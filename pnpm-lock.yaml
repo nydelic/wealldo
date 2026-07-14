@@ -270,6 +270,9 @@ importers:
       '@types/ws':
         specifier: ^8.18.1
         version: 8.18.1
+      bcryptjs:
+        specifier: 'catalog:'
+        version: 3.0.3
       kysely-codegen:
         specifier: ^0.20.0
         version: 0.20.0(kysely@0.29.3)(pg@8.22.0)(typescript@6.0.3)

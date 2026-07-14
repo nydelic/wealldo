@@ -1,4 +1,5 @@
-import { expect, type Page, type Browser } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { TEST_USERS, type TestUserKey } from '$shared/testing/mockUsers';
 
 export class UserPage {
 	public readonly page: Page;
@@ -10,16 +11,9 @@ export class UserPage {
 		this.username = null;
 	}
 
-	public static createAndRestore = async (browser: Browser, storageStatePath: string) => {
-		const page = await browser.newPage({ storageState: storageStatePath });
-		const userPage = new UserPage(page);
-		await userPage.restoreLogin();
-		return userPage;
-	};
-
-	async login(username: string, password: string) {
+	async login(userKey: TestUserKey) {
+		const user = TEST_USERS[userKey];
 		expect(this.username, 'User is already logged in').toBeNull();
-		expect(username?.length, 'Username must not be empty').toBeGreaterThan(0);
 
 		await this.page.goto('/login');
 
@@ -27,61 +21,17 @@ export class UserPage {
 		// TODO: remove or bug report. Since sveltekit experimental forms remote fns, something fights the .fill, some race condition clears the input
 		await new Promise((r) => setTimeout(r, 500)); // wait a bit for the page to load properly
 		await this.page.getByLabel('Username or email').click();
-		await this.page.getByLabel('Username or email').fill(username);
+		await this.page.getByLabel('Username or email').fill(user.email);
 
 		await this.page.getByLabel('Password').click();
-		await this.page.getByLabel('Password').fill(password);
+		await this.page.getByLabel('Password').fill(user.password);
 		await this.page.getByRole('button', { name: 'Login' }).click();
 
 		await expect(this.page.getByTestId('user-id')).toBeHidden();
 		const userId = await this.page.getByTestId('user-id').innerText();
 
-		this.username = username;
+		this.username = user.email;
 		this.userId = userId;
-	}
-
-	async storeLogin(path: string) {
-		await this.page.goto('/');
-		// mark local storage as "test user" & store username in local storage
-		if (!this.username) {
-			throw new Error('Username not set. Is this page logged in?');
-		}
-		if (!this.userId) {
-			throw new Error('User ID not set. Is this page logged in?');
-		}
-		await this.page.evaluate(
-			({ username, user_id }: { username: string; user_id: string }) => {
-				localStorage.setItem('test_user', '1');
-				localStorage.setItem('test_user_username', username);
-				localStorage.setItem('test_user_id', user_id);
-			},
-			{ username: this.username, user_id: this.userId }
-		);
-
-		await this.page.context().storageState({ path });
-
-		await this.page.close();
-	}
-
-	async restoreLogin() {
-		await this.page.goto('/');
-		// recover username
-		const recoveredUserInfo = await this.page.evaluate(() => {
-			return {
-				username: localStorage.getItem('test_user_username'),
-				userId: localStorage.getItem('test_user_id')
-			};
-		});
-		const recoveredUsername = recoveredUserInfo.username;
-		if (!recoveredUsername) {
-			throw new Error('Username not found in local storage');
-		}
-		const recoveredUserId = recoveredUserInfo.userId;
-		if (!recoveredUserId) {
-			throw new Error('User ID not found in local storage');
-		}
-		this.userId = recoveredUserId;
-		this.username = recoveredUsername;
 	}
 
 	async close() {
