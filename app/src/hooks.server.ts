@@ -56,11 +56,21 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 					if (user) {
 						// Token rotation
-						await generateAndPersistNewTokens(cookies, event.request.headers, {
+						const newSessionId = await generateAndPersistNewTokens(cookies, event.request.headers, {
 							id: user.id,
 							username: user.username,
 							email: user.email
 						});
+
+						// Transfer push subscriptions from old session to new session
+						await db
+							.updateTable('user_push_subscription')
+							.set({ session_id: newSessionId })
+							.where('session_id', '=', dbToken.id)
+							.execute();
+
+						// Clean up old refresh token after successful rotation
+						await db.deleteFrom('refresh_token').where('id', '=', dbToken.id).execute();
 					} else {
 						logIfDev('error', 'User not found for valid refresh token, clearing cookies...');
 						cookies.delete(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });

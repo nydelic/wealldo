@@ -2,9 +2,10 @@
 
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 import { nydelicStoreControlMap } from './store/nydelic/nydelic-control-map';
-import { setupWebPush } from '$shared/notifications/setupWebPush';
+import { setupWebPush } from './notifications/setupWebPush';
 import { createNufsWsServer } from '@nufs/server';
 import { startReminderWorker } from './notifications/reminderWorker';
+import { startCleanupWorker } from './auth/cleanupWorker';
 import { hooks } from './store/hooks';
 import { WebSocketServer } from 'ws';
 import { registerViteHmrServerRestart } from './vite-hmr-restart';
@@ -33,6 +34,7 @@ createNufsWsServer<NydelicStores>(wss, {
 });
 
 startReminderWorker();
+startCleanupWorker();
 
 if (import.meta.env.DEV) {
 	registerViteHmrServerRestart(wss);

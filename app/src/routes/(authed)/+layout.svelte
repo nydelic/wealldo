@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import type { LayoutProps } from './$types';
+	import SubscriptionsContext from '$lib/context/SubscriptionsContext.svelte';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// Register the service worker for push notifications if we're in the browser and service workers are supported.
 	$effect(() => {
@@ -12,4 +13,6 @@
 	});
 </script>
 
-{@render children()}
+<SubscriptionsContext hasPushEnabledForSession={data.hasPushEnabledForSession}>
+	{@render children()}
+</SubscriptionsContext>

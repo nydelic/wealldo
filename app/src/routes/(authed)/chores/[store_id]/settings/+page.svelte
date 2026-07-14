@@ -1,5 +1,4 @@
 <script lang="ts">
-	import NotificationsToggle from '$lib/components/nydelic-chores/notifications/NotificationsToggle.svelte';
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
@@ -62,20 +61,7 @@
 		<p class="text-center p-8">Error loading settings</p>
 	{/snippet}
 
-	<div class="space-y-6 max-w-2xl mx-auto">
-		<Card.Root>
-			<Card.Header>
-				<Card.SectionTitle>Settings</Card.SectionTitle>
-				<Card.Title>Notifications</Card.Title>
-				<Card.Description
-					>Keep the reminders button here so the page stays focused and easy to scan on mobile.</Card.Description
-				>
-			</Card.Header>
-			<Card.Content>
-				<NotificationsToggle />
-			</Card.Content>
-		</Card.Root>
-
+	<div class="space-y-6">
 		<Card.Root>
 			<Card.Header>
 				<Card.SectionTitle>Profile</Card.SectionTitle>

@@ -1,17 +1,19 @@
-import { urlBase64ToUint8Array } from '../../../utils/urlBase64ToUint8Array';
+import { urlBase64ToUint8Array } from '$lib/utils/urlBase64ToUint8Array';
 
 export const ssr = false;
 
 let status = $state(typeof Notification !== 'undefined' ? Notification.permission : 'default');
 let isSubscribed = $state(false);
+let subscriptionObj = $state<PushSubscription | null>(null);
 let registration: ServiceWorkerRegistration | null = null;
 
 export function useNotifications() {
 	async function init() {
 		if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
 		registration = await navigator.serviceWorker.ready;
-		const subscription = await registration.pushManager.getSubscription();
-		isSubscribed = !!subscription;
+		const sub = await registration.pushManager.getSubscription();
+		subscriptionObj = sub;
+		isSubscribed = !!sub;
 	}
 
 	async function subscribe(publicVapidKey: string): Promise<PushSubscription | null> {
@@ -27,6 +29,7 @@ export function useNotifications() {
 			});
 
 			// We set the runtime tracking state locally
+			subscriptionObj = sub;
 			isSubscribed = true;
 
 			// Return the raw push token payload back up to the caller
@@ -51,6 +54,8 @@ export function useNotifications() {
 			const successfulUnsubscribe = await subscription.unsubscribe();
 
 			if (successfulUnsubscribe) {
+				subscriptionObj = null;
+				isSubscribed = false;
 				// Return the endpoint string so the UI form knows exactly which DB row to delete
 				return endpointUrl;
 			}
@@ -68,6 +73,9 @@ export function useNotifications() {
 		},
 		get isSubscribed() {
 			return isSubscribed;
+		},
+		get subscription() {
+			return subscriptionObj;
 		},
 		init,
 		subscribe,

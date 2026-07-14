@@ -48,7 +48,7 @@ export async function generateAndPersistNewTokens(
 	const refreshExpiresAt = new Date(Date.now() + REFRESH_COOKIE_AGE_SECONDS * 1000);
 	const userAgent = headers.get('user-agent') || 'Unknown Device';
 
-	await db
+	const newSession = await db
 		.insertInto('refresh_token')
 		.values({
 			user_id: user.id,
@@ -56,7 +56,8 @@ export async function generateAndPersistNewTokens(
 			expires_at: refreshExpiresAt,
 			device_info: userAgent
 		})
-		.execute();
+		.returning('id')
+		.executeTakeFirstOrThrow();
 
 	cookies.set(AUTH_COOKIE_NAME, token, {
 		httpOnly: true,
@@ -73,4 +74,6 @@ export async function generateAndPersistNewTokens(
 		maxAge: REFRESH_COOKIE_AGE_SECONDS,
 		secure: true
 	});
+
+	return newSession.id;
 }

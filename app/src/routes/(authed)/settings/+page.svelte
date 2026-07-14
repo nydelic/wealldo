@@ -8,6 +8,7 @@
 	import { LogOut, Laptop, Smartphone, Trash2 } from '@lucide/svelte';
 	import { logout } from '../../logout.remote';
 	import { getUserCtx } from '$lib/context/userContext';
+	import NotificationsToggle from '$lib/components/notifications/NotificationsToggle.svelte';
 
 	let user = getUserCtx();
 </script>
@@ -47,6 +48,17 @@
 					</Button>
 				</form>
 			</Card.Footer>
+		</Card.Root>
+
+		<!-- Notifications Section -->
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Notifications</Card.Title>
+				<Card.Description>Manage push notifications for this device.</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				<NotificationsToggle />
+			</Card.Content>
 		</Card.Root>
 
 		<!-- Active Sessions Section -->
