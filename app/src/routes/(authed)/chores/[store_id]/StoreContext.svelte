@@ -12,10 +12,10 @@
 	let {
 		children,
 		userId,
-		storeId
+		instanceId
 	}: {
 		children: Snippet;
-		storeId: string;
+		instanceId: string;
 		userId: string;
 	} = $props();
 
@@ -24,6 +24,17 @@
 
 	let connected = $state(false);
 	let errorMessage = $state<string | null>(null);
+
+	let subscribedToInstanceId: string | null = null;
+	let subscribeHandler: ((instanceId: string) => void) | null = null;
+
+	$effect(() => {
+		if (storeCtx.isConnected() && subscribeHandler && instanceId !== subscribedToInstanceId) {
+			console.log('Subscribing to new store id', instanceId);
+			subscribedToInstanceId = instanceId;
+			subscribeHandler(instanceId);
+		}
+	});
 
 	onMount(() => {
 		try {
@@ -57,8 +68,10 @@
 					});
 					connectedSocket.onOpen(() => {
 						console.log('Socket opened');
+						subscribeFn(instanceId);
+						subscribedToInstanceId = instanceId;
+						subscribeHandler = subscribeFn;
 						// (re)subscribe to active store id
-						subscribeFn(storeId);
 						errorMessage = null;
 					});
 					connectedSocket.onError((err) => {

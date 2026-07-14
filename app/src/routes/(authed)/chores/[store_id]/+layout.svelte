@@ -14,8 +14,8 @@
 	<title>Just Chores</title>
 </svelte:head>
 
-<StoreContext userId={user.id} storeId={params.store_id}>
-	<StoreNavigation storeId={params.store_id}>
+<StoreContext userId={user.id} instanceId={params.store_id}>
+	<StoreNavigation instanceId={params.store_id}>
 		{@render children()}
 	</StoreNavigation>
 </StoreContext>

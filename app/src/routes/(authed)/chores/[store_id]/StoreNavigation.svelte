@@ -27,10 +27,10 @@
 
 	let {
 		children,
-		storeId
+		instanceId
 	}: {
 		children: Snippet;
-		storeId: string;
+		instanceId: string;
 	} = $props();
 
 	const storeCtx = getStoreCtx();
@@ -85,9 +85,9 @@
 </script>
 
 <Sidebar.Provider>
-	<AppSidebar currentStoreId={storeId}>
+	<AppSidebar currentStoreId={instanceId}>
 		{#each navItems as item (item.path)}
-			{@const href = resolve(item.path, { store_id: storeId })}
+			{@const href = resolve(item.path, { store_id: instanceId })}
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton isActive={isActive(href)}>
 					{#snippet child({ props })}
@@ -108,7 +108,7 @@
 				class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b p-2 px-4 flex items-center justify-between"
 			>
 				<div class="flex-1 min-w-0 mr-2 -ml-2">
-					<ProjectSwitcher currentStoreId={storeId} isMobile={true} />
+					<ProjectSwitcher currentStoreId={instanceId} isMobile={true} />
 				</div>
 				{#if PUBLIC_VAPID_KEY !== 'disabled'}
 					<div
@@ -172,7 +172,7 @@
 			>
 				<div class="flex justify-around items-center h-16">
 					{#each navItems as item (item.path)}
-						{@const href = resolve(item.path, { store_id: storeId })}
+						{@const href = resolve(item.path, { store_id: instanceId })}
 						{@const active = isActive(href)}
 						<a
 							{href}
