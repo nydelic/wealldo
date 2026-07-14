@@ -6,7 +6,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Avatar from '$lib/components/ui/avatar';
 	import { BellOff, RefreshCw } from '@lucide/svelte';
-	import { getNotifiableUsers } from './notifications/getNotifiableUsers.remote';
+	import { getNotifiableUsers } from '$lib/components/notifications/getNotifiableUsers.remote';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { emitChoreMove } from './chores';

@@ -218,6 +218,9 @@ importers:
       '@nufs/server':
         specifier: file:../nufs-server-0.0.1.tgz
         version: file:nufs-server-0.0.1.tgz(@nufs/common@file:nufs-common-0.0.1.tgz)
+      '@types/web-push':
+        specifier: ^3.6.4
+        version: 3.6.4
       fastq:
         specifier: ^1.20.1
         version: 1.20.1
@@ -242,6 +245,9 @@ importers:
       uuid:
         specifier: 'catalog:'
         version: 14.0.1
+      web-push:
+        specifier: ^3.6.7
+        version: 3.6.7
       ws:
         specifier: ^8.21.0
         version: 8.21.0
@@ -297,9 +303,6 @@ importers:
       pg:
         specifier: 'catalog:'
         version: 8.22.0
-      web-push:
-        specifier: ^3.6.7
-        version: 3.6.7
       zod:
         specifier: 'catalog:'
         version: 4.4.3
@@ -310,9 +313,6 @@ importers:
       '@types/pg':
         specifier: 'catalog:'
         version: 8.20.0
-      '@types/web-push':
-        specifier: ^3.6.4
-        version: 3.6.4
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1104,8 +1104,8 @@ packages:
       '@internationalized/date': ^3.8.1
       svelte: ^5.33.0
 
-  bn.js@4.12.4:
-    resolution: {integrity: sha512-njR1b+ixG2ufvL9Zn9JGneW+b5GV6jqpYyPPpg4QVt723b5kJPGUczkUyWEH9BwEA74UakJZ43I4FDLBF7ci0g==}
+  bn.js@4.12.5:
+    resolution: {integrity: sha512-3aRg6/JxfffFD+OlOjOFR3Vo79l39ooBTFucxx+MT3dhCtzn3EmiUPQo+6/OZuI2jbXi3YKgmiTFBgChQMwIRQ==}
 
   brace-expansion@5.0.6:
     resolution: {integrity: sha512-kLpxurY4Z4r9sgMsyG0Z9uzsBlgiU/EFKhj/h91/8yHu0edo7XuixOIH3VcJ8kkxs6/jPzoI6U9Vj3WqbMQ94g==}
@@ -3041,7 +3041,7 @@ snapshots:
 
   asn1.js@5.4.1:
     dependencies:
-      bn.js: 4.12.4
+      bn.js: 4.12.5
       inherits: 2.0.4
       minimalistic-assert: 1.0.1
       safer-buffer: 2.1.2
@@ -3067,7 +3067,7 @@ snapshots:
     transitivePeerDependencies:
       - '@sveltejs/kit'
 
-  bn.js@4.12.4: {}
+  bn.js@4.12.5: {}
 
   brace-expansion@5.0.6:
     dependencies:

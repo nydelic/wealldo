@@ -1,7 +1,6 @@
 import { validateToken } from '$shared/utils/auth';
 import type { Cookies } from '@sveltejs/kit';
 import { JWT_SECRET } from '$env/static/private';
-import { db } from '$lib/database/db.server';
 import {
 	AUTH_COOKIE_AGE_SECONDS,
 	AUTH_COOKIE_NAME,
@@ -12,6 +11,9 @@ import {
 } from './auth.constants';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
+import type { Kysely, Transaction } from 'kysely';
+import type { DB } from '$shared/database/db';
+import { db } from '$lib/database/db.server';
 
 export async function validateCookieToken(cookies: Cookies) {
 	const token = cookies.get('nydelic_token');
@@ -20,18 +22,21 @@ export async function validateCookieToken(cookies: Cookies) {
 		!!token &&
 		(await validateToken(token, JWT_SECRET, db, (error) => {
 			if (import.meta.env.DEV) {
-				console.error('Invalid token in cookies', error);
+				if (error instanceof jwt.TokenExpiredError) {
+					console.info('Token expired, user is not logged in.');
+				} else {
+					console.error('Invalid token in cookies', error);
+				}
 			}
-			// TODO: delete invalid cookie (cant clear here in a remote function)
 		}));
 
 	return isLoggedIn;
 }
 
 export async function generateAndPersistNewTokens(
-	cookies: Cookies,
 	headers: Headers,
-	user: { id: string; username: string; email: string }
+	user: { id: string; username: string; email: string },
+	trx: Transaction<DB> | Kysely<DB> = db
 ) {
 	const token = jwt.sign(
 		{
@@ -48,7 +53,7 @@ export async function generateAndPersistNewTokens(
 	const refreshExpiresAt = new Date(Date.now() + REFRESH_COOKIE_AGE_SECONDS * 1000);
 	const userAgent = headers.get('user-agent') || 'Unknown Device';
 
-	await db
+	const newSession = await trx
 		.insertInto('refresh_token')
 		.values({
 			user_id: user.id,
@@ -56,8 +61,13 @@ export async function generateAndPersistNewTokens(
 			expires_at: refreshExpiresAt,
 			device_info: userAgent
 		})
-		.execute();
+		.returning('id')
+		.executeTakeFirstOrThrow();
 
+	return { sessionId: newSession.id, token, refreshToken };
+}
+
+export function setAuthCookies(cookies: Cookies, token: string, refreshToken: string) {
 	cookies.set(AUTH_COOKIE_NAME, token, {
 		httpOnly: true,
 		path: AUTH_COOKIE_PATH,

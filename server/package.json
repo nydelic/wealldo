@@ -32,6 +32,7 @@
 	"dependencies": {
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
+		"@types/web-push": "^3.6.4",
 		"fastq": "^1.20.1",
 		"immer": "^11.1.8",
 		"jsonwebtoken": "catalog:",
@@ -40,6 +41,7 @@
 		"nodemailer": "^9.0.3",
 		"pg": "catalog:",
 		"uuid": "catalog:",
+		"web-push": "^3.6.7",
 		"ws": "^8.21.0"
 	}
 }

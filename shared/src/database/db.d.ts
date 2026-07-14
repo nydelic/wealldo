@@ -38,6 +38,17 @@ export interface ChoreReminder {
   user_id: string;
 }
 
+export interface PasskeyCredential {
+  backed_up: boolean;
+  counter: Int8;
+  created_at: Generated<Timestamp>;
+  device_type: string;
+  id: string;
+  public_key: Buffer;
+  transports: string | null;
+  user_id: string;
+}
+
 export interface PasswordReset {
   created_at: Generated<Timestamp>;
   expires_at: Timestamp;
@@ -76,6 +87,7 @@ export interface User {
 export interface UserPushSubscription {
   created_at: Generated<Timestamp>;
   id: Generated<string>;
+  session_id: string;
   subscription_json: string;
   user_id: string;
 }
@@ -87,6 +99,7 @@ export interface UserStore {
 
 export interface DB {
   chore_reminder: ChoreReminder;
+  passkey_credential: PasskeyCredential;
   password_reset: PasswordReset;
   refresh_token: RefreshToken;
   store: Store;

@@ -16,6 +16,7 @@
 		"dev": "FORCE_COLOR=1 pnpm run --stream /^dev:/",
 		"check": "pnpm --filter \"*\" check",
 		"lint": "pnpm --filter \"*\" lint",
+		"format": "pnpm --filter \"*\" format",
 		"test": "pnpm --filter \"*\" test",
 		"test:e2e": "pnpm --prefix app  test:e2e",
 		"test:e2e:report": "pnpm --prefix app  test:e2e:report",

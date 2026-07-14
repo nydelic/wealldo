@@ -5,6 +5,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import DevTools from '$lib/components/nydelic-chores/dev-tools/DevTools.svelte';
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
+	import { getSubscriptionsCtx } from '$lib/context/subscriptionsContext';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import {
@@ -15,7 +16,7 @@
 		SquareCheck,
 		StickyNote
 	} from '@lucide/svelte';
-	import { useNotifications } from '$lib/components/nydelic-chores/notifications/notification.svelte.js';
+	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
 	import { BellRing } from '@lucide/svelte';
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
 	import * as Card from '$lib/components/ui/card';
@@ -26,10 +27,10 @@
 
 	let {
 		children,
-		storeId
+		instanceId
 	}: {
 		children: Snippet;
-		storeId: string;
+		instanceId: string;
 	} = $props();
 
 	const storeCtx = getStoreCtx();
@@ -37,6 +38,7 @@
 	let isTestUser = $state(false);
 
 	const push = useNotifications();
+	const subsCtx = getSubscriptionsCtx();
 	let bannerDismissed = $state(true); // default to true to prevent hydration mismatch, set in onMount
 
 	let roughTimeOfDay = $derived.by(() => {
@@ -83,9 +85,9 @@
 </script>
 
 <Sidebar.Provider>
-	<AppSidebar currentStoreId={storeId}>
+	<AppSidebar currentStoreId={instanceId}>
 		{#each navItems as item (item.path)}
-			{@const href = resolve(item.path, { store_id: storeId })}
+			{@const href = resolve(item.path, { store_id: instanceId })}
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton isActive={isActive(href)}>
 					{#snippet child({ props })}
@@ -106,7 +108,7 @@
 				class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b p-2 px-4 flex items-center justify-between"
 			>
 				<div class="flex-1 min-w-0 mr-2 -ml-2">
-					<ProjectSwitcher currentStoreId={storeId} isMobile={true} />
+					<ProjectSwitcher currentStoreId={instanceId} isMobile={true} />
 				</div>
 				{#if PUBLIC_VAPID_KEY !== 'disabled'}
 					<div
@@ -128,7 +130,7 @@
 					{/if}
 				</div>
 
-				{#if !bannerDismissed && !push.isSubscribed && push.status !== 'granted'}
+				{#if !bannerDismissed && !subsCtx.hasPushEnabledForSession}
 					<Card.Root class="mb-6">
 						<Card.Header class="pb-3">
 							<Card.Title class="flex items-center gap-2">
@@ -143,7 +145,7 @@
 						<Card.Footer class="flex gap-2">
 							<a
 								class={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-								href={resolve('/(authed)/chores/[store_id]/settings', { store_id: storeId })}
+								href={resolve('/(authed)/settings')}
 							>
 								Go to Settings
 							</a>
@@ -170,7 +172,7 @@
 			>
 				<div class="flex justify-around items-center h-16">
 					{#each navItems as item (item.path)}
-						{@const href = resolve(item.path, { store_id: storeId })}
+						{@const href = resolve(item.path, { store_id: instanceId })}
 						{@const active = isActive(href)}
 						<a
 							{href}
