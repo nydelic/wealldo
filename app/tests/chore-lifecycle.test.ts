@@ -1,17 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { UserPage } from './pages/UserPage';
-import { STORAGE_STATE_U1 } from '../playwright.config';
 
 test.describe('Chore Lifecycle', () => {
 	let userPage: UserPage;
 
 	test.beforeEach(async ({ browser }) => {
-		userPage = await UserPage.createAndRestore(browser, STORAGE_STATE_U1);
-		const page = userPage.page;
-		await page.goto('/');
-
-		// Verify we are redirected to the project store automatically
-		await expect(page).toHaveURL(/\/([a-f0-9-]{36})/);
+		const page = await browser.newPage();
+		userPage = new UserPage(page);
+		// Each test logs in individually now
+		await userPage.login('user1');
+		await userPage.gotoStore('store1');
 	});
 
 	test.afterEach(async () => {
@@ -22,6 +20,9 @@ test.describe('Chore Lifecycle', () => {
 
 	test('should create, edit, complete, and delete chores', async () => {
 		const page = userPage.page;
+		const uniqueId = Date.now().toString();
+		const continuousName = `My Continuous Chore ${uniqueId}`;
+		const scheduledName = `My Scheduled Chore ${uniqueId}`;
 
 		// 1. Navigate to Manage page to create chores
 		await page.getByRole('link', { name: 'Manage', exact: true }).click();
@@ -34,7 +35,7 @@ test.describe('Chore Lifecycle', () => {
 		expect(isValid).toBe(false);
 
 		// 2. Create Continuous Chore
-		await nameInput.fill('My Continuous Chore');
+		await nameInput.fill(continuousName);
 		await page.getByTestId('chore-description').fill('Continuous desc');
 		await page.getByTestId('chore-points').fill('15');
 		await page.getByTestId('chore-recurrence').click();
@@ -42,18 +43,18 @@ test.describe('Chore Lifecycle', () => {
 		await page.getByTestId('chore-submit').click();
 
 		// Create Scheduled Chore
-		await nameInput.fill('My Scheduled Chore');
+		await nameInput.fill(scheduledName);
 		await page.getByTestId('chore-points').fill('10');
 		await page.getByTestId('chore-recurrence').click();
 		await page.getByRole('option', { name: 'Weekly' }).click();
 		await page.getByTestId('chore-submit').click();
 
 		// Wait for both to appear in the Manage lists
-		await expect(page.getByText('My Continuous Chore').first()).toBeVisible();
-		await expect(page.getByText('My Scheduled Chore').first()).toBeVisible();
+		await expect(page.getByText(continuousName).first()).toBeVisible();
+		await expect(page.getByText(scheduledName).first()).toBeVisible();
 
 		// 3. Edit Scheduled Chore
-		const scheduledChoreItem = page.locator('li').filter({ hasText: 'My Scheduled Chore' });
+		const scheduledChoreItem = page.locator('li').filter({ hasText: scheduledName });
 		await scheduledChoreItem.getByLabel('Edit chore').click();
 
 		// Edit modal/form appears
@@ -67,26 +68,26 @@ test.describe('Chore Lifecycle', () => {
 		await expect(page.getByText('Edit a chore')).not.toBeVisible();
 
 		// 4. Delete Continuous Chore
-		const continuousChoreItem = page.locator('li').filter({ hasText: 'My Continuous Chore' });
+		const continuousChoreItem = page.locator('li').filter({ hasText: continuousName });
 		await continuousChoreItem.getByLabel('Delete chore').click();
 		await page.getByRole('button', { name: 'Delete', exact: true }).click();
 
 		// Wait for it to be removed
-		await expect(page.getByText('My Continuous Chore')).not.toBeVisible();
+		await expect(page.getByText(continuousName)).not.toBeVisible();
 
 		// 5. Basic completion of chore on the Board
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
 
 		// Wait for the card to be visible
-		await expect(page.getByText('My Scheduled Chore').first()).toBeVisible();
+		await expect(page.getByText(scheduledName).first()).toBeVisible();
 
-		await page.getByLabel('Complete My Scheduled Chore').click();
+		await page.getByLabel(`Complete ${scheduledName}`).click();
 
 		// Wait for confirm dialog
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeVisible();
 		await page.getByRole('button', { name: 'Yes, I did it' }).click();
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
-		await expect(page.getByText('My Scheduled Chore').first()).toBeHidden();
+		await expect(page.getByText(scheduledName).first()).toBeHidden();
 
 		// 6. Check points
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();

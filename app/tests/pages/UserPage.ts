@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { TEST_USERS, type TestUserKey } from '$shared/testing/mockUsers';
+import { TEST_STORES, type TestStoreKey } from '$shared/testing/mockStores';
 
 export class UserPage {
 	public readonly page: Page;
@@ -32,6 +33,11 @@ export class UserPage {
 
 		this.username = user.email;
 		this.userId = userId;
+	}
+
+	async gotoStore(storeKey: TestStoreKey) {
+		const storeId = TEST_STORES[storeKey].id;
+		await this.page.goto(`/chores/${storeId}`);
 	}
 
 	async close() {

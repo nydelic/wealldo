@@ -1,6 +1,5 @@
-import { expect, test as base } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import { UserPage } from './pages/UserPage';
-import { STORAGE_STATE_U3, STORAGE_STATE_U4 } from '../playwright.config';
 import type { Page } from '@playwright/test';
 
 // Extend the base test with a custom fixture providing two flatmates.
@@ -11,17 +10,15 @@ const test = base.extend<{
 	};
 }>({
 	players: async ({ browser }, use) => {
-		const [u1, u2] = await Promise.all([
-			UserPage.createAndRestore(browser, STORAGE_STATE_U3),
-			UserPage.createAndRestore(browser, STORAGE_STATE_U4)
-		]);
+		const page1 = await browser.newPage();
+		const page2 = await browser.newPage();
 
-		await Promise.all([u1.page.goto('/'), u2.page.goto('/')]);
+		const u1 = new UserPage(page1);
+		const u2 = new UserPage(page2);
 
-		await Promise.all([
-			expect(u1.page).toHaveURL(/\/([a-f0-9-]{36})/),
-			expect(u2.page).toHaveURL(/\/([a-f0-9-]{36})/)
-		]);
+		await Promise.all([u1.login('user3'), u2.login('user4')]);
+
+		await Promise.all([u1.gotoStore('store2'), u2.gotoStore('store2')]);
 
 		await use({ player1: u1.page, player2: u2.page });
 

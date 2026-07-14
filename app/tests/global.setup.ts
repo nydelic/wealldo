@@ -2,7 +2,7 @@ import { test as setup } from '@playwright/test';
 import path from 'path';
 import { execSync } from 'child_process';
 
-setup.beforeAll(async () => {
+setup('setup db and seed', async () => {
 	// db reset via npm run db:reset
 	try {
 		const projectRoot = path.resolve(new URL(import.meta.url).pathname, '../../../server');

@@ -1,17 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { UserPage } from './pages/UserPage';
-import { STORAGE_STATE_U1 } from '../playwright.config';
 
 test.describe('Corkboard Lifecycle', () => {
 	let userPage: UserPage;
 
 	test.beforeEach(async ({ browser }) => {
-		userPage = await UserPage.createAndRestore(browser, STORAGE_STATE_U1);
-		const page = userPage.page;
-		await page.goto('/');
-
-		// Verify we are redirected to the project store automatically
-		await expect(page).toHaveURL(/\/([a-f0-9-]{36})/);
+		const page = await browser.newPage();
+		userPage = new UserPage(page);
+		// Each test logs in individually now
+		await userPage.login('user1');
+		await userPage.gotoStore('store1');
 	});
 
 	test.afterEach(async () => {

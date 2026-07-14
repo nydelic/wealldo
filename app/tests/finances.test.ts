@@ -1,19 +1,19 @@
 import { test, expect, type Browser } from '@playwright/test';
 import { UserPage } from './pages/UserPage';
-import { STORAGE_STATE_U1, STORAGE_STATE_U3, STORAGE_STATE_U4 } from '../playwright.config';
+import type { TestUserKey } from '$shared/testing/mockUsers';
+import type { TestStoreKey } from '$shared/testing/mockStores';
 
 test.describe('Finances Features', () => {
-	async function setupTest(browser: Browser, storageState: string) {
-		const userPage = await UserPage.createAndRestore(browser, storageState);
-		const page = userPage.page;
-		await page.goto('/');
-		// Verify we are redirected to the project store automatically
-		await expect(page).toHaveURL(/\/([a-f0-9-]{36})/);
+	async function setupTest(browser: Browser, userKey: TestUserKey, storeKey: TestStoreKey) {
+		const page = await browser.newPage();
+		const userPage = new UserPage(page);
+		await userPage.login(userKey);
+		await userPage.gotoStore(storeKey);
 		return userPage;
 	}
 
 	test('should be able to add and delete an expense', async ({ browser }) => {
-		const userPage = await setupTest(browser, STORAGE_STATE_U1);
+		const userPage = await setupTest(browser, 'user1', 'store1');
 		const page = userPage.page;
 
 		// Navigate to Finances via Corkboard
@@ -45,7 +45,7 @@ test.describe('Finances Features', () => {
 	});
 
 	test('should manage the shopping list and mark items as bought', async ({ browser }) => {
-		const userPage = await setupTest(browser, STORAGE_STATE_U3);
+		const userPage = await setupTest(browser, 'user3', 'store2');
 		const page = userPage.page;
 
 		// Navigate to Shopping List via Corkboard
@@ -80,7 +80,7 @@ test.describe('Finances Features', () => {
 	});
 
 	test('should calculate and archive settlements', async ({ browser }) => {
-		const userPage = await setupTest(browser, STORAGE_STATE_U4);
+		const userPage = await setupTest(browser, 'user4', 'store2');
 		const page = userPage.page;
 
 		// Navigate to Finances via Corkboard
