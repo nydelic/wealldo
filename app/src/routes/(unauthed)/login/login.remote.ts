@@ -6,7 +6,7 @@ import { form, getRequestEvent } from '$app/server';
 import { z } from 'zod';
 
 import { resolve } from '$app/paths';
-import { generateAndPersistNewTokens } from '$lib/utils/auth.server';
+import { generateAndPersistNewTokens, setAuthCookies } from '$lib/utils/auth.server';
 
 export const login = form(
 	z.object({
@@ -43,11 +43,12 @@ export const login = form(
 			invalid(issue.password('Incorrect password'));
 		}
 
-		await generateAndPersistNewTokens(cookies, request.headers, {
+		const { token, refreshToken } = await generateAndPersistNewTokens(request.headers, {
 			id: foundUser.id,
 			username: foundUser.username,
 			email: foundUser.email
 		});
+		setAuthCookies(cookies, token, refreshToken);
 
 		redirect(303, resolve('/'));
 	}

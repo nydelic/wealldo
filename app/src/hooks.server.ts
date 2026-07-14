@@ -1,4 +1,8 @@
-import { generateAndPersistNewTokens, validateCookieToken } from '$lib/utils/auth.server';
+import {
+	generateAndPersistNewTokens,
+	setAuthCookies,
+	validateCookieToken
+} from '$lib/utils/auth.server';
 import { db } from '$lib/database/db.server';
 import crypto from 'node:crypto';
 import {
@@ -8,6 +12,8 @@ import {
 	REFRESH_COOKIE_PATH
 } from '$lib/utils/auth.constants';
 import type { Handle } from '@sveltejs/kit';
+
+let refreshPromise: Promise<{ token: string; refreshToken: string } | null> | null = null;
 
 function logIfDev(type: 'error' | 'info', message: string, ...optionalParams: unknown[]) {
 	if (import.meta.env.DEV) {
@@ -39,51 +45,86 @@ export const handle: Handle = async ({ event, resolve }) => {
 			const refreshToken = cookies.get(REFRESH_COOKIE_NAME);
 			if (refreshToken) {
 				logIfDev('info', 'Still has refresh token, checking if valid...');
-				const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
-				const dbToken = await db
-					.selectFrom('refresh_token')
-					.selectAll()
-					.where('token_hash', '=', tokenHash)
-					.executeTakeFirst();
+				if (!refreshPromise) {
+					refreshPromise = (async () => {
+						const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+						const dbToken = await db
+							.selectFrom('refresh_token')
+							.selectAll()
+							.where('token_hash', '=', tokenHash)
+							.executeTakeFirst();
 
-				if (dbToken && new Date() <= new Date(dbToken.expires_at)) {
-					logIfDev('info', 'Refresh token found and valid, rotating token and logging in user...');
-					const user = await db
-						.selectFrom('user')
-						.selectAll()
-						.where('id', '=', dbToken.user_id)
-						.executeTakeFirst();
+						if (dbToken && new Date() <= new Date(dbToken.expires_at)) {
+							logIfDev(
+								'info',
+								'Refresh token found and valid, rotating token and logging in user...'
+							);
+							const user = await db
+								.selectFrom('user')
+								.selectAll()
+								.where('id', '=', dbToken.user_id)
+								.executeTakeFirst();
 
-					if (user) {
-						// Token rotation
-						const newSessionId = await generateAndPersistNewTokens(cookies, event.request.headers, {
-							id: user.id,
-							username: user.username,
-							email: user.email
-						});
+							if (user) {
+								let resultTokens: { token: string; refreshToken: string } | null = null;
+								await db.transaction().execute(async (trx) => {
+									// Token rotation
+									const {
+										sessionId,
+										token,
+										refreshToken: newRefreshToken
+									} = await generateAndPersistNewTokens(
+										event.request.headers,
+										{
+											id: user.id,
+											username: user.username,
+											email: user.email
+										},
+										trx
+									);
 
-						// Transfer push subscriptions from old session to new session
-						await db
-							.updateTable('user_push_subscription')
-							.set({ session_id: newSessionId })
-							.where('session_id', '=', dbToken.id)
-							.execute();
+									// Transfer push subscriptions from old session to new session
+									await trx
+										.updateTable('user_push_subscription')
+										.set({ session_id: sessionId })
+										.where('session_id', '=', dbToken.id)
+										.execute();
 
-						// Clean up old refresh token after successful rotation
-						await db.deleteFrom('refresh_token').where('id', '=', dbToken.id).execute();
-					} else {
-						logIfDev('error', 'User not found for valid refresh token, clearing cookies...');
-						cookies.delete(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
-						cookies.delete(AUTH_COOKIE_NAME, { path: AUTH_COOKIE_PATH });
-						await db.deleteFrom('refresh_token').where('id', '=', dbToken.id).execute();
-					}
+									// Clean up old refresh token after successful rotation
+									await trx.deleteFrom('refresh_token').where('id', '=', dbToken.id).execute();
+
+									resultTokens = { token, refreshToken: newRefreshToken };
+								});
+								return resultTokens;
+							} else {
+								logIfDev('error', 'User not found for valid refresh token, clearing cookies...');
+								return null;
+							}
+						} else {
+							if (dbToken) {
+								logIfDev(
+									'info',
+									'Deleting expired refresh token from database...',
+									dbToken.expires_at
+								);
+							} else {
+								logIfDev('info', 'No valid refresh token found in DB.');
+							}
+							return null;
+						}
+					})().finally(() => {
+						refreshPromise = null;
+					});
 				} else {
-					if (dbToken) {
-						logIfDev('info', 'Deleting expired refresh token from database...', dbToken.expires_at);
-						await db.deleteFrom('refresh_token').where('id', '=', dbToken.id).execute();
-					} else {
-						logIfDev('info', 'No valid refresh token found in DB.');
-					}
+					logIfDev('info', 'Refresh token check already in progress, waiting for result...');
+				}
+
+				const newTokens = await refreshPromise;
+
+				if (newTokens) {
+					// Ensure all concurrent requests get the updated cookies
+					setAuthCookies(cookies, newTokens.token, newTokens.refreshToken);
+				} else {
 					cookies.delete(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
 					cookies.delete(AUTH_COOKIE_NAME, { path: AUTH_COOKIE_PATH });
 				}
