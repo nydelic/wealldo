@@ -63,13 +63,18 @@
 					});
 					connectedSocket.onError((err) => {
 						console.error('Socket error', err);
-						errorMessage = 'Connection to server failed. Please refresh the page.';
+						// set timeout, to avoid flashing during reconnection
+						setTimeout(() => {
+							if (!storeCtx.isConnected()) {
+								errorMessage = 'Connection to server failed. Please refresh the page.';
+							}
+						}, 500);
 					});
 				}
 			});
 		} catch (error) {
 			console.error('Error initializing chores app:', error);
-			errorMessage = error instanceof Error ? error.message : 'Failed to start chores app';
+			errorMessage = 'Failed to start chores app';
 		}
 	});
 </script>
