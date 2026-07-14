@@ -69,7 +69,6 @@
 			label: 'Corkboard',
 			icon: StickyNote
 		},
-		{ path: '/(authed)/finances/[instance_id]' as const, label: 'Finances', icon: ListTodo },
 		{ path: '/(authed)/chores/[instance_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{
 			path: '/(authed)/chores/[instance_id]/leaderboard' as const,

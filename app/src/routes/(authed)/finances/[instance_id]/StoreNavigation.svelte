@@ -8,13 +8,7 @@
 	import { getSubscriptionsCtx } from '$lib/context/subscriptionsContext';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import {
-		CircleDollarSign,
-		ShoppingCart,
-		SquareCheck,
-		BellRing,
-		ArrowLeftRight
-	} from '@lucide/svelte';
+	import { CircleDollarSign, ShoppingCart, BellRing, ArrowLeftRight } from '@lucide/svelte';
 	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
 	import * as Card from '$lib/components/ui/card';
@@ -73,8 +67,7 @@
 			path: '/(authed)/finances/[instance_id]/settlements' as const,
 			label: 'Settlements',
 			icon: ArrowLeftRight
-		},
-		{ path: '/(authed)/chores/[instance_id]' as const, label: 'Back to Chores', icon: SquareCheck }
+		}
 	];
 
 	function isActive(href: string) {

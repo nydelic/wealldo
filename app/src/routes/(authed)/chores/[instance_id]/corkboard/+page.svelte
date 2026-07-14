@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -127,66 +129,84 @@
 <div class="space-y-6">
 	<Card.Root>
 		<Card.Header>
-			<Card.SectionTitle>External Links</Card.SectionTitle>
+			<Card.SectionTitle>Links</Card.SectionTitle>
 			<Card.Description>Quick access to useful tools and documents.</Card.Description>
 		</Card.Header>
 		<Card.Content class="space-y-4">
-			{#if links.length > 0}
-				<div class="flex flex-wrap gap-8 items-start">
-					{#each links as link (link.linkId)}
-						<div class="group relative flex flex-col items-center">
-							<a
-								rel="external"
-								href={link.url}
-								target="_blank"
-								class="flex flex-col items-center gap-2"
-							>
-								<div
-									class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-bold uppercase border-2 shadow-sm transition-transform group-hover:scale-105"
-									style="background-color: {link.color}20; color: {link.color}; border-color: {link.color}50;"
-								>
-									{link.title.substring(0, 2)}
-								</div>
-								<span
-									class="font-medium text-sm text-center line-clamp-2 max-w-20 leading-tight text-foreground"
-									>{link.title}</span
-								>
-							</a>
-							{#if editMode}
-								<div
-									class="absolute -top-3 -right-3 flex gap-1 transition-opacity bg-background rounded-full shadow-sm"
-								>
-									<Button
-										variant="secondary"
-										size="icon"
-										class="w-8 h-8 rounded-full"
-										onclick={(e) => {
-											e.preventDefault();
-											startEditLink(link);
-										}}
-									>
-										<Edit2 class="w-4 h-4" />
-									</Button>
-									<Button
-										variant="destructive"
-										size="icon"
-										class="w-8 h-8 rounded-full"
-										onclick={(e) => {
-											e.preventDefault();
-											deleteLink(link.linkId);
-										}}
-									>
-										<Trash2 class="w-4 h-4" />
-									</Button>
-								</div>
-							{/if}
+			<div class="flex flex-wrap gap-8 items-start">
+				<div class="group relative flex flex-col items-center">
+					<a
+						href={resolve('/(authed)/finances/[instance_id]', {
+							instance_id: page.params.instance_id as string
+						})}
+						class="flex flex-col items-center gap-2"
+					>
+						<div
+							class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-bold uppercase border-2 shadow-sm transition-transform group-hover:scale-105"
+							style="background-color: #10b98120; color: #10b981; border-color: #10b98150;"
+						>
+							FI
 						</div>
-					{/each}
+						<span
+							class="font-medium text-sm text-center line-clamp-2 max-w-20 leading-tight text-foreground"
+							>Finances</span
+						>
+					</a>
 				</div>
-			{:else if !editMode}
-				<p class="text-muted-foreground text-sm">
-					No links added yet. Click "Edit Corkboard" to add some useful links, such as a shared
-					Google Drive, a Splid group, or the local recycling center schedule.
+				{#each links as link (link.linkId)}
+					<div class="group relative flex flex-col items-center">
+						<a
+							rel="external"
+							href={link.url}
+							target="_blank"
+							class="flex flex-col items-center gap-2"
+						>
+							<div
+								class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-bold uppercase border-2 shadow-sm transition-transform group-hover:scale-105"
+								style="background-color: {link.color}20; color: {link.color}; border-color: {link.color}50;"
+							>
+								{link.title.substring(0, 2)}
+							</div>
+							<span
+								class="font-medium text-sm text-center line-clamp-2 max-w-20 leading-tight text-foreground"
+								>{link.title}</span
+							>
+						</a>
+						{#if editMode}
+							<div
+								class="absolute -top-3 -right-3 flex gap-1 transition-opacity bg-background rounded-full shadow-sm"
+							>
+								<Button
+									variant="secondary"
+									size="icon"
+									class="w-8 h-8 rounded-full"
+									onclick={(e) => {
+										e.preventDefault();
+										startEditLink(link);
+									}}
+								>
+									<Edit2 class="w-4 h-4" />
+								</Button>
+								<Button
+									variant="destructive"
+									size="icon"
+									class="w-8 h-8 rounded-full"
+									onclick={(e) => {
+										e.preventDefault();
+										deleteLink(link.linkId);
+									}}
+								>
+									<Trash2 class="w-4 h-4" />
+								</Button>
+							</div>
+						{/if}
+					</div>
+				{/each}
+			</div>
+			{#if links.length === 0 && !editMode}
+				<p class="text-muted-foreground text-sm mt-4">
+					No custom links added yet. Click "Edit Corkboard" to add some useful links, such as a
+					shared Google Drive, a Splid group, or the local recycling center schedule.
 				</p>
 			{/if}
 
