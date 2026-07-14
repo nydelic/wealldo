@@ -70,18 +70,14 @@ test.describe('Corkboard Lifecycle', () => {
 		await expect(newLink).not.toBeVisible();
 
 		// Delete Note
-		const noteDeleteButton = page
-			.locator('textarea')
-			.first()
-			.locator('..')
-			.locator('..')
-			.locator('button', { has: page.locator('.lucide-trash-2') });
-		await noteDeleteButton.click({ force: true });
-		await expect(page.locator('textarea').first()).not.toHaveValue('This is a test pinned note.');
+		const noteDeleteButton = page.locator('button', { has: page.locator('.lucide-trash-2') }).first();
+		await page.waitForTimeout(500); // ensure the button is fully rendered and actionable
+		await noteDeleteButton.click();
+		await expect(page.locator('textarea[placeholder="Empty note..."]')).toHaveCount(0);
 
 		// Verify empty states
 		await page.getByRole('button', { name: 'Done Editing' }).click();
-		await expect(page.getByText(/No links added yet/)).toBeVisible();
+		await expect(page.getByText(/No custom links added yet/)).toBeVisible();
 		await expect(page.getByText(/No notes added yet/)).toBeVisible();
 	});
 });
