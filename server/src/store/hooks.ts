@@ -94,6 +94,42 @@ export const hooks: ServerHooks<NydelicStores> = {
 								console.error('Failed to send annoy notification:', error);
 							}
 							break;
+						case 'add-expense':
+							try {
+								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
+								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
+
+								for (const [pId, player] of Object.entries(state.player)) {
+									if (pId !== userPlayerId) {
+										sendNotification(
+											player.user,
+											'💸 New Expense Added',
+											`${userName} added a new expense: "${command.data.description}" for ${command.data.amount / 100} €.`
+										);
+									}
+								}
+							} catch (error) {
+								console.error('Failed to send expense notification:', error);
+							}
+							break;
+						case 'add-shopping-item':
+							try {
+								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
+								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
+
+								for (const [pId, player] of Object.entries(state.player)) {
+									if (pId !== userPlayerId) {
+										sendNotification(
+											player.user,
+											'🛒 New Shopping List Item',
+											`${userName} added "${command.data.name}" to the shopping list.`
+										);
+									}
+								}
+							} catch (error) {
+								console.error('Failed to send shopping list notification:', error);
+							}
+							break;
 					}
 				}
 			}

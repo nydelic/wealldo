@@ -4,4 +4,4 @@
 	let { params }: PageProps = $props();
 </script>
 
-<Board storeId={params.store_id} />
+<Board storeId={params.instance_id} />

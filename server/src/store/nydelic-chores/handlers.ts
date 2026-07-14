@@ -20,6 +20,16 @@ import {
 	handleUpdateCorkboardLink,
 	handleDeleteCorkboardLink
 } from './handlers/corkboardHandlers';
+import {
+	handleAddExpense,
+	handleUpdateExpense,
+	handleDeleteExpense,
+	handleAddShoppingItem,
+	handleUpdateShoppingItem,
+	handleDeleteShoppingItem,
+	handleMarkShoppingItemBought,
+	handleSettleUp
+} from './handlers/financesHandlers';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 
 export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
@@ -41,5 +51,13 @@ export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
 	'delete-corkboard-note': handleDeleteCorkboardNote,
 	'add-corkboard-link': handleAddCorkboardLink,
 	'update-corkboard-link': handleUpdateCorkboardLink,
-	'delete-corkboard-link': handleDeleteCorkboardLink
+	'delete-corkboard-link': handleDeleteCorkboardLink,
+	'add-expense': handleAddExpense,
+	'update-expense': handleUpdateExpense,
+	'delete-expense': handleDeleteExpense,
+	'add-shopping-item': handleAddShoppingItem,
+	'update-shopping-item': handleUpdateShoppingItem,
+	'delete-shopping-item': handleDeleteShoppingItem,
+	'mark-shopping-item-bought': handleMarkShoppingItemBought,
+	'settle-up': handleSettleUp
 };

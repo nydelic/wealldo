@@ -9,15 +9,13 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import {
-		Trophy,
-		History as HistoryIcon,
-		Settings,
-		ListTodo,
+		CircleDollarSign,
+		ShoppingCart,
 		SquareCheck,
-		StickyNote
+		BellRing,
+		ArrowLeftRight
 	} from '@lucide/svelte';
 	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
-	import { BellRing } from '@lucide/svelte';
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils';
@@ -39,7 +37,7 @@
 
 	const push = useNotifications();
 	const subsCtx = getSubscriptionsCtx();
-	let bannerDismissed = $state(true); // default to true to prevent hydration mismatch, set in onMount
+	let bannerDismissed = $state(true); 
 
 	let roughTimeOfDay = $derived.by(() => {
 		const hour = new Date().getHours();
@@ -56,27 +54,23 @@
 
 	onMount(() => {
 		isTestUser = localStorage.getItem('test_user') === '1';
-
-		// Notifications Banner logic
 		push.init();
 		bannerDismissed = localStorage.getItem('notifications_banner_dismissed') === '1';
 	});
 
 	const navItems = [
-		{ path: '/(authed)/chores/[store_id]' as const, label: 'Chores', icon: SquareCheck },
+		{ path: '/(authed)/finances/[instance_id]' as const, label: 'Expenses', icon: CircleDollarSign },
 		{
-			path: '/(authed)/chores/[store_id]/corkboard' as const,
-			label: 'Corkboard',
-			icon: StickyNote
+			path: '/(authed)/finances/[instance_id]/shopping' as const,
+			label: 'Shopping',
+			icon: ShoppingCart
 		},
-		{ path: '/(authed)/chores/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{
-			path: '/(authed)/chores/[store_id]/leaderboard' as const,
-			label: 'Leaderboard',
-			icon: Trophy
+			path: '/(authed)/finances/[instance_id]/settlements' as const,
+			label: 'Settlements',
+			icon: ArrowLeftRight
 		},
-		{ path: '/(authed)/chores/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
-		{ path: '/(authed)/chores/[store_id]/settings' as const, label: 'Settings', icon: Settings }
+		{ path: '/(authed)/chores/[instance_id]' as const, label: 'Back to Chores', icon: SquareCheck }
 	];
 
 	function isActive(href: string) {
@@ -87,7 +81,7 @@
 <Sidebar.Provider>
 	<AppSidebar currentStoreId={instanceId}>
 		{#each navItems as item (item.path)}
-			{@const href = resolve(item.path, { store_id: instanceId })}
+			{@const href = resolve(item.path, { instance_id: instanceId })}
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton isActive={isActive(href)}>
 					{#snippet child({ props })}
@@ -103,7 +97,6 @@
 
 	<Sidebar.Inset>
 		<div class="flex flex-col min-h-screen pb-20 md:pb-0 bg-background w-full">
-			<!-- Mobile Top Header -->
 			<header
 				class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b p-2 px-4 flex items-center justify-between"
 			>
@@ -118,9 +111,7 @@
 				{/if}
 			</header>
 
-			<!-- Main Content Area -->
 			<main class="flex-1 flex flex-col w-full min-w-0 max-w-4xl mx-auto p-4 md:p-6 lg:p-8">
-				<!-- Desktop Trigger in Main Content -->
 				<div class="hidden md:flex mb-4 items-center gap-3">
 					<Sidebar.Trigger class="-ms-1" />
 					{#if userPlayerName}
@@ -138,14 +129,13 @@
 								Turn on Notifications
 							</Card.Title>
 							<Card.Description>
-								Never miss a chore and get annoyed by your roommates! Enable notifications to stay
-								up to date.
+								Never miss an expense! Enable notifications to stay up to date.
 							</Card.Description>
 						</Card.Header>
 						<Card.Footer class="flex gap-2">
 							<a
 								class={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-								href={resolve('/(authed)/settings')}
+								href={resolve('/(authed)/chores/[instance_id]/settings', { instance_id: instanceId })}
 							>
 								Go to Settings
 							</a>
@@ -166,13 +156,12 @@
 				{@render children()}
 			</main>
 
-			<!-- Mobile Bottom Nav -->
 			<nav
 				class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
 			>
 				<div class="flex justify-around items-center h-16">
 					{#each navItems as item (item.path)}
-						{@const href = resolve(item.path, { store_id: instanceId })}
+						{@const href = resolve(item.path, { instance_id: instanceId })}
 						{@const active = isActive(href)}
 						<a
 							{href}

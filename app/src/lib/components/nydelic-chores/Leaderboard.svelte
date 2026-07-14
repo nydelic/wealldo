@@ -21,8 +21,8 @@
 
 	onMount(async () => {
 		try {
-			if (page.params.store_id) {
-				notifiableUsers = await getNotifiableUsers({ storeId: page.params.store_id });
+			if (page.params.instance_id) {
+				notifiableUsers = await getNotifiableUsers({ storeId: page.params.instance_id });
 			}
 		} catch (e) {
 			console.error('Failed to fetch notifiable users', e);

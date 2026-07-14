@@ -35,8 +35,8 @@
 				<Card.Content>
 					<a
 						class={cn(buttonVariants({ variant: 'default', size: 'default' }))}
-						href={resolve('/(authed)/chores/[store_id]/settings', {
-							store_id: storeId
+						href={resolve('/(authed)/chores/[instance_id]/settings', {
+							instance_id: storeId
 						})}
 						data-testid="go-to-settings"
 					>

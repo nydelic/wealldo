@@ -37,6 +37,17 @@ async function migrateNydelicChoresStore(
 		changed = true;
 	}
 
+	if (state.version === 1) {
+		console.log(`Migrating nydelic-chores store "${id}" to version 2`);
+		state.finances = {
+			expenses: [],
+			shoppingList: [],
+			settlements: []
+		};
+		state.version = 2;
+		changed = true;
+	}
+
 	if (changed) {
 		// Write migrated data back to db
 		await db

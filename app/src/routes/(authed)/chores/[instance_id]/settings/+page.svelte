@@ -51,7 +51,7 @@
 </script>
 
 <svelte:boundary>
-	{@const data = await getSettings({ storeId: page.params.store_id as string })}
+	{@const data = await getSettings({ storeId: page.params.instance_id as string })}
 	{#snippet pending()}
 		<div class="flex justify-center p-12">
 			<Spinner />
@@ -95,7 +95,7 @@
 			<Card.Content>
 				<form {...updateProjectName}>
 					<Field.Group class="flex flex-row gap-3">
-						<input type="hidden" name="storeId" value={page.params.store_id} />
+						<input type="hidden" name="storeId" value={page.params.instance_id} />
 						<Field.Field class="flex-1">
 							<Input
 								type="text"
@@ -145,7 +145,7 @@
 
 				<form {...generateInvite} id="invite-form">
 					<Field.Group>
-						<input type="hidden" name="storeId" value={page.params.store_id} />
+						<input type="hidden" name="storeId" value={page.params.instance_id} />
 						<Field.Field>
 							{#if data.inviteToken}
 								<Button

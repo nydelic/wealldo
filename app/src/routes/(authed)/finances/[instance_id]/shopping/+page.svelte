@@ -1,0 +1,143 @@
+<script lang="ts">
+	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
+	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
+	import * as Card from '$lib/components/ui/card';
+	import { Button } from '$lib/components/ui/button';
+	import * as Dialog from '$lib/components/ui/dialog';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
+	import { ShoppingCart, Plus, Check, Trash2 } from '@lucide/svelte';
+	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
+
+	const storeCtx = getStoreCtx();
+
+	let storeState = $derived(storeCtx.obfuscatedState());
+	let items = $derived(
+		(storeState.finances?.shoppingList || []).filter((i) => i.status === 'needed')
+	);
+
+	let userPlayerId = $derived(getPlayerIdFromUser(storeCtx.meta().userId, storeState));
+
+	let newItemName = $state('');
+
+	// Mark as Bought State
+	let showBoughtDialog = $state(false);
+	let boughtItemId = $state<string | null>(null);
+	let boughtItemName = $state('');
+	let boughtAmount = $state('');
+
+	function handleAddItem(e: Event) {
+		e.preventDefault();
+		if (!newItemName.trim()) return;
+
+		emitChoreMove(storeCtx, {
+			id: 'add-shopping-item',
+			data: {
+				name: newItemName.trim(),
+				addedById: userPlayerId as string
+			}
+		});
+
+		newItemName = '';
+	}
+
+	function handleDeleteItem(itemId: string) {
+		emitChoreMove(storeCtx, { id: 'delete-shopping-item', data: { itemId } });
+	}
+
+	function openBoughtDialog(id: string, name: string) {
+		boughtItemId = id;
+		boughtItemName = name;
+		boughtAmount = '';
+		showBoughtDialog = true;
+	}
+
+	function handleMarkBought(e: Event) {
+		e.preventDefault();
+		if (!boughtItemId) return;
+		
+		const amountCents = Math.round(parseFloat(boughtAmount) * 100);
+		if (isNaN(amountCents) || amountCents <= 0) return;
+
+		emitChoreMove(storeCtx, {
+			id: 'mark-shopping-item-bought',
+			data: {
+				itemId: boughtItemId,
+				amount: amountCents,
+				payeeId: userPlayerId as string
+			}
+		});
+
+		showBoughtDialog = false;
+		boughtItemId = null;
+	}
+</script>
+
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+	<h1 class="text-3xl font-bold tracking-tight">Shopping List</h1>
+</div>
+
+<Card.Root class="mb-6">
+	<Card.Content class="p-4">
+		<form onsubmit={handleAddItem} class="flex gap-2">
+			<Input bind:value={newItemName} placeholder="Add a new item..." required />
+			<Button type="submit">
+				<Plus class="w-4 h-4 mr-2" /> Add
+			</Button>
+		</form>
+	</Card.Content>
+</Card.Root>
+
+{#if items.length === 0}
+	<div class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed">
+		<ShoppingCart class="w-12 h-12 mb-4 opacity-50" />
+		<h3 class="text-lg font-medium">Your shopping list is empty</h3>
+		<p class="text-sm">Need something? Add it above.</p>
+	</div>
+{:else}
+	<div class="grid gap-2">
+		{#each items as item (item.id)}
+			<div class="flex items-center justify-between p-3 border rounded-md bg-card">
+				<div class="flex items-center gap-3">
+					<button 
+						class="w-5 h-5 rounded border flex items-center justify-center hover:bg-muted"
+						aria-label="Mark as bought"
+						onclick={() => openBoughtDialog(item.id, item.name)}
+					>
+					</button>
+					<div class="flex flex-col">
+						<Label class="text-base font-medium cursor-pointer" onclick={() => openBoughtDialog(item.id, item.name)}>
+							{item.name}
+						</Label>
+						<span class="text-xs text-muted-foreground">
+							Added by {getPlayerDisplayName(item.addedById, storeState)}
+						</span>
+					</div>
+				</div>
+				<Button variant="ghost" size="icon" class="text-muted-foreground hover:text-destructive" onclick={() => handleDeleteItem(item.id)}>
+					<Trash2 class="w-4 h-4" />
+				</Button>
+			</div>
+		{/each}
+	</div>
+{/if}
+
+<Dialog.Root bind:open={showBoughtDialog}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Mark "{boughtItemName}" as Bought</Dialog.Title>
+			<Dialog.Description>How much did it cost? This will create a new shared expense.</Dialog.Description>
+		</Dialog.Header>
+		<form onsubmit={handleMarkBought} class="grid gap-4 py-4">
+			<div class="grid gap-2">
+				<Label for="amount">Amount</Label>
+				<Input id="amount" type="number" step="0.01" min="0.01" bind:value={boughtAmount} placeholder="0.00" required />
+			</div>
+			<Dialog.Footer>
+				<Button type="button" variant="outline" onclick={() => (showBoughtDialog = false)}>Cancel</Button>
+				<Button type="submit">Mark as Bought</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>
