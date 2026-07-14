@@ -157,6 +157,7 @@
 								variant="ghost"
 								size="icon"
 								class="h-8 w-8 text-muted-foreground hover:text-destructive"
+								aria-label="Delete expense"
 								onclick={() => handleDeleteExpense(expense.id)}
 							>
 								<Trash2 class="w-4 h-4" />

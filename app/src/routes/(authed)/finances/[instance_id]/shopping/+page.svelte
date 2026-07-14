@@ -124,6 +124,7 @@
 					variant="ghost"
 					size="icon"
 					class="text-muted-foreground hover:text-destructive"
+					aria-label="Delete item"
 					onclick={() => handleDeleteItem(item.id)}
 				>
 					<Trash2 class="w-4 h-4" />
