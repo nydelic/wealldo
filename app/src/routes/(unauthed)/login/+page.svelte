@@ -6,6 +6,26 @@
 	import * as Field from '$lib/components/ui/field';
 	import * as Card from '$lib/components/ui/card';
 	import { Separator } from '$lib/components/ui/separator';
+	import { onMount } from 'svelte';
+	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
+
+	const push = useNotifications();
+
+	let pushEndpoint = $state('');
+	let pushP256dh = $state('');
+	let pushAuth = $state('');
+
+	onMount(async () => {
+		await push.init();
+		if (push.isSubscribed && push.subscription) {
+			const raw = push.subscription.toJSON();
+			if (raw) {
+				pushEndpoint = raw.endpoint || '';
+				pushP256dh = raw.keys?.p256dh || '';
+				pushAuth = raw.keys?.auth || '';
+			}
+		}
+	});
 </script>
 
 <div class="flex items-center justify-center min-h-screen p-4">
@@ -15,6 +35,9 @@
 			<Card.Description>Enter your credentials to access your chores.</Card.Description>
 		</Card.Header>
 		<form {...login}>
+			<input type="hidden" name="pushEndpoint" value={pushEndpoint} />
+			<input type="hidden" name="pushP256dh" value={pushP256dh} />
+			<input type="hidden" name="pushAuth" value={pushAuth} />
 			<Field.Group>
 				<Card.Content class="space-y-4">
 					<Field.Field>

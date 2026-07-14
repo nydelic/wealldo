@@ -11,9 +11,12 @@ import { generateAndPersistNewTokens, setAuthCookies } from '$lib/utils/auth.ser
 export const login = form(
 	z.object({
 		usernameEmail: z.string().min(1, 'Username or email is required'),
-		password: z.string().min(1, 'Password is required')
+		password: z.string().min(1, 'Password is required'),
+		pushEndpoint: z.string().optional(),
+		pushP256dh: z.string().optional(),
+		pushAuth: z.string().optional()
 	}),
-	async ({ usernameEmail, password }, issue) => {
+	async ({ usernameEmail, password, pushEndpoint, pushP256dh, pushAuth }, issue) => {
 		const { request, cookies } = getRequestEvent();
 		const isEmail = validator.isEmail(usernameEmail);
 
@@ -43,12 +46,35 @@ export const login = form(
 			invalid(issue.password('Incorrect password'));
 		}
 
-		const { token, refreshToken } = await generateAndPersistNewTokens(request.headers, {
+		const { sessionId, token, refreshToken } = await generateAndPersistNewTokens(request.headers, {
 			id: foundUser.id,
 			username: foundUser.username,
 			email: foundUser.email
 		});
 		setAuthCookies(cookies, token, refreshToken);
+
+		if (pushEndpoint && pushP256dh && pushAuth) {
+			const subscriptionString = JSON.stringify({
+				endpoint: pushEndpoint,
+				keys: {
+					p256dh: pushP256dh,
+					auth: pushAuth
+				}
+			});
+			await db
+				.insertInto('user_push_subscription')
+				.values({
+					user_id: foundUser.id,
+					session_id: sessionId,
+					subscription_json: subscriptionString
+				})
+				.onConflict((oc) =>
+					oc.constraint('user_subscription_unique').doUpdateSet({
+						session_id: sessionId
+					})
+				)
+				.execute();
+		}
 
 		redirect(303, resolve('/'));
 	}
