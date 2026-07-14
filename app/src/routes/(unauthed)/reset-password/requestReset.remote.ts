@@ -1,7 +1,7 @@
 import { db } from '$lib/database/db.server';
 import crypto from 'crypto';
 import { form, getRequestEvent } from '$app/server';
-import z from 'zod';
+import { z } from 'zod';
 import { sendPasswordResetEmail } from '$lib/server/mailer';
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';

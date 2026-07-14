@@ -4,7 +4,7 @@ import PasswordValidator from 'password-validator';
 import { invalid, redirect } from '@sveltejs/kit';
 import { db } from '$lib/database/db.server';
 import { form } from '$app/server';
-import z from 'zod';
+import { z } from 'zod';
 import { resolve } from '$app/paths';
 
 // Create a schema

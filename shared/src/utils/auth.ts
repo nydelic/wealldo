@@ -1,4 +1,4 @@
-import z from 'zod';
+import { z } from 'zod';
 import jwt from 'jsonwebtoken';
 import type { DBClient } from '$shared/database/createDb';
 

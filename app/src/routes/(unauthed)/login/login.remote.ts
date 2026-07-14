@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken';
 import { invalid, redirect } from '@sveltejs/kit';
 import { JWT_SECRET } from '$env/static/private';
 import { form, getRequestEvent } from '$app/server';
-import z from 'zod';
+import { z } from 'zod';
 import crypto from 'node:crypto';
 import {
 	AUTH_COOKIE_AGE_SECONDS,

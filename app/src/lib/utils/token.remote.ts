@@ -3,10 +3,11 @@ import { validateCookieToken } from '$lib/utils/auth.server';
 import { error } from '@sveltejs/kit';
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '$env/static/private';
+import { z } from 'zod';
 
 const SHORT_LIVED_TOKEN_EXPIRY_SECONDS = 15;
 
-export const getShortLivedToken = query(async () => {
+export const getShortLivedToken = query(z.number(), async () => {
 	const { cookies } = getRequestEvent();
 	const isLoggedIn = await validateCookieToken(cookies);
 	if (!isLoggedIn) {

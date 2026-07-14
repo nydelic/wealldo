@@ -36,7 +36,8 @@
 				retryCount: 5,
 				serverOrigin: PUBLIC_NUFS_SOCKET_URL,
 				buildConnectionQuery: async () => {
-					const { token } = await getShortLivedToken();
+					// cache busting query param to ensure we get a fresh token each time we connect
+					const { token } = await getShortLivedToken(new Date().getTime());
 					return { token };
 				},
 				onReject: () => {

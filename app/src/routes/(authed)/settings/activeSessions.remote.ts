@@ -1,6 +1,6 @@
 import { form, getRequestEvent, query } from '$app/server';
 import { db } from '$lib/database/db.server';
-import z from 'zod';
+import { z } from 'zod';
 import { error } from '@sveltejs/kit';
 import { validateCookieToken } from '$lib/utils/auth.server';
 import crypto from 'node:crypto';

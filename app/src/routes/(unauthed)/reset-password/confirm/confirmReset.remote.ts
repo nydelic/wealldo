@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { db } from '$lib/database/db.server';
 import { form } from '$app/server';
 import { invalid, redirect } from '@sveltejs/kit';
-import z from 'zod';
+import { z } from 'zod';
 import { resolve } from '$app/paths';
 
 export const confirmReset = form(
