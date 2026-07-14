@@ -2,7 +2,7 @@
 	import { getUserCtx } from '$lib/context/userContext';
 	import type { LayoutProps } from './$types';
 
-	import StoreContext from './StoreContext.svelte';
+	import StoreContext from '$lib/components/nydelic-chores/StoreContext.svelte';
 	import StoreNavigation from './StoreNavigation.svelte';
 
 	let { children, params }: LayoutProps = $props();
@@ -11,11 +11,11 @@
 </script>
 
 <svelte:head>
-	<title>Just Chores</title>
+	<title>Finances</title>
 </svelte:head>
 
-<StoreContext userId={user.id} instanceId={params.store_id}>
-	<StoreNavigation instanceId={params.store_id}>
+<StoreContext userId={user.id} instanceId={params.instance_id}>
+	<StoreNavigation instanceId={params.instance_id}>
 		{@render children()}
 	</StoreNavigation>
 </StoreContext>

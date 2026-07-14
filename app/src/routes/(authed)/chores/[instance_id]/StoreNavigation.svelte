@@ -63,20 +63,24 @@
 	});
 
 	const navItems = [
-		{ path: '/(authed)/chores/[store_id]' as const, label: 'Chores', icon: SquareCheck },
+		{ path: '/(authed)/chores/[instance_id]' as const, label: 'Chores', icon: SquareCheck },
 		{
-			path: '/(authed)/chores/[store_id]/corkboard' as const,
+			path: '/(authed)/chores/[instance_id]/corkboard' as const,
 			label: 'Corkboard',
 			icon: StickyNote
 		},
-		{ path: '/(authed)/chores/[store_id]/manage' as const, label: 'Manage', icon: ListTodo },
+		{ path: '/(authed)/chores/[instance_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{
-			path: '/(authed)/chores/[store_id]/leaderboard' as const,
+			path: '/(authed)/chores/[instance_id]/leaderboard' as const,
 			label: 'Leaderboard',
 			icon: Trophy
 		},
-		{ path: '/(authed)/chores/[store_id]/history' as const, label: 'History', icon: HistoryIcon },
-		{ path: '/(authed)/chores/[store_id]/settings' as const, label: 'Settings', icon: Settings }
+		{
+			path: '/(authed)/chores/[instance_id]/history' as const,
+			label: 'History',
+			icon: HistoryIcon
+		},
+		{ path: '/(authed)/chores/[instance_id]/settings' as const, label: 'Settings', icon: Settings }
 	];
 
 	function isActive(href: string) {
@@ -87,7 +91,7 @@
 <Sidebar.Provider>
 	<AppSidebar currentStoreId={instanceId}>
 		{#each navItems as item (item.path)}
-			{@const href = resolve(item.path, { store_id: instanceId })}
+			{@const href = resolve(item.path, { instance_id: instanceId })}
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton isActive={isActive(href)}>
 					{#snippet child({ props })}
@@ -172,7 +176,7 @@
 			>
 				<div class="flex justify-around items-center h-16">
 					{#each navItems as item (item.path)}
-						{@const href = resolve(item.path, { store_id: instanceId })}
+						{@const href = resolve(item.path, { instance_id: instanceId })}
 						{@const active = isActive(href)}
 						<a
 							{href}

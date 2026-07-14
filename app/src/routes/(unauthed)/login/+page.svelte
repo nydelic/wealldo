@@ -8,6 +8,7 @@
 	import { Separator } from '$lib/components/ui/separator';
 	import { onMount } from 'svelte';
 	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
+	import { TEST_USERS } from '$shared/testing/mockUsers';
 
 	const push = useNotifications();
 
@@ -85,17 +86,11 @@
 					</div>
 
 					{#if import.meta.env.DEV}
-						{@const dummyUsers = [
-							{ username: 'playwright_user_1', password: '4%P&3wvcN9@b&#Mq' },
-							{ username: 'playwright_user_2', password: 'zPGPC!Zm$tV&wx2#' },
-							{ username: 'playwright_user_3', password: '6pEks!EW$9alSQ8o' },
-							{ username: 'playwright_user_4', password: 'sM9L*mZ8LVMXoh7I' }
-						]}
 						<Separator class="my-4" />
 						<div class="w-full">
 							<p class="text-xs text-muted-foreground mb-3 text-center">Dummy users for testing:</p>
 							<div class="flex flex-col gap-2">
-								{#each dummyUsers as user (user.username)}
+								{#each Object.values(TEST_USERS) as user (user.id)}
 									<Button
 										variant="outline"
 										size="sm"

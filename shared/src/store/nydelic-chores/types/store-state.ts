@@ -4,13 +4,16 @@ import type { HistoryEvent } from './history';
 import type { Player } from './player';
 import type { CorkboardLink } from './corkboard-link';
 import type { CorkboardNote } from './corkboard-note';
+import type { Expense } from './finances/expense';
+import type { ShoppingListItem } from './finances/shopping-list-item';
+import type { Settlement } from './finances/settlement';
 
 /**
  * Authoritative server-side state for a `nydelic-chores` household.
  */
 export interface StoreState {
 	/** Version for tracking migrations. */
-	version: 1;
+	version: 2;
 	/** All chore definitions indexed by `choreId`. */
 	choreDefinitions: {
 		[ChoreId in string]: ChoreDefinition;
@@ -33,4 +36,11 @@ export interface StoreState {
 	corkboardLinks?: {
 		[LinkId in string]: CorkboardLink;
 	};
+	/** Finances state for tracking shared expenses and shopping lists. */
+	finances: {
+		expenses: Expense[];
+		shoppingList: ShoppingListItem[];
+		settlements: Settlement[];
+	};
 }
+

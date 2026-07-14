@@ -50,7 +50,7 @@
 	{/snippet}
 	{#if activeStores.length > 0}
 		<Redirector
-			href={resolve('/(authed)/chores/[store_id]', { store_id: activeStores[0].storeId })}
+			href={resolve('/(authed)/chores/[instance_id]', { instance_id: activeStores[0].storeId })}
 		/>
 	{:else}
 		<div class="container mx-auto py-10 px-4 min-h-[80vh] flex flex-col justify-center">

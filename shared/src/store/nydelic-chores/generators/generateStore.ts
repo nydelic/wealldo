@@ -16,11 +16,16 @@ export function generateStore(users: { userId: string }[]): {
 	return {
 		type: 'nydelic-chores',
 		initial: {
-			version: 1,
+			version: 2,
 			choreDefinitions: {},
 			choreLists: {},
 			history: [],
-			player: playerMap
+			player: playerMap,
+			finances: {
+				expenses: [],
+				shoppingList: [],
+				settlements: []
+			}
 		},
 		events: []
 	};

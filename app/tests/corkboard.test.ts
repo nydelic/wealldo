@@ -1,17 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { UserPage } from './pages/UserPage';
-import { STORAGE_STATE_U1 } from '../playwright.config';
 
 test.describe('Corkboard Lifecycle', () => {
 	let userPage: UserPage;
 
 	test.beforeEach(async ({ browser }) => {
-		userPage = await UserPage.createAndRestore(browser, STORAGE_STATE_U1);
-		const page = userPage.page;
-		await page.goto('/');
-
-		// Verify we are redirected to the project store automatically
-		await expect(page).toHaveURL(/\/([a-f0-9-]{36})/);
+		const page = await browser.newPage();
+		userPage = new UserPage(page);
+		// Each test logs in individually now
+		await userPage.login('user1');
+		await userPage.gotoStore('store1');
 	});
 
 	test.afterEach(async () => {
@@ -71,17 +69,15 @@ test.describe('Corkboard Lifecycle', () => {
 
 		// Delete Note
 		const noteDeleteButton = page
-			.locator('textarea')
-			.first()
-			.locator('..')
-			.locator('..')
-			.locator('button', { has: page.locator('.lucide-trash-2') });
-		await noteDeleteButton.click({ force: true });
-		await expect(page.locator('textarea').first()).not.toHaveValue('This is a test pinned note.');
+			.locator('button', { has: page.locator('.lucide-trash-2') })
+			.first();
+		await page.waitForTimeout(500); // ensure the button is fully rendered and actionable
+		await noteDeleteButton.click();
+		await expect(page.locator('textarea[placeholder="Empty note..."]')).toHaveCount(0);
 
 		// Verify empty states
 		await page.getByRole('button', { name: 'Done Editing' }).click();
-		await expect(page.getByText(/No links added yet/)).toBeVisible();
+		await expect(page.getByText(/No custom links added yet/)).toBeVisible();
 		await expect(page.getByText(/No notes added yet/)).toBeVisible();
 	});
 });

@@ -155,4 +155,86 @@ export interface StoreCommandMap {
 			linkId: string;
 		};
 	};
+
+	// --- Finances Commands ---
+
+	/** Add a new expense. */
+	'add-expense': {
+		data: {
+			description: string;
+			amount: number;
+			payeeId: string;
+			beneficiaryIds: string[];
+			date?: number;
+		};
+		result: {
+			expenseId: string;
+		};
+	};
+	/** Update an existing expense. */
+	'update-expense': {
+		data: {
+			expenseId: string;
+			patch: {
+				description?: string;
+				amount?: number;
+				payeeId?: string;
+				beneficiaryIds?: string[];
+				date?: number;
+			};
+		};
+	};
+	/** Delete an expense. */
+	'delete-expense': {
+		data: {
+			expenseId: string;
+		};
+	};
+
+	/** Add a new shopping list item. */
+	'add-shopping-item': {
+		data: {
+			name: string;
+			addedById: string;
+		};
+		result: {
+			itemId: string;
+		};
+	};
+	/** Update a shopping list item. */
+	'update-shopping-item': {
+		data: {
+			itemId: string;
+			patch: {
+				name?: string;
+				status?: 'needed' | 'bought';
+				linkedExpenseId?: string;
+			};
+		};
+	};
+	/** Delete a shopping list item. */
+	'delete-shopping-item': {
+		data: {
+			itemId: string;
+		};
+	};
+	/** Mark a shopping list item as bought and generate an expense. */
+	'mark-shopping-item-bought': {
+		data: {
+			itemId: string;
+			amount: number;
+			payeeId: string;
+			beneficiaryIds: string[];
+		};
+		result: {
+			expenseId: string;
+		};
+	};
+	/** Settle up debts and clear active expenses. */
+	'settle-up': {
+		data: {};
+		result: {
+			transactions: import('./finances/settlement').SettlementTransaction[];
+		};
+	};
 }

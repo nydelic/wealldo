@@ -44,5 +44,5 @@ export const processInvite = query(z.object({ token: z.string() }), async ({ tok
 			.execute();
 	}
 
-	throw redirect(302, resolve('/(authed)/chores/[store_id]', { store_id: store.id }));
+	throw redirect(302, resolve('/(authed)/chores/[instance_id]', { instance_id: store.id }));
 });

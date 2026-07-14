@@ -100,7 +100,7 @@
 					{#each activeStores as store (store.storeId)}
 						<DropdownMenu.Item
 							onSelect={() =>
-								goto(resolve('/(authed)/chores/[store_id]', { store_id: store.storeId }))}
+								goto(resolve('/(authed)/chores/[instance_id]', { instance_id: store.storeId }))}
 						>
 							{store.name || store.storeId}
 							{#if store.storeId === currentStoreId}
