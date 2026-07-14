@@ -70,7 +70,9 @@ test.describe('Corkboard Lifecycle', () => {
 		await expect(newLink).not.toBeVisible();
 
 		// Delete Note
-		const noteDeleteButton = page.locator('button', { has: page.locator('.lucide-trash-2') }).first();
+		const noteDeleteButton = page
+			.locator('button', { has: page.locator('.lucide-trash-2') })
+			.first();
 		await page.waitForTimeout(500); // ensure the button is fully rendered and actionable
 		await noteDeleteButton.click();
 		await expect(page.locator('textarea[placeholder="Empty note..."]')).toHaveCount(0);

@@ -1,9 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Browser } from '@playwright/test';
 import { UserPage } from './pages/UserPage';
 import { STORAGE_STATE_U1, STORAGE_STATE_U3, STORAGE_STATE_U4 } from '../playwright.config';
 
 test.describe('Finances Features', () => {
-	async function setupTest(browser: any, storageState: string) {
+	async function setupTest(browser: Browser, storageState: string) {
 		const userPage = await UserPage.createAndRestore(browser, storageState);
 		const page = userPage.page;
 		await page.goto('/');
@@ -16,8 +16,9 @@ test.describe('Finances Features', () => {
 		const userPage = await setupTest(browser, STORAGE_STATE_U1);
 		const page = userPage.page;
 
-		// Navigate to Finances
-		await page.getByRole('link', { name: 'Finances', exact: true }).click();
+		// Navigate to Finances via Corkboard
+		await page.getByRole('link', { name: 'Corkboard', exact: true }).click();
+		await page.getByRole('link', { name: /Finances/i }).click();
 		await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
 
 		// Add an expense
@@ -47,8 +48,9 @@ test.describe('Finances Features', () => {
 		const userPage = await setupTest(browser, STORAGE_STATE_U3);
 		const page = userPage.page;
 
-		// Navigate to Shopping List
-		await page.getByRole('link', { name: 'Finances', exact: true }).click();
+		// Navigate to Shopping List via Corkboard
+		await page.getByRole('link', { name: 'Corkboard', exact: true }).click();
+		await page.getByRole('link', { name: /Finances/i }).click();
 		await page.getByRole('link', { name: 'Shopping', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Shopping List', exact: true })).toBeVisible();
 
@@ -81,8 +83,9 @@ test.describe('Finances Features', () => {
 		const userPage = await setupTest(browser, STORAGE_STATE_U4);
 		const page = userPage.page;
 
-		// Navigate to Finances
-		await page.getByRole('link', { name: 'Finances', exact: true }).click();
+		// Navigate to Finances via Corkboard
+		await page.getByRole('link', { name: 'Corkboard', exact: true }).click();
+		await page.getByRole('link', { name: /Finances/i }).click();
 		await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
 
 		// Add a test expense to ensure there is something to settle

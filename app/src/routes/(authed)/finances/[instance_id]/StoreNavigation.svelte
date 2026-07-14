@@ -8,7 +8,13 @@
 	import { getSubscriptionsCtx } from '$lib/context/subscriptionsContext';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { CircleDollarSign, ShoppingCart, BellRing, ArrowLeftRight } from '@lucide/svelte';
+	import {
+		CircleDollarSign,
+		ShoppingCart,
+		BellRing,
+		ArrowLeftRight,
+		ArrowLeft
+	} from '@lucide/svelte';
 	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
 	import * as Card from '$lib/components/ui/card';
@@ -97,7 +103,13 @@
 			<header
 				class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b p-2 px-4 flex items-center justify-between"
 			>
-				<div class="flex-1 min-w-0 mr-2 -ml-2">
+				<a
+					href={resolve('/(authed)/chores/[instance_id]', { instance_id: instanceId })}
+					class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'mr-2 shrink-0')}
+				>
+					<ArrowLeft class="w-5 h-5" />
+				</a>
+				<div class="flex-1 min-w-0 mr-2">
 					<ProjectSwitcher currentStoreId={instanceId} isMobile={true} />
 				</div>
 				{#if PUBLIC_VAPID_KEY !== 'disabled'}
@@ -111,8 +123,14 @@
 			<main class="flex-1 flex flex-col w-full min-w-0 max-w-4xl mx-auto p-4 md:p-6 lg:p-8">
 				<div class="hidden md:flex mb-4 items-center gap-3">
 					<Sidebar.Trigger class="-ms-1" />
+					<a
+						href={resolve('/(authed)/chores/[instance_id]', { instance_id: instanceId })}
+						class={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2')}
+					>
+						<ArrowLeft class="w-4 h-4" /> Back to Chores
+					</a>
 					{#if userPlayerName}
-						<span class="text-sm uppercase text-primary font-bold truncate">
+						<span class="text-sm uppercase text-primary font-bold truncate ml-auto">
 							Good {roughTimeOfDay}, {userPlayerName}!
 						</span>
 					{/if}
