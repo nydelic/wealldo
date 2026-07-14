@@ -37,7 +37,7 @@
 
 	const push = useNotifications();
 	const subsCtx = getSubscriptionsCtx();
-	let bannerDismissed = $state(true); 
+	let bannerDismissed = $state(true);
 
 	let roughTimeOfDay = $derived.by(() => {
 		const hour = new Date().getHours();
@@ -59,7 +59,11 @@
 	});
 
 	const navItems = [
-		{ path: '/(authed)/finances/[instance_id]' as const, label: 'Expenses', icon: CircleDollarSign },
+		{
+			path: '/(authed)/finances/[instance_id]' as const,
+			label: 'Expenses',
+			icon: CircleDollarSign
+		},
 		{
 			path: '/(authed)/finances/[instance_id]/shopping' as const,
 			label: 'Shopping',
@@ -135,7 +139,9 @@
 						<Card.Footer class="flex gap-2">
 							<a
 								class={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-								href={resolve('/(authed)/chores/[instance_id]/settings', { instance_id: instanceId })}
+								href={resolve('/(authed)/chores/[instance_id]/settings', {
+									instance_id: instanceId
+								})}
 							>
 								Go to Settings
 							</a>

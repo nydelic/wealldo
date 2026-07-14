@@ -14,7 +14,9 @@
 
 	let storeState = $derived(storeCtx.obfuscatedState());
 	let expenses = $derived(
-		(storeState.finances?.expenses || []).filter((e) => !e.settlementId).sort((a, b) => b.date - a.date)
+		(storeState.finances?.expenses || [])
+			.filter((e) => !e.settlementId)
+			.sort((a, b) => b.date - a.date)
 	);
 
 	let userPlayerId = $derived(getPlayerIdFromUser(storeCtx.meta().userId, storeState));
@@ -60,7 +62,7 @@
 		// Wait, I put calculateSettlement in server/src/store/nydelic-chores/aggregators/calculateSettlement.ts.
 		// That means I can't import it in the app easily if it's restricted to server.
 		// I'll just rely on the server action and let the user see the result, or do a quick calculation here.
-		
+
 		// For now, I'll calculate it inline to preview.
 		const balances: Record<string, number> = {};
 		const allPlayerIds = Object.keys(storeState.player);
@@ -86,7 +88,8 @@
 		creditors.sort((a, b) => b.amount - a.amount);
 
 		const txs: { fromPlayerId: string; toPlayerId: string; amount: number }[] = [];
-		let i = 0, j = 0;
+		let i = 0,
+			j = 0;
 		while (i < debtors.length && j < creditors.length) {
 			const debtor = debtors[i];
 			const creditor = creditors[j];
@@ -126,7 +129,9 @@
 </div>
 
 {#if expenses.length === 0}
-	<div class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed">
+	<div
+		class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed"
+	>
 		<CircleDollarSign class="w-12 h-12 mb-4 opacity-50" />
 		<h3 class="text-lg font-medium">No active expenses</h3>
 		<p class="text-sm">You're all settled up! Add an expense to get started.</p>
@@ -139,13 +144,21 @@
 					<div class="flex flex-col">
 						<Card.Title class="text-lg">{expense.description}</Card.Title>
 						<Card.Description class="text-sm">
-							Paid by <span class="font-medium text-foreground">{getPlayerDisplayName(expense.payeeId, storeState)}</span> on {new Date(expense.date).toLocaleDateString()}
+							Paid by <span class="font-medium text-foreground"
+								>{getPlayerDisplayName(expense.payeeId, storeState)}</span
+							>
+							on {new Date(expense.date).toLocaleDateString()}
 						</Card.Description>
 					</div>
 					<div class="flex items-center gap-4">
 						<span class="text-xl font-bold">{formatMoney(expense.amount)}</span>
 						{#if expense.payeeId === userPlayerId}
-							<Button variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-destructive" onclick={() => handleDeleteExpense(expense.id)}>
+							<Button
+								variant="ghost"
+								size="icon"
+								class="h-8 w-8 text-muted-foreground hover:text-destructive"
+								onclick={() => handleDeleteExpense(expense.id)}
+							>
 								<Trash2 class="w-4 h-4" />
 							</Button>
 						{/if}
@@ -169,10 +182,20 @@
 			</div>
 			<div class="grid gap-2">
 				<Label for="amount">Amount</Label>
-				<Input id="amount" type="number" step="0.01" min="0.01" bind:value={newExpenseAmount} placeholder="0.00" required />
+				<Input
+					id="amount"
+					type="number"
+					step="0.01"
+					min="0.01"
+					bind:value={newExpenseAmount}
+					placeholder="0.00"
+					required
+				/>
 			</div>
 			<Dialog.Footer>
-				<Button type="button" variant="outline" onclick={() => (showAddDialog = false)}>Cancel</Button>
+				<Button type="button" variant="outline" onclick={() => (showAddDialog = false)}
+					>Cancel</Button
+				>
 				<Button type="submit">Add Expense</Button>
 			</Dialog.Footer>
 		</form>
@@ -183,14 +206,16 @@
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Settle Up</Dialog.Title>
-			<Dialog.Description>Here is the simplest way to settle all active expenses.</Dialog.Description>
+			<Dialog.Description
+				>Here is the simplest way to settle all active expenses.</Dialog.Description
+			>
 		</Dialog.Header>
 		<div class="py-4">
 			{#if settlementTransactions.length === 0}
 				<p class="text-center text-muted-foreground">Everyone is already settled up!</p>
 			{:else}
 				<div class="grid gap-3">
-					{#each settlementTransactions as tx}
+					{#each settlementTransactions as tx (tx.fromPlayerId + tx.toPlayerId)}
 						<div class="flex items-center justify-between p-3 border rounded-md">
 							<div class="flex items-center gap-2">
 								<span class="font-medium">{getPlayerDisplayName(tx.fromPlayerId, storeState)}</span>
@@ -204,7 +229,9 @@
 			{/if}
 		</div>
 		<Dialog.Footer>
-			<Button type="button" variant="outline" onclick={() => (showSettleDialog = false)}>Cancel</Button>
+			<Button type="button" variant="outline" onclick={() => (showSettleDialog = false)}
+				>Cancel</Button
+			>
 			<Button type="button" onclick={handleConfirmSettle}>Mark as Settled</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

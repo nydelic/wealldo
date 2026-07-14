@@ -7,7 +7,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { ShoppingCart, Plus, Check, Trash2 } from '@lucide/svelte';
+	import { ShoppingCart, Plus, Trash2 } from '@lucide/svelte';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
 
 	const storeCtx = getStoreCtx();
@@ -56,7 +56,7 @@
 	function handleMarkBought(e: Event) {
 		e.preventDefault();
 		if (!boughtItemId) return;
-		
+
 		const amountCents = Math.round(parseFloat(boughtAmount) * 100);
 		if (isNaN(amountCents) || amountCents <= 0) return;
 
@@ -90,7 +90,9 @@
 </Card.Root>
 
 {#if items.length === 0}
-	<div class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed">
+	<div
+		class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed"
+	>
 		<ShoppingCart class="w-12 h-12 mb-4 opacity-50" />
 		<h3 class="text-lg font-medium">Your shopping list is empty</h3>
 		<p class="text-sm">Need something? Add it above.</p>
@@ -100,14 +102,17 @@
 		{#each items as item (item.id)}
 			<div class="flex items-center justify-between p-3 border rounded-md bg-card">
 				<div class="flex items-center gap-3">
-					<button 
+					<button
 						class="w-5 h-5 rounded border flex items-center justify-center hover:bg-muted"
 						aria-label="Mark as bought"
 						onclick={() => openBoughtDialog(item.id, item.name)}
 					>
 					</button>
 					<div class="flex flex-col">
-						<Label class="text-base font-medium cursor-pointer" onclick={() => openBoughtDialog(item.id, item.name)}>
+						<Label
+							class="text-base font-medium cursor-pointer"
+							onclick={() => openBoughtDialog(item.id, item.name)}
+						>
 							{item.name}
 						</Label>
 						<span class="text-xs text-muted-foreground">
@@ -115,7 +120,12 @@
 						</span>
 					</div>
 				</div>
-				<Button variant="ghost" size="icon" class="text-muted-foreground hover:text-destructive" onclick={() => handleDeleteItem(item.id)}>
+				<Button
+					variant="ghost"
+					size="icon"
+					class="text-muted-foreground hover:text-destructive"
+					onclick={() => handleDeleteItem(item.id)}
+				>
 					<Trash2 class="w-4 h-4" />
 				</Button>
 			</div>
@@ -127,15 +137,27 @@
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Mark "{boughtItemName}" as Bought</Dialog.Title>
-			<Dialog.Description>How much did it cost? This will create a new shared expense.</Dialog.Description>
+			<Dialog.Description
+				>How much did it cost? This will create a new shared expense.</Dialog.Description
+			>
 		</Dialog.Header>
 		<form onsubmit={handleMarkBought} class="grid gap-4 py-4">
 			<div class="grid gap-2">
 				<Label for="amount">Amount</Label>
-				<Input id="amount" type="number" step="0.01" min="0.01" bind:value={boughtAmount} placeholder="0.00" required />
+				<Input
+					id="amount"
+					type="number"
+					step="0.01"
+					min="0.01"
+					bind:value={boughtAmount}
+					placeholder="0.00"
+					required
+				/>
 			</div>
 			<Dialog.Footer>
-				<Button type="button" variant="outline" onclick={() => (showBoughtDialog = false)}>Cancel</Button>
+				<Button type="button" variant="outline" onclick={() => (showBoughtDialog = false)}
+					>Cancel</Button
+				>
 				<Button type="submit">Mark as Bought</Button>
 			</Dialog.Footer>
 		</form>

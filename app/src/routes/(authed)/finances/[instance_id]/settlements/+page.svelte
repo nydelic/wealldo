@@ -21,7 +21,9 @@
 </div>
 
 {#if settlements.length === 0}
-	<div class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed">
+	<div
+		class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed"
+	>
 		<ArrowLeftRight class="w-12 h-12 mb-4 opacity-50" />
 		<h3 class="text-lg font-medium">No past settlements</h3>
 		<p class="text-sm">When you settle up your expenses, the records will appear here.</p>
@@ -40,12 +42,16 @@
 						<p class="text-muted-foreground text-sm">No debts were owed at this time.</p>
 					{:else}
 						<div class="grid gap-3">
-							{#each settlement.transactions as tx}
+							{#each settlement.transactions as tx (tx.fromPlayerId + tx.toPlayerId)}
 								<div class="flex items-center justify-between p-3 bg-muted/30 rounded-md">
 									<div class="flex items-center gap-2">
-										<span class="font-medium">{getPlayerDisplayName(tx.fromPlayerId, storeState)}</span>
+										<span class="font-medium"
+											>{getPlayerDisplayName(tx.fromPlayerId, storeState)}</span
+										>
 										<ArrowLeftRight class="w-4 h-4 text-muted-foreground" />
-										<span class="font-medium">{getPlayerDisplayName(tx.toPlayerId, storeState)}</span>
+										<span class="font-medium"
+											>{getPlayerDisplayName(tx.toPlayerId, storeState)}</span
+										>
 									</div>
 									<span class="font-bold text-green-600">{formatMoney(tx.amount)}</span>
 								</div>

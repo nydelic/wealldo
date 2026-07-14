@@ -76,7 +76,11 @@
 			label: 'Leaderboard',
 			icon: Trophy
 		},
-		{ path: '/(authed)/chores/[instance_id]/history' as const, label: 'History', icon: HistoryIcon },
+		{
+			path: '/(authed)/chores/[instance_id]/history' as const,
+			label: 'History',
+			icon: HistoryIcon
+		},
 		{ path: '/(authed)/chores/[instance_id]/settings' as const, label: 'Settings', icon: Settings }
 	];
 
