@@ -164,7 +164,7 @@ export interface StoreCommandMap {
 			description: string;
 			amount: number;
 			payeeId: string;
-			beneficiaryIds?: string[] | null;
+			beneficiaryIds: string[];
 			date?: number;
 		};
 		result: {
@@ -179,7 +179,7 @@ export interface StoreCommandMap {
 				description?: string;
 				amount?: number;
 				payeeId?: string;
-				beneficiaryIds?: string[] | null;
+				beneficiaryIds?: string[];
 				date?: number;
 			};
 		};
@@ -224,7 +224,7 @@ export interface StoreCommandMap {
 			itemId: string;
 			amount: number;
 			payeeId: string;
-			beneficiaryIds?: string[] | null;
+			beneficiaryIds: string[];
 		};
 		result: {
 			expenseId: string;

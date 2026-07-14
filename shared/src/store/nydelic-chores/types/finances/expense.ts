@@ -8,9 +8,9 @@ export interface Expense {
 	/** The player who paid for this expense. */
 	payeeId: string;
 	/** The players who share the cost of this expense.
-	 * If null or empty, it implicitly means all players in the household share the cost equally.
+	 * (Legacy data might have null, which implies all players at the time of calculation)
 	 */
-	beneficiaryIds: string[] | null;
+	beneficiaryIds: string[];
 	/** The date the expense occurred (epoch ms). */
 	date: number;
 	/** If this expense has been settled, the id of the settlement it belongs to. */

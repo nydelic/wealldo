@@ -22,12 +22,12 @@ export function calculateSettlement(state: StoreState): SettlementTransaction[] 
 		balances[payeeId] += expense.amount;
 
 		let beneficiaries = expense.beneficiaryIds;
-		if (!beneficiaries || beneficiaries.length === 0) {
+		if (!beneficiaries) {
 			beneficiaries = allPlayerIds;
 		}
 
 		if (beneficiaries.length > 0) {
-			// Rounding to nearest cent could be done here, but floating point math is tricky. 
+			// Rounding to nearest cent could be done here, but floating point math is tricky.
 			// We assume amount is in cents, so we use Math.round to keep balances integral if possible.
 			// Actually, just regular float division is fine for this simple implementation.
 			const splitAmount = expense.amount / beneficiaries.length;

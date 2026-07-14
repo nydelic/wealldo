@@ -9,6 +9,7 @@
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { ShoppingCart, Plus, Trash2 } from '@lucide/svelte';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
+	import BeneficiarySelector from '../BeneficiarySelector.svelte';
 
 	const storeCtx = getStoreCtx();
 
@@ -18,6 +19,7 @@
 	);
 
 	let userPlayerId = $derived(getPlayerIdFromUser(storeCtx.meta().userId, storeState));
+	let allPlayerIds = $derived(Object.keys(storeState.player));
 
 	let newItemName = $state('');
 
@@ -26,6 +28,7 @@
 	let boughtItemId = $state<string | null>(null);
 	let boughtItemName = $state('');
 	let boughtAmount = $state('');
+	let boughtBeneficiaries = $state<string[]>([]);
 
 	function handleAddItem(e: Event) {
 		e.preventDefault();
@@ -50,6 +53,7 @@
 		boughtItemId = id;
 		boughtItemName = name;
 		boughtAmount = '';
+		boughtBeneficiaries = [...allPlayerIds];
 		showBoughtDialog = true;
 	}
 
@@ -59,13 +63,15 @@
 
 		const amountCents = Math.round(parseFloat(boughtAmount) * 100);
 		if (isNaN(amountCents) || amountCents <= 0) return;
+		if (boughtBeneficiaries.length === 0) return;
 
 		emitChoreMove(storeCtx, {
 			id: 'mark-shopping-item-bought',
 			data: {
 				itemId: boughtItemId,
 				amount: amountCents,
-				payeeId: userPlayerId as string
+				payeeId: userPlayerId as string,
+				beneficiaryIds: boughtBeneficiaries
 			}
 		});
 
@@ -155,11 +161,17 @@
 					required
 				/>
 			</div>
+			<BeneficiarySelector
+				{allPlayerIds}
+				{storeState}
+				{userPlayerId}
+				bind:selectedBeneficiaries={boughtBeneficiaries}
+			/>
 			<Dialog.Footer>
 				<Button type="button" variant="outline" onclick={() => (showBoughtDialog = false)}
 					>Cancel</Button
 				>
-				<Button type="submit">Mark as Bought</Button>
+				<Button type="submit" disabled={boughtBeneficiaries.length === 0}>Mark as Bought</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

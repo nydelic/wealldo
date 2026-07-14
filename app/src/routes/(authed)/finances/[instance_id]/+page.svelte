@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
+	import { calculateSettlement } from '$shared/store/nydelic-chores/aggregators/calculateSettlement';
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -9,6 +10,7 @@
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { CircleDollarSign, Plus, ArrowLeftRight, Trash2 } from '@lucide/svelte';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
+	import BeneficiarySelector from './BeneficiarySelector.svelte';
 
 	const storeCtx = getStoreCtx();
 
@@ -20,11 +22,13 @@
 	);
 
 	let userPlayerId = $derived(getPlayerIdFromUser(storeCtx.meta().userId, storeState));
+	let allPlayerIds = $derived(Object.keys(storeState.player));
 
 	// Add Expense State
 	let showAddDialog = $state(false);
 	let newExpenseDesc = $state('');
 	let newExpenseAmount = $state('');
+	let newExpenseBeneficiaries = $state<string[]>([]);
 
 	// Settle Up State
 	let showSettleDialog = $state(false);
@@ -32,23 +36,30 @@
 		{ fromPlayerId: string; toPlayerId: string; amount: number }[]
 	>([]);
 
+	function openAddDialog() {
+		newExpenseDesc = '';
+		newExpenseAmount = '';
+		newExpenseBeneficiaries = [...allPlayerIds];
+		showAddDialog = true;
+	}
+
 	function handleAddExpense(e: Event) {
 		e.preventDefault();
 		const amountCents = Math.round(parseFloat(newExpenseAmount) * 100);
 		if (isNaN(amountCents) || amountCents <= 0) return;
+		if (newExpenseBeneficiaries.length === 0) return;
 
 		emitChoreMove(storeCtx, {
 			id: 'add-expense',
 			data: {
 				description: newExpenseDesc,
 				amount: amountCents,
-				payeeId: userPlayerId as string
+				payeeId: userPlayerId as string,
+				beneficiaryIds: newExpenseBeneficiaries
 			}
 		});
 
 		showAddDialog = false;
-		newExpenseDesc = '';
-		newExpenseAmount = '';
 	}
 
 	function handleDeleteExpense(expenseId: string) {
@@ -56,51 +67,7 @@
 	}
 
 	function handleCalculateSettlement() {
-		// Calculate locally first to show the preview
-		// We can just dispatch a simulated 'settle-up' or calculate it using the same logic.
-		// Since calculateSettlement is a pure function in shared, we could use it, but since it's in server/src right now...
-		// Wait, I put calculateSettlement in server/src/store/nydelic-chores/aggregators/calculateSettlement.ts.
-		// That means I can't import it in the app easily if it's restricted to server.
-		// I'll just rely on the server action and let the user see the result, or do a quick calculation here.
-
-		// For now, I'll calculate it inline to preview.
-		const balances: Record<string, number> = {};
-		const allPlayerIds = Object.keys(storeState.player);
-		for (const pId of allPlayerIds) balances[pId] = 0;
-
-		for (const expense of expenses) {
-			balances[expense.payeeId] += expense.amount;
-			const bens = expense.beneficiaryIds || allPlayerIds;
-			const splitAmount = expense.amount / bens.length;
-			for (const b of bens) {
-				balances[b] -= splitAmount;
-			}
-		}
-
-		const debtors: { id: string; amount: number }[] = [];
-		const creditors: { id: string; amount: number }[] = [];
-
-		for (const [id, balance] of Object.entries(balances)) {
-			if (balance < -0.01) debtors.push({ id, amount: Math.abs(balance) });
-			else if (balance > 0.01) creditors.push({ id, amount: balance });
-		}
-		debtors.sort((a, b) => b.amount - a.amount);
-		creditors.sort((a, b) => b.amount - a.amount);
-
-		const txs: { fromPlayerId: string; toPlayerId: string; amount: number }[] = [];
-		let i = 0,
-			j = 0;
-		while (i < debtors.length && j < creditors.length) {
-			const debtor = debtors[i];
-			const creditor = creditors[j];
-			const amount = Math.min(debtor.amount, creditor.amount);
-			txs.push({ fromPlayerId: debtor.id, toPlayerId: creditor.id, amount });
-			debtor.amount -= amount;
-			creditor.amount -= amount;
-			if (debtor.amount < 0.01) i++;
-			if (creditor.amount < 0.01) j++;
-		}
-		settlementTransactions = txs;
+		settlementTransactions = calculateSettlement(storeState);
 		showSettleDialog = true;
 	}
 
@@ -121,7 +88,7 @@
 			<ArrowLeftRight class="w-4 h-4 mr-2" />
 			Settle Up
 		</Button>
-		<Button onclick={() => (showAddDialog = true)}>
+		<Button onclick={openAddDialog}>
 			<Plus class="w-4 h-4 mr-2" />
 			Add Expense
 		</Button>
@@ -141,12 +108,20 @@
 		{#each expenses as expense (expense.id)}
 			<Card.Root class="transition-shadow hover:shadow-md">
 				<Card.Header class="p-4 flex flex-row items-center justify-between space-y-0">
-					<div class="flex flex-col">
+					<div class="flex flex-col gap-1">
 						<Card.Title class="text-lg">{expense.description}</Card.Title>
 						<Card.Description class="text-sm">
-							Paid by <span class="font-medium text-foreground"
+							<span class="font-medium text-foreground"
 								>{getPlayerDisplayName(expense.payeeId, storeState)}</span
 							>
+							paid
+							{#if expense.beneficiaryIds && expense.beneficiaryIds.length > 0 && expense.beneficiaryIds.length < allPlayerIds.length}
+								for <span class="font-medium text-foreground"
+									>{expense.beneficiaryIds
+										.map((id) => getPlayerDisplayName(id, storeState))
+										.join(', ')}</span
+								>
+							{/if}
 							on {new Date(expense.date).toLocaleDateString()}
 						</Card.Description>
 					</div>
@@ -193,11 +168,17 @@
 					required
 				/>
 			</div>
+			<BeneficiarySelector
+				{allPlayerIds}
+				{storeState}
+				{userPlayerId}
+				bind:selectedBeneficiaries={newExpenseBeneficiaries}
+			/>
 			<Dialog.Footer>
 				<Button type="button" variant="outline" onclick={() => (showAddDialog = false)}
 					>Cancel</Button
 				>
-				<Button type="submit">Add Expense</Button>
+				<Button type="submit" disabled={newExpenseBeneficiaries.length === 0}>Add Expense</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

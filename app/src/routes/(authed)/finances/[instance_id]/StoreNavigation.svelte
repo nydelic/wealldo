@@ -150,9 +150,7 @@
 						<Card.Footer class="flex gap-2">
 							<a
 								class={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-								href={resolve('/(authed)/chores/[instance_id]/settings', {
-									instance_id: instanceId
-								})}
+								href={resolve('/settings')}
 							>
 								Go to Settings
 							</a>
