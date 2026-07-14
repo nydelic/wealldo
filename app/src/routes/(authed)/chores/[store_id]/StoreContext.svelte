@@ -33,11 +33,14 @@
 					userId: userId
 				},
 				storeCtx,
-				retryCount: 5,
+				retryCount: 20,
 				serverOrigin: PUBLIC_NUFS_SOCKET_URL,
 				buildConnectionQuery: async () => {
 					// cache busting query param to ensure we get a fresh token each time we connect
 					const { token } = await getShortLivedToken(new Date().getTime());
+					if (!token) {
+						throw new Error('Failed to get short-lived token');
+					}
 					return { token };
 				},
 				onReject: () => {
@@ -56,6 +59,7 @@
 						console.log('Socket opened');
 						// (re)subscribe to active store id
 						subscribeFn(storeId);
+						errorMessage = null;
 					});
 					connectedSocket.onError((err) => {
 						console.error('Socket error', err);
