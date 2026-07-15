@@ -92,10 +92,6 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Just Chores</title>
-</svelte:head>
-
 {#if errorMessage}
 	<div class="flex flex-col items-center justify-center min-h-screen p-4">
 		<p class="text-destructive text-sm">There was an error connecting to the server.</p>

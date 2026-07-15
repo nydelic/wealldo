@@ -11,10 +11,11 @@
 		<h1
 			class="text-6xl md:text-7xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-linear-to-br from-primary via-primary to-purple-600 drop-shadow-sm pb-2"
 		>
-			Just Chores
+			Wealldo
 		</h1>
 		<p class="text-xl md:text-2xl text-muted-foreground max-w-150 mx-auto leading-relaxed">
-			Your ultimate chore and project management solution. Organize your household gracefully.
+			Your ultimate chore and expense management app. Organize, track, and simplify your household
+			tasks with ease.
 		</p>
 		<div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
 			<a class={cn(buttonVariants({ variant: 'default', size: 'lg' }))} href={resolve('/login')}>

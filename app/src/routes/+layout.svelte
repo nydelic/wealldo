@@ -10,8 +10,9 @@
 <ModeWatcher defaultMode="system" />
 
 <svelte:head>
-	<title>Nydelic Chores</title>
+	<title>Wealldo</title>
 	<link rel="manifest" href="/manifest.json" />
+	<meta name="description" content="Wealldo - Manage chores, expenses, and more" />
 </svelte:head>
 
 <div class="min-h-screen flex flex-col">

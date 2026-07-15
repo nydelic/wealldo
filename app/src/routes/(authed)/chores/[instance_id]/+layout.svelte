@@ -10,10 +10,6 @@
 	let user = getUserCtx();
 </script>
 
-<svelte:head>
-	<title>Just Chores</title>
-</svelte:head>
-
 <StoreContext userId={user.id} instanceId={params.instance_id}>
 	<StoreNavigation instanceId={params.instance_id}>
 		{@render children()}

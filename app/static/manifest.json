@@ -1,6 +1,6 @@
 {
-  "name": "Just Chores",
-  "short_name": "Just Chores",
+  "name": "Wealldo - Manage chores, expenses, and more",
+  "short_name": "Wealldo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
