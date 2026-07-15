@@ -12,6 +12,7 @@
 <svelte:head>
 	<title>Wealldo</title>
 	<link rel="manifest" href="/manifest.json" />
+	<meta property="og:image" itemprop="image" content="/icon-192.png" />
 	<meta name="description" content="Wealldo - Manage chores, expenses, and more" />
 </svelte:head>
 
