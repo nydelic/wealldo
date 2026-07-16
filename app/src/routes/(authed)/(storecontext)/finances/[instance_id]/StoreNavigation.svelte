@@ -9,15 +9,13 @@
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import {
-		Trophy,
-		History as HistoryIcon,
-		Settings,
-		ListTodo,
-		SquareCheck,
-		StickyNote
+		CircleDollarSign,
+		ShoppingCart,
+		BellRing,
+		ArrowLeftRight,
+		ArrowLeft
 	} from '@lucide/svelte';
 	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
-	import { BellRing } from '@lucide/svelte';
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils';
@@ -39,7 +37,7 @@
 
 	const push = useNotifications();
 	const subsCtx = getSubscriptionsCtx();
-	let bannerDismissed = $state(true); // default to true to prevent hydration mismatch, set in onMount
+	let bannerDismissed = $state(true);
 
 	let roughTimeOfDay = $derived.by(() => {
 		const hour = new Date().getHours();
@@ -56,31 +54,26 @@
 
 	onMount(() => {
 		isTestUser = localStorage.getItem('test_user') === '1';
-
-		// Notifications Banner logic
 		push.init();
 		bannerDismissed = localStorage.getItem('notifications_banner_dismissed') === '1';
 	});
 
 	const navItems = [
-		{ path: '/(authed)/chores/[instance_id]' as const, label: 'Chores', icon: SquareCheck },
 		{
-			path: '/(authed)/chores/[instance_id]/corkboard' as const,
-			label: 'Corkboard',
-			icon: StickyNote
-		},
-		{ path: '/(authed)/chores/[instance_id]/manage' as const, label: 'Manage', icon: ListTodo },
-		{
-			path: '/(authed)/chores/[instance_id]/leaderboard' as const,
-			label: 'Leaderboard',
-			icon: Trophy
+			path: '/(authed)/(storecontext)/finances/[instance_id]' as const,
+			label: 'Expenses',
+			icon: CircleDollarSign
 		},
 		{
-			path: '/(authed)/chores/[instance_id]/history' as const,
-			label: 'History',
-			icon: HistoryIcon
+			path: '/(authed)/(storecontext)/finances/[instance_id]/shopping' as const,
+			label: 'Shopping',
+			icon: ShoppingCart
 		},
-		{ path: '/(authed)/chores/[instance_id]/settings' as const, label: 'Settings', icon: Settings }
+		{
+			path: '/(authed)/(storecontext)/finances/[instance_id]/settlements' as const,
+			label: 'Settlements',
+			icon: ArrowLeftRight
+		}
 	];
 
 	function isActive(href: string) {
@@ -107,11 +100,18 @@
 
 	<Sidebar.Inset>
 		<div class="flex flex-col min-h-screen pb-20 md:pb-0 bg-background w-full">
-			<!-- Mobile Top Header -->
 			<header
 				class="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b p-2 px-4 flex items-center justify-between"
 			>
-				<div class="flex-1 min-w-0 mr-2 -ml-2">
+				<a
+					href={resolve('/(authed)/(storecontext)/chores/[instance_id]', {
+						instance_id: instanceId
+					})}
+					class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'mr-2 shrink-0')}
+				>
+					<ArrowLeft class="w-5 h-5" />
+				</a>
+				<div class="flex-1 min-w-0 mr-2">
 					<ProjectSwitcher currentStoreId={instanceId} isMobile={true} />
 				</div>
 				{#if PUBLIC_VAPID_KEY !== 'disabled'}
@@ -122,13 +122,19 @@
 				{/if}
 			</header>
 
-			<!-- Main Content Area -->
 			<main class="flex-1 flex flex-col w-full min-w-0 max-w-4xl mx-auto p-4 md:p-6 lg:p-8">
-				<!-- Desktop Trigger in Main Content -->
 				<div class="hidden md:flex mb-4 items-center gap-3">
 					<Sidebar.Trigger class="-ms-1" />
+					<a
+						href={resolve('/(authed)/(storecontext)/chores/[instance_id]', {
+							instance_id: instanceId
+						})}
+						class={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2')}
+					>
+						<ArrowLeft class="w-4 h-4" /> Back to Chores
+					</a>
 					{#if userPlayerName}
-						<span class="text-sm uppercase text-primary font-bold truncate">
+						<span class="text-sm uppercase text-primary font-bold truncate ml-auto">
 							Good {roughTimeOfDay}, {userPlayerName}!
 						</span>
 					{/if}
@@ -142,14 +148,13 @@
 								Turn on Notifications
 							</Card.Title>
 							<Card.Description>
-								Never miss a chore and get annoyed by your roommates! Enable notifications to stay
-								up to date.
+								Never miss an expense! Enable notifications to stay up to date.
 							</Card.Description>
 						</Card.Header>
 						<Card.Footer class="flex gap-2">
 							<a
 								class={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-								href={resolve('/(authed)/settings')}
+								href={resolve('/settings')}
 							>
 								Go to Settings
 							</a>
@@ -170,7 +175,6 @@
 				{@render children()}
 			</main>
 
-			<!-- Mobile Bottom Nav -->
 			<nav
 				class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
 			>

@@ -136,7 +136,7 @@
 			<div class="flex flex-wrap gap-8 items-start">
 				<div class="group relative flex flex-col items-center">
 					<a
-						href={resolve('/(authed)/finances/[instance_id]', {
+						href={resolve('/(authed)/(storecontext)/finances/[instance_id]', {
 							instance_id: page.params.instance_id as string
 						})}
 						class="flex flex-col items-center gap-2"

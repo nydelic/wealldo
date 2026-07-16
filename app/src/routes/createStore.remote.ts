@@ -41,6 +41,9 @@ export const createStore = form(
 
 		void getActiveStores().refresh();
 
-		redirect(303, resolve('/(authed)/chores/[instance_id]', { instance_id: newStore.id }));
+		redirect(
+			303,
+			resolve('/(authed)/(storecontext)/chores/[instance_id]', { instance_id: newStore.id })
+		);
 	}
 );
