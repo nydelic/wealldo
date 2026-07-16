@@ -16,5 +16,7 @@
 		</StoreNavigation>
 	</StoreContext>
 {:else}
-	{@render children()}
+	<div class="flex h-screen items-center justify-center">
+		<p>ERROR: No Instance Available</p>
+	</div>
 {/if}

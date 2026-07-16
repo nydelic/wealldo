@@ -4,8 +4,4 @@
 	let { children }: LayoutProps = $props();
 </script>
 
-<svelte:head>
-	<title>Finances</title>
-</svelte:head>
-
 {@render children()}
