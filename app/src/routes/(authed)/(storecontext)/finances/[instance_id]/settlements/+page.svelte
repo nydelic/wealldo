@@ -21,13 +21,15 @@
 </div>
 
 {#if settlements.length === 0}
-	<div
-		class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed"
-	>
-		<ArrowLeftRight class="w-12 h-12 mb-4 opacity-50" />
-		<h3 class="text-lg font-medium">No past settlements</h3>
-		<p class="text-sm">When you settle up your expenses, the records will appear here.</p>
-	</div>
+	<Card.Root class="border-dashed">
+		<Card.Content
+			class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground"
+		>
+			<ArrowLeftRight class="w-12 h-12 mb-4 opacity-50" />
+			<h3 class="text-lg font-medium text-foreground">No past settlements</h3>
+			<p class="text-sm">When you settle up your expenses, the records will appear here.</p>
+		</Card.Content>
+	</Card.Root>
 {:else}
 	<div class="grid gap-4">
 		{#each settlements as settlement (settlement.id)}

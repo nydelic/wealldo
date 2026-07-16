@@ -85,7 +85,7 @@
 </div>
 
 <Card.Root class="mb-6">
-	<Card.Content class="p-4">
+	<Card.Content>
 		<form onsubmit={handleAddItem} class="flex gap-2">
 			<Input bind:value={newItemName} placeholder="Add a new item..." required />
 			<Button type="submit">
@@ -96,13 +96,15 @@
 </Card.Root>
 
 {#if items.length === 0}
-	<div
-		class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground border rounded-lg bg-card border-dashed"
-	>
-		<ShoppingCart class="w-12 h-12 mb-4 opacity-50" />
-		<h3 class="text-lg font-medium">Your shopping list is empty</h3>
-		<p class="text-sm">Need something? Add it above.</p>
-	</div>
+	<Card.Root class="border-dashed">
+		<Card.Content
+			class="flex flex-col items-center justify-center p-12 text-center text-muted-foreground"
+		>
+			<ShoppingCart class="w-12 h-12 mb-4 opacity-50" />
+			<h3 class="text-lg font-medium text-foreground">Your shopping list is empty</h3>
+			<p class="text-sm">Need something? Add it above.</p>
+		</Card.Content>
+	</Card.Root>
 {:else}
 	<div class="grid gap-2">
 		{#each items as item (item.id)}
