@@ -130,6 +130,61 @@ export const hooks: ServerHooks<NydelicStores> = {
 								console.error('Failed to send shopping list notification:', error);
 							}
 							break;
+						case 'update-expense':
+							try {
+								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
+								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
+								const expense = state.finances.expenses.find((e) => e.id === command.data.expenseId);
+
+								for (const [pId, player] of Object.entries(state.player)) {
+									if (pId !== userPlayerId) {
+										sendNotification(
+											player.user,
+											'💸 Expense Edited',
+											`${userName} edited the expense${expense ? ` "${expense.description}"` : ''}.`
+										);
+									}
+								}
+							} catch (error) {
+								console.error('Failed to send expense update notification:', error);
+							}
+							break;
+						case 'delete-expense':
+							try {
+								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
+								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
+
+								for (const [pId, player] of Object.entries(state.player)) {
+									if (pId !== userPlayerId) {
+										sendNotification(
+											player.user,
+											'🗑️ Expense Deleted',
+											`${userName} deleted an expense.`
+										);
+									}
+								}
+							} catch (error) {
+								console.error('Failed to send expense deletion notification:', error);
+							}
+							break;
+						case 'settle-up':
+							try {
+								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
+								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
+
+								for (const [pId, player] of Object.entries(state.player)) {
+									if (pId !== userPlayerId) {
+										sendNotification(
+											player.user,
+											'🤝 Settled Up',
+											`${userName} recorded a settlement.`
+										);
+									}
+								}
+							} catch (error) {
+								console.error('Failed to send settlement notification:', error);
+							}
+							break;
 					}
 				}
 			}
