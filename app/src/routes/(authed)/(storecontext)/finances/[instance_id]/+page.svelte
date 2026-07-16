@@ -9,7 +9,14 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-	import { CircleDollarSign, Plus, ArrowLeftRight, Trash2, Pencil } from '@lucide/svelte';
+	import {
+		CircleDollarSign,
+		Plus,
+		ArrowLeftRight,
+		Trash2,
+		Pencil,
+		ArrowRight
+	} from '@lucide/svelte';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
 	import BeneficiarySelector from './BeneficiarySelector.svelte';
 	import type { Expense } from '$shared/store/nydelic-chores/types/finances/expense';
@@ -265,7 +272,7 @@
 						<div class="flex items-center justify-between p-3 border rounded-md">
 							<div class="flex items-center gap-2">
 								<span class="font-medium">{getPlayerDisplayName(tx.fromPlayerId, storeState)}</span>
-								<ArrowLeftRight class="w-4 h-4 text-muted-foreground" />
+								<ArrowRight class="w-4 h-4 text-muted-foreground" />
 								<span class="font-medium">{getPlayerDisplayName(tx.toPlayerId, storeState)}</span>
 							</div>
 							<span class="font-bold text-green-600">{formatMoney(tx.amount)}</span>
