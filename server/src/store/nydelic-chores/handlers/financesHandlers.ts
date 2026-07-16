@@ -37,7 +37,9 @@ export const handleAddExpense = createCommandHandler<
 		amount: commandData.amount,
 		payeeId: commandData.payeeId,
 		beneficiaryIds: commandData.beneficiaryIds,
-		date: commandData.date || Date.now()
+		date: commandData.date || Date.now(),
+		playerId: userPlayerId as string,
+		historyEventId: uuid()
 	});
 	return { expenseId };
 });
@@ -51,7 +53,7 @@ export const handleUpdateExpense = createCommandHandler<
 	validateCommand(isPlayerJoined(userPlayerId));
 	validateCommand(isExpenseExists(commandData.expenseId));
 
-	mut(mutUpdateExpense, { expenseId: commandData.expenseId, patch: commandData.patch });
+	mut(mutUpdateExpense, { expenseId: commandData.expenseId, patch: commandData.patch, playerId: userPlayerId as string, historyEventId: uuid() });
 });
 
 export const handleDeleteExpense = createCommandHandler<
@@ -63,7 +65,7 @@ export const handleDeleteExpense = createCommandHandler<
 	validateCommand(isPlayerJoined(userPlayerId));
 	validateCommand(isExpenseExists(commandData.expenseId));
 
-	mut(mutDeleteExpense, { expenseId: commandData.expenseId });
+	mut(mutDeleteExpense, { expenseId: commandData.expenseId, playerId: userPlayerId as string, historyEventId: uuid() });
 });
 
 export const handleAddShoppingItem = createCommandHandler<
@@ -84,7 +86,8 @@ export const handleAddShoppingItem = createCommandHandler<
 	mut(mutAddShoppingItem, {
 		itemId,
 		name: commandData.name,
-		addedById: commandData.addedById
+		addedById: commandData.addedById,
+		historyEventId: uuid()
 	});
 
 	if (commandData.previousItemId) {
@@ -103,7 +106,7 @@ export const handleUpdateShoppingItem = createCommandHandler<
 	validateCommand(isPlayerJoined(userPlayerId));
 	validateCommand(isShoppingItemExists(commandData.itemId));
 
-	mut(mutUpdateShoppingItem, { itemId: commandData.itemId, patch: commandData.patch });
+	mut(mutUpdateShoppingItem, { itemId: commandData.itemId, patch: commandData.patch, playerId: userPlayerId as string, historyEventId: uuid() });
 
 	if (commandData.patch.status === 'bought') {
 		const item = state.current.finances.shoppingList.find((i) => i.id === commandData.itemId);
@@ -148,7 +151,9 @@ export const handleMarkShoppingItemBought = createCommandHandler<
 		amount: commandData.amount,
 		payeeId: commandData.payeeId,
 		beneficiaryIds: commandData.beneficiaryIds,
-		date: Date.now()
+		date: Date.now(),
+		playerId: userPlayerId as string,
+		historyEventId: uuid()
 	});
 
 	// Mark bought and link
@@ -157,7 +162,9 @@ export const handleMarkShoppingItemBought = createCommandHandler<
 		patch: {
 			status: 'bought',
 			linkedExpenseId: expenseId
-		}
+		},
+		playerId: userPlayerId as string,
+		historyEventId: uuid()
 	});
 
 	// Add to previous shopping items catalog
@@ -178,7 +185,7 @@ export const handleSettleUp = createCommandHandler<NydelicStores, 'nydelic-chore
 		const transactions = calculateSettlement(state.current);
 		const settlementId = uuid();
 
-		mut(mutSettleUp, { settlementId, transactions, date: Date.now() });
+		mut(mutSettleUp, { settlementId, transactions, date: Date.now(), playerId: userPlayerId as string, historyEventId: uuid() });
 
 		return { transactions };
 	}

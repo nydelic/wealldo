@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
 
-	let { children, params }: LayoutProps = $props();
+	let { children }: LayoutProps = $props();
 </script>
 
 <svelte:head>

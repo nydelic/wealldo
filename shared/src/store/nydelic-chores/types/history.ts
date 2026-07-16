@@ -5,7 +5,10 @@ export type HistoryEvent =
 	| JoinLeaveUpdateEvent
 	| AnnoyEvent
 	| ScoresResetEvent
-	| CorkboardUpdateEvent;
+	| CorkboardUpdateEvent
+	| ShoppingListUpdateEvent
+	| ExpenseUpdateEvent
+	| SettlementUpdateEvent;
 export interface CompletionEvent extends Completion {
 	kind: 'completion';
 }
@@ -38,6 +41,35 @@ export interface CorkboardUpdateEvent {
 	id: string;
 	kind: 'corkboard-update';
 	action: 'add-note' | 'update-note' | 'delete-note' | 'add-link' | 'update-link' | 'delete-link';
+	playerId: string;
+	timestamp: number;
+}
+
+export interface ShoppingListUpdateEvent {
+	id: string;
+	kind: 'shopping-list-update';
+	action: 'add-item' | 'complete-item';
+	itemId: string;
+	itemName: string;
+	playerId: string;
+	timestamp: number;
+}
+
+export interface ExpenseUpdateEvent {
+	id: string;
+	kind: 'expense-update';
+	action: 'add-expense' | 'edit-expense' | 'delete-expense';
+	expenseId: string;
+	expenseName: string;
+	playerId: string;
+	timestamp: number;
+}
+
+export interface SettlementUpdateEvent {
+	id: string;
+	kind: 'settlement-update';
+	action: 'create-settlement';
+	settlementId: string;
 	playerId: string;
 	timestamp: number;
 }

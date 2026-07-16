@@ -148,7 +148,7 @@
 		</Card.Content>
 	</Card.Root>
 {:else}
-	<div class="grid gap-2">
+	<div class="grid gap-2" data-testid="active-items">
 		{#each items as item (item.id)}
 			<div class="flex items-center justify-between p-3 border rounded-md bg-card">
 				<div class="flex items-center gap-3">
@@ -186,7 +186,7 @@
 
 {#if previousItems.length > 0}
 	<h2 class="text-2xl font-bold tracking-tight mt-8 mb-4">Previous Items</h2>
-	<div class="grid gap-2">
+	<div class="grid gap-2" data-testid="previous-items">
 		{#each previousItems as item (item.id)}
 			<div class="flex items-center justify-between p-3 border rounded-md bg-card">
 				<div class="flex flex-col">

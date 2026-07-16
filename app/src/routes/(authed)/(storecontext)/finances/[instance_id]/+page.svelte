@@ -12,6 +12,7 @@
 	import { CircleDollarSign, Plus, ArrowLeftRight, Trash2, Pencil } from '@lucide/svelte';
 	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
 	import BeneficiarySelector from './BeneficiarySelector.svelte';
+	import type { Expense } from '$shared/store/nydelic-chores/types/finances/expense';
 
 	const storeCtx = getStoreCtx();
 
@@ -74,7 +75,7 @@
 		showAddDialog = false;
 	}
 
-	function openEditDialog(expense: any) {
+	function openEditDialog(expense: Expense) {
 		editExpenseId = expense.id;
 		editExpenseDesc = expense.description;
 		editExpenseAmount = (expense.amount / 100).toString();

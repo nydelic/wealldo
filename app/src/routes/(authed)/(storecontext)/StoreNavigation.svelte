@@ -137,7 +137,7 @@
 				</Sidebar.MenuButton>
 				{#if item.subItems}
 					<Sidebar.MenuSub>
-						{#each item.subItems as subItem}
+						{#each item.subItems as subItem (subItem.path)}
 							{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
 							<Sidebar.MenuSubItem>
 								<Sidebar.MenuSubButton isActive={isActive(subHref)}>
@@ -227,7 +227,7 @@
 			>
 				{#if page.url.pathname.includes('/finances')}
 					<div class="flex justify-around items-center h-12 border-b bg-muted/30">
-						{#each navItems.find((i) => i.label === 'Finances')?.subItems || [] as subItem}
+						{#each navItems.find((i) => i.label === 'Finances')?.subItems || [] as subItem (subItem.path)}
 							{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
 							{@const subActive = isActive(subHref)}
 							<a

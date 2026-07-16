@@ -1,3 +1,4 @@
+import type { SettlementTransaction } from './finances/settlement';
 import type { Recurrence } from './recurrence';
 
 /**
@@ -241,7 +242,7 @@ export interface StoreCommandMap {
 	'settle-up': {
 		data: {};
 		result: {
-			transactions: import('./finances/settlement').SettlementTransaction[];
+			transactions: SettlementTransaction[];
 		};
 	};
 }
