@@ -74,11 +74,6 @@
 			icon: StickyNote
 		},
 		{
-			path: '/(authed)/(storecontext)/chores/[instance_id]/manage' as const,
-			label: 'Manage',
-			icon: ListTodo
-		},
-		{
 			path: '/(authed)/(storecontext)/chores/[instance_id]/leaderboard' as const,
 			label: 'Leaderboard',
 			icon: Trophy
