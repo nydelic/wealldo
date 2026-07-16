@@ -48,7 +48,7 @@ export interface CorkboardUpdateEvent {
 export interface ShoppingListUpdateEvent {
 	id: string;
 	kind: 'shopping-list-update';
-	action: 'add-item' | 'complete-item';
+	action: 'add-item';
 	itemId: string;
 	itemName: string;
 	playerId: string;

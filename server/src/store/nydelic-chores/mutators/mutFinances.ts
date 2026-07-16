@@ -136,10 +136,8 @@ export const mutUpdateShoppingItem = createMutator<
 	{
 		itemId: string;
 		patch: { name?: string; status?: 'needed' | 'bought'; linkedExpenseId?: string };
-		playerId?: string;
-		historyEventId?: string;
 	}
->(({ stateDraft }, { itemId, patch, playerId, historyEventId }) => {
+>(({ stateDraft }, { itemId, patch }) => {
 	if (!stateDraft.finances.shoppingList) return;
 	const item = stateDraft.finances.shoppingList.find((i) => i.id === itemId);
 	if (!item) return;
@@ -147,18 +145,6 @@ export const mutUpdateShoppingItem = createMutator<
 	if (patch.name !== undefined) item.name = patch.name;
 	if (patch.status !== undefined) item.status = patch.status;
 	if (patch.linkedExpenseId !== undefined) item.linkedExpenseId = patch.linkedExpenseId;
-
-	if (historyEventId && playerId && patch.status === 'bought') {
-		stateDraft.history.push({
-			id: historyEventId,
-			kind: 'shopping-list-update',
-			action: 'complete-item',
-			itemId,
-			itemName: item.name,
-			playerId,
-			timestamp: Date.now()
-		});
-	}
 });
 
 export const mutDeleteShoppingItem = createMutator<

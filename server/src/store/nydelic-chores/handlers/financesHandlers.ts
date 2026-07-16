@@ -106,7 +106,7 @@ export const handleUpdateShoppingItem = createCommandHandler<
 	validateCommand(isPlayerJoined(userPlayerId));
 	validateCommand(isShoppingItemExists(commandData.itemId));
 
-	mut(mutUpdateShoppingItem, { itemId: commandData.itemId, patch: commandData.patch, playerId: userPlayerId as string, historyEventId: uuid() });
+	mut(mutUpdateShoppingItem, { itemId: commandData.itemId, patch: commandData.patch });
 
 	if (commandData.patch.status === 'bought') {
 		const item = state.current.finances.shoppingList.find((i) => i.id === commandData.itemId);
@@ -162,9 +162,7 @@ export const handleMarkShoppingItemBought = createCommandHandler<
 		patch: {
 			status: 'bought',
 			linkedExpenseId: expenseId
-		},
-		playerId: userPlayerId as string,
-		historyEventId: uuid()
+		}
 	});
 
 	// Add to previous shopping items catalog
