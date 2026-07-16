@@ -17,14 +17,16 @@
 	let items = $derived(
 		(storeState.finances?.shoppingList || []).filter((i) => i.status === 'needed')
 	);
+	let previousItems = $derived(storeState.finances?.previousShoppingItems || []);
 
 	let userPlayerId = $derived(getPlayerIdFromUser(storeCtx.meta().userId, storeState));
 	let allPlayerIds = $derived(Object.keys(storeState.player));
 
 	let newItemName = $state('');
 
-	// Mark as Bought State
+	// Mark as Bought / Direct Expense State
 	let showBoughtDialog = $state(false);
+	let isDirectExpense = $state(false);
 	let boughtItemId = $state<string | null>(null);
 	let boughtItemName = $state('');
 	let boughtAmount = $state('');
@@ -50,7 +52,17 @@
 	}
 
 	function openBoughtDialog(id: string, name: string) {
+		isDirectExpense = false;
 		boughtItemId = id;
+		boughtItemName = name;
+		boughtAmount = '';
+		boughtBeneficiaries = [...allPlayerIds];
+		showBoughtDialog = true;
+	}
+
+	function openDirectExpenseDialog(name: string) {
+		isDirectExpense = true;
+		boughtItemId = null;
 		boughtItemName = name;
 		boughtAmount = '';
 		boughtBeneficiaries = [...allPlayerIds];
@@ -59,24 +71,54 @@
 
 	function handleMarkBought(e: Event) {
 		e.preventDefault();
-		if (!boughtItemId) return;
 
 		const amountCents = Math.round(parseFloat(boughtAmount) * 100);
 		if (isNaN(amountCents) || amountCents <= 0) return;
 		if (boughtBeneficiaries.length === 0) return;
 
-		emitChoreMove(storeCtx, {
-			id: 'mark-shopping-item-bought',
-			data: {
-				itemId: boughtItemId,
-				amount: amountCents,
-				payeeId: userPlayerId as string,
-				beneficiaryIds: boughtBeneficiaries
-			}
-		});
+		if (isDirectExpense) {
+			emitChoreMove(storeCtx, {
+				id: 'add-expense',
+				data: {
+					description: boughtItemName,
+					amount: amountCents,
+					payeeId: userPlayerId as string,
+					beneficiaryIds: boughtBeneficiaries
+				}
+			});
+		} else {
+			if (!boughtItemId) return;
+			emitChoreMove(storeCtx, {
+				id: 'mark-shopping-item-bought',
+				data: {
+					itemId: boughtItemId,
+					amount: amountCents,
+					payeeId: userPlayerId as string,
+					beneficiaryIds: boughtBeneficiaries
+				}
+			});
+		}
 
 		showBoughtDialog = false;
 		boughtItemId = null;
+	}
+
+	function handleAddFromPrevious(id: string, name: string) {
+		emitChoreMove(storeCtx, {
+			id: 'add-shopping-item',
+			data: {
+				name: name,
+				addedById: userPlayerId as string,
+				previousItemId: id
+			}
+		});
+	}
+
+	function handleDeletePrevious(itemId: string) {
+		emitChoreMove(storeCtx, {
+			id: 'delete-previous-shopping-item',
+			data: { itemId }
+		});
 	}
 </script>
 
@@ -142,10 +184,50 @@
 	</div>
 {/if}
 
+{#if previousItems.length > 0}
+	<h2 class="text-2xl font-bold tracking-tight mt-8 mb-4">Previous Items</h2>
+	<div class="grid gap-2">
+		{#each previousItems as item (item.id)}
+			<div class="flex items-center justify-between p-3 border rounded-md bg-card">
+				<div class="flex flex-col">
+					<Label class="text-base font-medium">{item.name}</Label>
+				</div>
+				<div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={() => handleAddFromPrevious(item.id, item.name)}
+					>
+						<Plus class="w-4 h-4 mr-2" /> Add
+					</Button>
+					<Button variant="outline" size="sm" onclick={() => openDirectExpenseDialog(item.name)}>
+						Expense
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon"
+						class="text-muted-foreground hover:text-destructive shrink-0"
+						aria-label="Delete item from previous"
+						onclick={() => handleDeletePrevious(item.id)}
+					>
+						<Trash2 class="w-4 h-4" />
+					</Button>
+				</div>
+			</div>
+		{/each}
+	</div>
+{/if}
+
 <Dialog.Root bind:open={showBoughtDialog}>
 	<Dialog.Content>
 		<Dialog.Header>
-			<Dialog.Title>Mark "{boughtItemName}" as Bought</Dialog.Title>
+			<Dialog.Title>
+				{#if isDirectExpense}
+					Add "{boughtItemName}" as Expense
+				{:else}
+					Mark "{boughtItemName}" as Bought
+				{/if}
+			</Dialog.Title>
 			<Dialog.Description
 				>How much did it cost? This will create a new shared expense.</Dialog.Description
 			>
@@ -173,7 +255,13 @@
 				<Button type="button" variant="outline" onclick={() => (showBoughtDialog = false)}
 					>Cancel</Button
 				>
-				<Button type="submit" disabled={boughtBeneficiaries.length === 0}>Mark as Bought</Button>
+				<Button type="submit" disabled={boughtBeneficiaries.length === 0}>
+					{#if isDirectExpense}
+						Add Expense
+					{:else}
+						Mark as Bought
+					{/if}
+				</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

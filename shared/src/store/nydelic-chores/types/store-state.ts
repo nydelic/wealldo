@@ -7,6 +7,7 @@ import type { CorkboardNote } from './corkboard-note';
 import type { Expense } from './finances/expense';
 import type { ShoppingListItem } from './finances/shopping-list-item';
 import type { Settlement } from './finances/settlement';
+import type { PreviousShoppingItem } from './finances/previous-shopping-item';
 
 /**
  * Authoritative server-side state for a `nydelic-chores` household.
@@ -41,6 +42,7 @@ export interface StoreState {
 		expenses: Expense[];
 		shoppingList: ShoppingListItem[];
 		settlements: Settlement[];
+		previousShoppingItems?: PreviousShoppingItem[];
 	};
 }
 

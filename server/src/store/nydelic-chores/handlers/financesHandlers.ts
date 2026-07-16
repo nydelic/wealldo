@@ -6,7 +6,8 @@ import { isPlayerJoined } from '../validators/isPlayerJoined';
 import {
 	isExpenseExists,
 	isShoppingItemExists,
-	isShoppingItemNotBought
+	isShoppingItemNotBought,
+	isPreviousShoppingItemExistsAndMatchesName
 } from '../validators/valFinances';
 import {
 	mutAddExpense,
@@ -15,7 +16,9 @@ import {
 	mutAddShoppingItem,
 	mutUpdateShoppingItem,
 	mutDeleteShoppingItem,
-	mutSettleUp
+	mutSettleUp,
+	mutAddPreviousShoppingItem,
+	mutDeletePreviousShoppingItem
 } from '../mutators/mutFinances';
 import { calculateSettlement } from '$shared/store/nydelic-chores/aggregators/calculateSettlement';
 
@@ -71,12 +74,23 @@ export const handleAddShoppingItem = createCommandHandler<
 	const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
 	validateCommand(isPlayerJoined(userPlayerId));
 
+	if (commandData.previousItemId) {
+		validateCommand(
+			isPreviousShoppingItemExistsAndMatchesName(commandData.previousItemId, commandData.name)
+		);
+	}
+
 	const itemId = uuid();
 	mut(mutAddShoppingItem, {
 		itemId,
 		name: commandData.name,
 		addedById: commandData.addedById
 	});
+
+	if (commandData.previousItemId) {
+		mut(mutDeletePreviousShoppingItem, { itemId: commandData.previousItemId });
+	}
+
 	return { itemId };
 });
 
@@ -90,6 +104,16 @@ export const handleUpdateShoppingItem = createCommandHandler<
 	validateCommand(isShoppingItemExists(commandData.itemId));
 
 	mut(mutUpdateShoppingItem, { itemId: commandData.itemId, patch: commandData.patch });
+
+	if (commandData.patch.status === 'bought') {
+		const item = state.current.finances.shoppingList.find((i) => i.id === commandData.itemId);
+		if (item) {
+			mut(mutAddPreviousShoppingItem, {
+				itemId: uuid(),
+				name: commandData.patch.name || item.name
+			});
+		}
+	}
 });
 
 export const handleDeleteShoppingItem = createCommandHandler<
@@ -136,6 +160,12 @@ export const handleMarkShoppingItemBought = createCommandHandler<
 		}
 	});
 
+	// Add to previous shopping items catalog
+	mut(mutAddPreviousShoppingItem, {
+		itemId: uuid(),
+		name: item.name
+	});
+
 	return { expenseId };
 });
 
@@ -153,3 +183,14 @@ export const handleSettleUp = createCommandHandler<NydelicStores, 'nydelic-chore
 		return { transactions };
 	}
 );
+
+export const handleDeletePreviousShoppingItem = createCommandHandler<
+	NydelicStores,
+	'nydelic-chores',
+	'delete-previous-shopping-item'
+>('delete-previous-shopping-item', async ({ validateCommand, commandData, mut, meta, state }) => {
+	const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
+	validateCommand(isPlayerJoined(userPlayerId));
+
+	mut(mutDeletePreviousShoppingItem, { itemId: commandData.itemId });
+});

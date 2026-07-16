@@ -140,3 +140,30 @@ export const mutSettleUp = createMutator<
 		);
 	}
 });
+
+export const mutAddPreviousShoppingItem = createMutator<
+	NydelicStores,
+	'nydelic-chores',
+	{ itemId: string; name: string }
+>(({ stateDraft }, { itemId, name }) => {
+	if (!stateDraft.finances.previousShoppingItems) stateDraft.finances.previousShoppingItems = [];
+	
+	const exists = stateDraft.finances.previousShoppingItems.find(
+		(i) => i.name.toLowerCase().trim() === name.toLowerCase().trim()
+	);
+	
+	if (!exists) {
+		stateDraft.finances.previousShoppingItems.push({ id: itemId, name });
+	}
+});
+
+export const mutDeletePreviousShoppingItem = createMutator<
+	NydelicStores,
+	'nydelic-chores',
+	{ itemId: string }
+>(({ stateDraft }, { itemId }) => {
+	if (!stateDraft.finances.previousShoppingItems) return;
+	stateDraft.finances.previousShoppingItems = stateDraft.finances.previousShoppingItems.filter(
+		(i) => i.id !== itemId
+	);
+});
