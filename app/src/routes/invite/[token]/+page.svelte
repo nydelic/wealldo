@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import { processInvite } from './processInvite.remote';
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
 	import { cn } from '$lib/utils';
 	import { buttonVariants } from '$lib/components/ui/button';
 	import { resolve } from '$app/paths';
+	import type { PageProps } from './$types';
+	let { params }: PageProps = $props();
 </script>
 
 <svelte:boundary>
-	{const errResult = await processInvite({ token: page.params.token as string })}
+	{const errResult = await processInvite({ token: params.token })}
 	<div class="flex flex-col h-screen items-center justify-center gap-4">
 		{#if errResult?.error}
 			<p>{errResult.error}</p>

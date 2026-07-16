@@ -143,6 +143,61 @@
 							</div>
 						</Card.Content>
 					</Card.Root>
+				{:else if event.kind === 'expense-update'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
+									>
+									<span class="text-muted-foreground">
+										{#if event.action === 'add-expense'}
+											added an expense:
+										{:else if event.action === 'edit-expense'}
+											updated an expense:
+										{:else if event.action === 'delete-expense'}
+											deleted an expense:
+										{/if}
+									</span>
+									<strong>{event.expenseName}</strong>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap"
+									>{formatDate(event.timestamp)}</span
+								>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{:else if event.kind === 'shopping-list-update'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
+									>
+									<span class="text-muted-foreground"> added a shopping item: </span>
+									<strong>{event.itemName}</strong>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap"
+									>{formatDate(event.timestamp)}</span
+								>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{:else if event.kind === 'settlement-update'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
+									>
+									<span class="text-muted-foreground"> settled up all expenses!</span>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap"
+									>{formatDate(event.timestamp)}</span
+								>
+							</div>
+						</Card.Content>
+					</Card.Root>
 				{/if}
 			{/each}
 		</div>

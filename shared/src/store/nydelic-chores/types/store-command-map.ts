@@ -1,3 +1,4 @@
+import type { SettlementTransaction } from './finances/settlement';
 import type { Recurrence } from './recurrence';
 
 /**
@@ -196,6 +197,7 @@ export interface StoreCommandMap {
 		data: {
 			name: string;
 			addedById: string;
+			previousItemId?: string;
 		};
 		result: {
 			itemId: string;
@@ -230,11 +232,17 @@ export interface StoreCommandMap {
 			expenseId: string;
 		};
 	};
+	/** Delete an item from the previous shopping list catalog. */
+	'delete-previous-shopping-item': {
+		data: {
+			itemId: string;
+		};
+	};
 	/** Settle up debts and clear active expenses. */
 	'settle-up': {
 		data: {};
 		result: {
-			transactions: import('./finances/settlement').SettlementTransaction[];
+			transactions: SettlementTransaction[];
 		};
 	};
 }

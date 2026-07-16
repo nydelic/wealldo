@@ -28,7 +28,8 @@ import {
 	handleUpdateShoppingItem,
 	handleDeleteShoppingItem,
 	handleMarkShoppingItemBought,
-	handleSettleUp
+	handleSettleUp,
+	handleDeletePreviousShoppingItem
 } from './handlers/financesHandlers';
 import type { NydelicStores } from '$shared/store/nydelic-store-map';
 
@@ -59,5 +60,6 @@ export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
 	'update-shopping-item': handleUpdateShoppingItem,
 	'delete-shopping-item': handleDeleteShoppingItem,
 	'mark-shopping-item-bought': handleMarkShoppingItemBought,
-	'settle-up': handleSettleUp
+	'settle-up': handleSettleUp,
+	'delete-previous-shopping-item': handleDeletePreviousShoppingItem
 };

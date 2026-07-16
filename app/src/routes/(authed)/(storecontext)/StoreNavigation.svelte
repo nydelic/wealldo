@@ -12,9 +12,11 @@
 		Trophy,
 		History as HistoryIcon,
 		Settings,
-		ListTodo,
 		SquareCheck,
-		StickyNote
+		StickyNote,
+		CircleDollarSign,
+		ShoppingCart,
+		ArrowLeftRight
 	} from '@lucide/svelte';
 	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
 	import { BellRing } from '@lucide/svelte';
@@ -63,24 +65,53 @@
 	});
 
 	const navItems = [
-		{ path: '/(authed)/chores/[instance_id]' as const, label: 'Chores', icon: SquareCheck },
 		{
-			path: '/(authed)/chores/[instance_id]/corkboard' as const,
+			path: '/(authed)/(storecontext)/chores/[instance_id]' as const,
+			label: 'Chores',
+			icon: SquareCheck
+		},
+		{
+			path: '/(authed)/(storecontext)/chores/[instance_id]/corkboard' as const,
 			label: 'Corkboard',
 			icon: StickyNote
 		},
-		{ path: '/(authed)/chores/[instance_id]/manage' as const, label: 'Manage', icon: ListTodo },
 		{
-			path: '/(authed)/chores/[instance_id]/leaderboard' as const,
+			path: '/(authed)/(storecontext)/chores/[instance_id]/leaderboard' as const,
 			label: 'Leaderboard',
 			icon: Trophy
 		},
 		{
-			path: '/(authed)/chores/[instance_id]/history' as const,
+			path: '/(authed)/(storecontext)/chores/[instance_id]/history' as const,
 			label: 'History',
 			icon: HistoryIcon
 		},
-		{ path: '/(authed)/chores/[instance_id]/settings' as const, label: 'Settings', icon: Settings }
+		{
+			path: '/(authed)/(storecontext)/finances/[instance_id]' as const,
+			label: 'Finances',
+			icon: CircleDollarSign,
+			subItems: [
+				{
+					path: '/(authed)/(storecontext)/finances/[instance_id]' as const,
+					label: 'Expenses',
+					icon: CircleDollarSign
+				},
+				{
+					path: '/(authed)/(storecontext)/finances/[instance_id]/shopping' as const,
+					label: 'Shopping',
+					icon: ShoppingCart
+				},
+				{
+					path: '/(authed)/(storecontext)/finances/[instance_id]/settlements' as const,
+					label: 'Settlements',
+					icon: ArrowLeftRight
+				}
+			]
+		},
+		{
+			path: '/(authed)/(storecontext)/chores/[instance_id]/settings' as const,
+			label: 'Settings',
+			icon: Settings
+		}
 	];
 
 	function isActive(href: string) {
@@ -92,8 +123,11 @@
 	<AppSidebar currentStoreId={instanceId}>
 		{#each navItems as item (item.path)}
 			{@const href = resolve(item.path, { instance_id: instanceId })}
+			{@const isItemActive = item.subItems
+				? page.url.pathname.includes('/finances')
+				: isActive(href)}
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton isActive={isActive(href)}>
+				<Sidebar.MenuButton isActive={isItemActive}>
 					{#snippet child({ props })}
 						<a {href} {...props}>
 							<item.icon class="w-5 h-5" />
@@ -101,6 +135,23 @@
 						</a>
 					{/snippet}
 				</Sidebar.MenuButton>
+				{#if item.subItems}
+					<Sidebar.MenuSub>
+						{#each item.subItems as subItem (subItem.path)}
+							{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
+							<Sidebar.MenuSubItem>
+								<Sidebar.MenuSubButton isActive={isActive(subHref)}>
+									{#snippet child({ props })}
+										<a href={subHref} {...props}>
+											<subItem.icon class="w-4 h-4" />
+											<span>{subItem.label}</span>
+										</a>
+									{/snippet}
+								</Sidebar.MenuSubButton>
+							</Sidebar.MenuSubItem>
+						{/each}
+					</Sidebar.MenuSub>
+				{/if}
 			</Sidebar.MenuItem>
 		{/each}
 	</AppSidebar>
@@ -174,10 +225,33 @@
 			<nav
 				class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
 			>
+				{#if page.url.pathname.includes('/finances')}
+					<div class="flex justify-around items-center h-12 border-b bg-muted/30">
+						{#each navItems.find((i) => i.label === 'Finances')?.subItems || [] as subItem (subItem.path)}
+							{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
+							{@const subActive = isActive(subHref)}
+							<a
+								href={subHref}
+								class={cn(
+									'flex h-full justify-center items-center gap-1 flex-1 transition-colors px-2',
+									subActive
+										? 'text-primary font-medium border-b-2 border-primary'
+										: 'text-muted-foreground'
+								)}
+							>
+								<subItem.icon class="w-4 h-4" />
+								<span class="text-xs">{subItem.label}</span>
+							</a>
+						{/each}
+					</div>
+				{/if}
+
 				<div class="flex justify-around items-center h-16">
 					{#each navItems as item (item.path)}
 						{@const href = resolve(item.path, { instance_id: instanceId })}
-						{@const active = isActive(href)}
+						{@const active = item.subItems
+							? page.url.pathname.includes('/finances')
+							: isActive(href)}
 						<a
 							{href}
 							class={cn(

@@ -22,7 +22,7 @@ export const login = form(
 
 		let foundUser;
 		if (isEmail) {
-			const normalized = (validator.normalizeEmail(usernameEmail) || usernameEmail) as string;
+			const normalized = validator.normalizeEmail(usernameEmail) || usernameEmail;
 			foundUser = await db
 				.selectFrom('user')
 				.select(['id', 'hash', 'username', 'email'])

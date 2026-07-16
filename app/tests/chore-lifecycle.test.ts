@@ -25,7 +25,7 @@ test.describe('Chore Lifecycle', () => {
 		const scheduledName = `My Scheduled Chore ${uniqueId}`;
 
 		// 1. Navigate to Manage page to create chores
-		await page.getByRole('link', { name: 'Manage', exact: true }).click();
+		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 
 		// Test Validation error (empty name)
 		await page.getByTestId('chore-submit').click();

@@ -12,13 +12,11 @@ test.describe('Finances Features', () => {
 		return userPage;
 	}
 
-	test('should be able to add and delete an expense', async ({ browser }) => {
+	test('should be able to add, edit, and delete an expense', async ({ browser }) => {
 		const userPage = await setupTest(browser, 'user1', 'store1');
 		const page = userPage.page;
 
-		// Navigate to Finances via Corkboard
-		await page.getByRole('link', { name: 'Corkboard', exact: true }).click();
-		await page.getByRole('link', { name: /Finances/i }).click();
+		await page.getByRole('link', { name: 'Finances', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
 
 		// Add an expense
@@ -31,15 +29,29 @@ test.describe('Finances Features', () => {
 		await expect(page.getByText('Groceries').first()).toBeVisible();
 		await expect(page.getByText('$45.00').first()).toBeVisible();
 
+		// Edit the expense
+		const expenseItem = page.locator('.flex-col', { hasText: 'Groceries' }).locator('..');
+		await expenseItem.getByRole('button', { name: 'Edit expense' }).click();
+
+		await page.getByLabel('Description').fill('Weekly Groceries');
+		await page.getByLabel('Amount').fill('50.00');
+		await page.getByRole('dialog').getByRole('button', { name: 'Save Changes' }).click();
+
+		// Wait for expense to update
+		await expect(page.getByText('Weekly Groceries').first()).toBeVisible();
+		await expect(page.getByText('$50.00').first()).toBeVisible();
+
 		// Delete the expense
-		const expenseItem = page
-			.locator('.flex-col', { hasText: 'Groceries' })
-			.locator('..')
+		const updatedExpenseItem = page
+			.locator('.flex-col', { hasText: 'Weekly Groceries' })
 			.locator('..');
-		await expenseItem.getByRole('button', { name: 'Delete expense' }).click(); // Click trash icon
+		await updatedExpenseItem.getByRole('button', { name: 'Delete expense' }).click();
+
+		// Confirm deletion
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
 		// Wait for expense to disappear
-		await expect(page.getByText('Groceries')).not.toBeVisible();
+		await expect(page.getByText('Weekly Groceries')).not.toBeVisible();
 
 		await userPage.close();
 	});
@@ -48,9 +60,7 @@ test.describe('Finances Features', () => {
 		const userPage = await setupTest(browser, 'user3', 'store2');
 		const page = userPage.page;
 
-		// Navigate to Shopping List via Corkboard
-		await page.getByRole('link', { name: 'Corkboard', exact: true }).click();
-		await page.getByRole('link', { name: /Finances/i }).click();
+		await page.getByRole('link', { name: 'Finances', exact: true }).click();
 		await page.getByRole('link', { name: 'Shopping', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Shopping List', exact: true })).toBeVisible();
 
@@ -69,7 +79,9 @@ test.describe('Finances Features', () => {
 		await page.getByRole('dialog').getByRole('button', { name: 'Mark as Bought' }).click();
 
 		// Wait for item to disappear from shopping list
-		await expect(page.getByText('Oat Milk', { exact: true })).not.toBeVisible();
+		await expect(
+			page.getByTestId('active-items').getByText('Oat Milk', { exact: true })
+		).not.toBeVisible();
 
 		// Go back to Expenses and verify the new expense from shopping list
 		await page.getByRole('link', { name: 'Expenses', exact: true }).click();
@@ -80,12 +92,12 @@ test.describe('Finances Features', () => {
 	});
 
 	test('should calculate and archive settlements', async ({ browser }) => {
-		const userPage = await setupTest(browser, 'user4', 'store2');
+		const userPage = await setupTest(browser, 'user4', 'store4');
 		const page = userPage.page;
 
 		// Navigate to Finances via Corkboard
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).click();
-		await page.getByRole('link', { name: /Finances/i }).click();
+		await page.getByRole('link', { name: 'Finances', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
 
 		// Add a test expense to ensure there is something to settle
@@ -114,6 +126,69 @@ test.describe('Finances Features', () => {
 
 		// Should see the settlements page loaded correctly
 		await expect(page.getByText('Settlements').first()).toBeVisible();
+
+		await userPage.close();
+	});
+
+	test('should manage previous shopping items correctly', async ({ browser }) => {
+		// Use a different store (store3) to prevent parallel test interference
+		const userPage = await setupTest(browser, 'user1', 'store3');
+		const page = userPage.page;
+
+		// Navigate to Shopping List
+		await page.getByRole('link', { name: 'Finances', exact: true }).click();
+		await page.getByRole('link', { name: 'Shopping', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Shopping List', exact: true })).toBeVisible();
+
+		// 1. Add a new item
+		await page.getByPlaceholder('Add a new item...').fill('Almond Milk');
+		await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+		await expect(page.getByText('Almond Milk').first()).toBeVisible();
+
+		// 2. Mark as bought to push it to the previous items catalog
+		await page.getByRole('button', { name: 'Mark as bought' }).click();
+		await page.getByLabel('Amount').fill('4.50');
+		await page.getByRole('dialog').getByRole('button', { name: 'Mark as Bought' }).click();
+
+		// Wait for it to disappear from active
+		await expect(
+			page.getByTestId('active-items').getByText('Almond Milk', { exact: true })
+		).not.toBeVisible();
+
+		// 3. Verify it appears in Previous Items
+		await expect(page.getByRole('heading', { name: 'Previous Items' })).toBeVisible();
+		const previousItemContainer = page
+			.getByTestId('previous-items')
+			.locator('> div')
+			.filter({ hasText: 'Almond Milk' });
+		await expect(previousItemContainer).toBeVisible();
+
+		// 4. Test "Add" action from previous list
+		await previousItemContainer.getByRole('button', { name: 'Add' }).click();
+
+		// Verify it is removed from previous items
+		await expect(page.getByRole('heading', { name: 'Previous Items' })).not.toBeVisible();
+
+		// Verify it is back in active list
+		await expect(page.getByText('Almond Milk').first()).toBeVisible();
+
+		// 5. Mark as bought again to test the "Delete" from previous
+		await page.getByRole('button', { name: 'Mark as bought' }).click();
+		await page.getByLabel('Amount').fill('4.50');
+		await page.getByRole('dialog').getByRole('button', { name: 'Mark as Bought' }).click();
+
+		// 6. Delete from previous
+		const newPreviousItemContainer = page
+			.getByTestId('previous-items')
+			.locator('> div')
+			.filter({ hasText: 'Almond Milk' });
+		await newPreviousItemContainer
+			.getByRole('button', { name: 'Delete item from previous' })
+			.click();
+
+		// Wait for it to disappear completely
+		await expect(page.getByRole('heading', { name: 'Previous Items' })).not.toBeVisible();
 
 		await userPage.close();
 	});

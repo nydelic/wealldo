@@ -2,7 +2,7 @@
 	"$schema": "https://shadcn-svelte.com/schema.json",
 	"tailwind": {
 		"css": "src/routes/styles.css",
-		"baseColor": "taupe"
+		"baseColor": "mauve"
 	},
 	"aliases": {
 		"components": "$lib/components",

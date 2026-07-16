@@ -12,8 +12,10 @@ export const mutAddExpense = createMutator<
 		payeeId: string;
 		beneficiaryIds: string[];
 		date: number;
+		playerId: string;
+		historyEventId: string;
 	}
->(({ stateDraft }, { expenseId, description, amount, payeeId, beneficiaryIds, date }) => {
+>(({ stateDraft }, { expenseId, description, amount, payeeId, beneficiaryIds, date, playerId, historyEventId }) => {
 	if (!stateDraft.finances.expenses) stateDraft.finances.expenses = [];
 	stateDraft.finances.expenses.push({
 		id: expenseId,
@@ -22,6 +24,15 @@ export const mutAddExpense = createMutator<
 		payeeId,
 		beneficiaryIds,
 		date
+	});
+	stateDraft.history.push({
+		id: historyEventId,
+		kind: 'expense-update',
+		action: 'add-expense',
+		expenseId,
+		expenseName: description,
+		playerId,
+		timestamp: date
 	});
 });
 
@@ -37,8 +48,10 @@ export const mutUpdateExpense = createMutator<
 			beneficiaryIds?: string[];
 			date?: number;
 		};
+		playerId: string;
+		historyEventId: string;
 	}
->(({ stateDraft }, { expenseId, patch }) => {
+>(({ stateDraft }, { expenseId, patch, playerId, historyEventId }) => {
 	if (!stateDraft.finances.expenses) return;
 	const expense = stateDraft.finances.expenses.find((e) => e.id === expenseId);
 	if (!expense) return;
@@ -48,15 +61,29 @@ export const mutUpdateExpense = createMutator<
 	if (patch.payeeId !== undefined) expense.payeeId = patch.payeeId;
 	if (patch.beneficiaryIds !== undefined) expense.beneficiaryIds = patch.beneficiaryIds;
 	if (patch.date !== undefined) expense.date = patch.date;
+
+	stateDraft.history.push({
+		id: historyEventId,
+		kind: 'expense-update',
+		action: 'edit-expense',
+		expenseId,
+		expenseName: expense.description,
+		playerId,
+		timestamp: Date.now()
+	});
 });
 
 export const mutDeleteExpense = createMutator<
 	NydelicStores,
 	'nydelic-chores',
-	{ expenseId: string }
->(({ stateDraft }, { expenseId }) => {
+	{ expenseId: string; playerId: string; historyEventId: string }
+>(({ stateDraft }, { expenseId, playerId, historyEventId }) => {
 	if (!stateDraft.finances.expenses) return;
-	stateDraft.finances.expenses = stateDraft.finances.expenses.filter((e) => e.id !== expenseId);
+	const expenseIndex = stateDraft.finances.expenses.findIndex((e) => e.id === expenseId);
+	if (expenseIndex === -1) return;
+
+	const expenseName = stateDraft.finances.expenses[expenseIndex].description;
+	stateDraft.finances.expenses.splice(expenseIndex, 1);
 
 	// Unlink shopping list items
 	if (stateDraft.finances.shoppingList) {
@@ -67,19 +94,39 @@ export const mutDeleteExpense = createMutator<
 			}
 		}
 	}
+
+	stateDraft.history.push({
+		id: historyEventId,
+		kind: 'expense-update',
+		action: 'delete-expense',
+		expenseId,
+		expenseName,
+		playerId,
+		timestamp: Date.now()
+	});
 });
 
 export const mutAddShoppingItem = createMutator<
 	NydelicStores,
 	'nydelic-chores',
-	{ itemId: string; name: string; addedById: string }
->(({ stateDraft }, { itemId, name, addedById }) => {
+	{ itemId: string; name: string; addedById: string; historyEventId: string }
+>(({ stateDraft }, { itemId, name, addedById, historyEventId }) => {
 	if (!stateDraft.finances.shoppingList) stateDraft.finances.shoppingList = [];
 	stateDraft.finances.shoppingList.push({
 		id: itemId,
 		name,
 		addedById,
 		status: 'needed'
+	});
+	
+	stateDraft.history.push({
+		id: historyEventId,
+		kind: 'shopping-list-update',
+		action: 'add-item',
+		itemId,
+		itemName: name,
+		playerId: addedById,
+		timestamp: Date.now()
 	});
 });
 
@@ -114,8 +161,8 @@ export const mutDeleteShoppingItem = createMutator<
 export const mutSettleUp = createMutator<
 	NydelicStores,
 	'nydelic-chores',
-	{ settlementId: string; transactions: SettlementTransaction[]; date: number }
->(({ stateDraft }, { settlementId, transactions, date }) => {
+	{ settlementId: string; transactions: SettlementTransaction[]; date: number; playerId: string; historyEventId: string }
+>(({ stateDraft }, { settlementId, transactions, date, playerId, historyEventId }) => {
 	if (!stateDraft.finances.settlements) stateDraft.finances.settlements = [];
 
 	stateDraft.finances.settlements.push({
@@ -139,4 +186,40 @@ export const mutSettleUp = createMutator<
 			(i) => i.status !== 'bought'
 		);
 	}
+
+	stateDraft.history.push({
+		id: historyEventId,
+		kind: 'settlement-update',
+		action: 'create-settlement',
+		settlementId,
+		playerId,
+		timestamp: date
+	});
+});
+
+export const mutAddPreviousShoppingItem = createMutator<
+	NydelicStores,
+	'nydelic-chores',
+	{ itemId: string; name: string }
+>(({ stateDraft }, { itemId, name }) => {
+	if (!stateDraft.finances.previousShoppingItems) stateDraft.finances.previousShoppingItems = [];
+	
+	const exists = stateDraft.finances.previousShoppingItems.find(
+		(i) => i.name.toLowerCase().trim() === name.toLowerCase().trim()
+	);
+	
+	if (!exists) {
+		stateDraft.finances.previousShoppingItems.push({ id: itemId, name });
+	}
+});
+
+export const mutDeletePreviousShoppingItem = createMutator<
+	NydelicStores,
+	'nydelic-chores',
+	{ itemId: string }
+>(({ stateDraft }, { itemId }) => {
+	if (!stateDraft.finances.previousShoppingItems) return;
+	stateDraft.finances.previousShoppingItems = stateDraft.finances.previousShoppingItems.filter(
+		(i) => i.id !== itemId
+	);
 });

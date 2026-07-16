@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -134,25 +132,6 @@
 		</Card.Header>
 		<Card.Content class="space-y-4">
 			<div class="flex flex-wrap gap-8 items-start">
-				<div class="group relative flex flex-col items-center">
-					<a
-						href={resolve('/(authed)/finances/[instance_id]', {
-							instance_id: page.params.instance_id as string
-						})}
-						class="flex flex-col items-center gap-2"
-					>
-						<div
-							class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-bold uppercase border-2 shadow-sm transition-transform group-hover:scale-105"
-							style="background-color: #10b98120; color: #10b981; border-color: #10b98150;"
-						>
-							FI
-						</div>
-						<span
-							class="font-medium text-sm text-center line-clamp-2 max-w-20 leading-tight text-foreground"
-							>Finances</span
-						>
-					</a>
-				</div>
 				{#each links as link (link.linkId)}
 					<div class="group relative flex flex-col items-center">
 						<a

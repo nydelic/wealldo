@@ -7,6 +7,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import { buttonVariants } from '$lib/components/ui/button';
 	import { cn } from '$lib/utils';
+	import { ListTodo } from '@lucide/svelte';
 
 	const storeCtx = getStoreCtx();
 
@@ -35,7 +36,7 @@
 				<Card.Content>
 					<a
 						class={cn(buttonVariants({ variant: 'default', size: 'default' }))}
-						href={resolve('/(authed)/chores/[instance_id]/settings', {
+						href={resolve('/(authed)/(storecontext)/chores/[instance_id]/settings', {
 							instance_id: storeId
 						})}
 						data-testid="go-to-settings"
@@ -45,5 +46,16 @@
 				</Card.Content>
 			</Card.Root>
 		{/if}
+
+		<div class="flex justify-center pt-4">
+			<a
+				class={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'w-full gap-2')}
+				href={resolve('/(authed)/(storecontext)/chores/[instance_id]/manage', {
+					instance_id: storeId
+				})}
+			>
+				<ListTodo class="w-4 h-4" /> Manage Chores
+			</a>
+		</div>
 	</div>
 {/if}

@@ -6,8 +6,8 @@
 <Card.Root>
 	<Card.Header>
 		<Card.SectionTitle>History</Card.SectionTitle>
-		<Card.Title>Recent completions</Card.Title>
-		<Card.Description>Review what changed recently and who earned the points.</Card.Description>
+		<Card.Title>Recent activity</Card.Title>
+		<Card.Description>Review what happened recently.</Card.Description>
 	</Card.Header>
 	<Card.Content>
 		<History />
