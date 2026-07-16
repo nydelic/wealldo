@@ -74,7 +74,8 @@ test.describe('Advanced Chore Interactions (Multiplayer)', () => {
 
 		// 4. Fair rotation
 		// Player 1 creates two new chores.
-		await player1.getByRole('link', { name: 'Manage', exact: true }).click();
+		await player1.getByRole('link', { name: 'Chores', exact: true }).click();
+		await player1.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 		await player1.getByTestId('chore-name').fill('Fair Chore A');
 		await player1.getByTestId('chore-points').fill('10');
 		await player1.getByTestId('chore-submit').click();
@@ -91,7 +92,8 @@ test.describe('Advanced Chore Interactions (Multiplayer)', () => {
 
 		// Playwright 1 should now have 10 points.
 		// Player 2 Create Chore B
-		await player2.getByRole('link', { name: 'Manage', exact: true }).click();
+		await player2.getByRole('link', { name: 'Chores', exact: true }).click();
+		await player2.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 		await player2.getByTestId('chore-name').fill('Fair Chore B');
 		await player2.getByTestId('chore-points').fill('5');
 		await player2.getByTestId('chore-submit').click();
