@@ -12,7 +12,7 @@ test.describe('Finances Features', () => {
 		return userPage;
 	}
 
-	test('should be able to add and delete an expense', async ({ browser }) => {
+	test('should be able to add, edit, and delete an expense', async ({ browser }) => {
 		const userPage = await setupTest(browser, 'user1', 'store1');
 		const page = userPage.page;
 
@@ -31,15 +31,29 @@ test.describe('Finances Features', () => {
 		await expect(page.getByText('Groceries').first()).toBeVisible();
 		await expect(page.getByText('$45.00').first()).toBeVisible();
 
+		// Edit the expense
+		const expenseItem = page.locator('.flex-col', { hasText: 'Groceries' }).locator('..');
+		await expenseItem.getByRole('button', { name: 'Edit expense' }).click();
+
+		await page.getByLabel('Description').fill('Weekly Groceries');
+		await page.getByLabel('Amount').fill('50.00');
+		await page.getByRole('dialog').getByRole('button', { name: 'Save Changes' }).click();
+
+		// Wait for expense to update
+		await expect(page.getByText('Weekly Groceries').first()).toBeVisible();
+		await expect(page.getByText('$50.00').first()).toBeVisible();
+
 		// Delete the expense
-		const expenseItem = page
-			.locator('.flex-col', { hasText: 'Groceries' })
-			.locator('..')
+		const updatedExpenseItem = page
+			.locator('.flex-col', { hasText: 'Weekly Groceries' })
 			.locator('..');
-		await expenseItem.getByRole('button', { name: 'Delete expense' }).click(); // Click trash icon
+		await updatedExpenseItem.getByRole('button', { name: 'Delete expense' }).click();
+
+		// Confirm deletion
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
 		// Wait for expense to disappear
-		await expect(page.getByText('Groceries')).not.toBeVisible();
+		await expect(page.getByText('Weekly Groceries')).not.toBeVisible();
 
 		await userPage.close();
 	});
