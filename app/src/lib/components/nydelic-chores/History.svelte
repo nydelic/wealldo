@@ -174,13 +174,7 @@
 								<div>
 									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
 									>
-									<span class="text-muted-foreground">
-										{#if event.action === 'add-item'}
-											added a shopping item:
-										{:else if event.action === 'complete-item'}
-											bought a shopping item:
-										{/if}
-									</span>
+									<span class="text-muted-foreground"> added a shopping item: </span>
 									<strong>{event.itemName}</strong>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap"
