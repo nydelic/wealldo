@@ -217,7 +217,7 @@
 						emitChoreMove(storeCtx, {
 							id: 'annoy-player',
 							data: {
-								targetPlayerId: confirmRemindChore.assignee as string,
+								targetPlayerId: confirmRemindChore.assignee,
 								choreId: confirmRemindChoreId
 							}
 						});
