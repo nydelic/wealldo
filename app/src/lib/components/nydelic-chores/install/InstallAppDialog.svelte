@@ -2,7 +2,7 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { onMount } from 'svelte';
-	import { Apple, Smartphone, Monitor, Share, PlusSquare } from '@lucide/svelte';
+	import { Apple, Bot, Smartphone, Monitor, Share, PlusSquare } from '@lucide/svelte';
 	import Button from '$lib/components/ui/button/button.svelte';
 
 	let { open = $bindable(false), onDismiss }: { open: boolean; onDismiss: () => void } = $props();
@@ -43,7 +43,7 @@
 					<span class="sr-only">iOS</span>
 				</Tabs.Trigger>
 				<Tabs.Trigger value="android" title="Android">
-					<Smartphone class="w-4 h-4 mr-1" />
+					<Bot class="w-4 h-4 mr-1" />
 					<span class="sr-only">Android</span>
 				</Tabs.Trigger>
 				<Tabs.Trigger value="mac" title="macOS">

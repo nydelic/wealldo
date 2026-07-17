@@ -162,11 +162,18 @@
 							<button
 								type="button"
 								onclick={item.action}
-								class="flex items-center w-full"
 								{...props}
+								class={cn(
+									props.class as string,
+									'flex items-center w-full text-amber-300 hover:text-amber-200 transition-colors'
+								)}
 							>
-								<item.icon class="w-5 h-5" />
-								<span>{item.label}</span>
+								<item.icon
+									class="w-5 h-5 drop-shadow-[0_0_12px_rgba(251,191,36,1)] animate-pulse"
+								/>
+								<span class="font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+									>{item.label}</span
+								>
 							</button>
 						{/snippet}
 					</Sidebar.MenuButton>
@@ -309,10 +316,14 @@
 							<button
 								type="button"
 								onclick={item.action}
-								class="flex flex-col h-full justify-center items-center rounded-none gap-1 flex-1 transition-colors text-muted-foreground hover:bg-muted/50"
+								class="flex flex-col h-full justify-center items-center rounded-none gap-1 flex-1 transition-colors text-amber-300 hover:bg-muted/50 hover:text-amber-200"
 							>
-								<item.icon class="w-5 h-5" />
-								<span class="text-[0.65rem]">{item.label}</span>
+								<item.icon
+									class="w-5 h-5 drop-shadow-[0_0_12px_rgba(251,191,36,1)] animate-pulse"
+								/>
+								<span class="text-[0.65rem] font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+									>{item.label}</span
+								>
 							</button>
 						{:else}
 							{@const href = resolve(item.path, { instance_id: instanceId })}
