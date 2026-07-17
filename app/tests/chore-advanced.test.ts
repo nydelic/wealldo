@@ -63,11 +63,13 @@ test.describe('Advanced Chore Interactions (Multiplayer)', () => {
 
 		// 3. Reset Scores
 		// Player 1 goes to leaderboard and resets scores
+		await player1.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await player1.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await player1.getByRole('button', { name: 'Reset Scores', exact: true }).click();
 		await player1.getByRole('alertdialog').getByRole('button', { name: 'Reset Scores' }).click();
 
 		// Verify scores are 0 on Player 2's screen
+		await player2.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await player2.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(player2.getByTestId('points-player-1')).toHaveText('0 pts');
 		await expect(player2.getByTestId('points-player-2')).toHaveText('0 pts');

@@ -90,6 +90,7 @@ test.describe('Chore Lifecycle', () => {
 		await expect(page.getByText(scheduledName).first()).toBeHidden();
 
 		// 6. Check points
+		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		// Points should be 20 for the current user
 		await expect(page.getByText('20 pts').first()).toBeVisible({ timeout: 5000 });

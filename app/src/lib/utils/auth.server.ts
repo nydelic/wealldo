@@ -73,7 +73,7 @@ export function setAuthCookies(cookies: Cookies, token: string, refreshToken: st
 		path: AUTH_COOKIE_PATH,
 		sameSite: 'strict',
 		maxAge: AUTH_COOKIE_AGE_SECONDS,
-		secure: true
+		secure: import.meta.env.DEV ? false : true // otherwise safari wont work in dev
 	});
 
 	cookies.set(REFRESH_COOKIE_NAME, refreshToken, {
@@ -81,6 +81,6 @@ export function setAuthCookies(cookies: Cookies, token: string, refreshToken: st
 		path: REFRESH_COOKIE_PATH,
 		sameSite: 'strict',
 		maxAge: REFRESH_COOKIE_AGE_SECONDS,
-		secure: true
+		secure: import.meta.env.DEV ? false : true // otherwise safari wont work in dev
 	});
 }

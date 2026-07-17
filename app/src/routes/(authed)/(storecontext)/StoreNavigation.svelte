@@ -16,7 +16,8 @@
 		StickyNote,
 		CircleDollarSign,
 		ShoppingCart,
-		ArrowLeftRight
+		ArrowLeftRight,
+		Download
 	} from '@lucide/svelte';
 	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
 	import { BellRing } from '@lucide/svelte';
@@ -26,6 +27,7 @@
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import AppSidebar from '$lib/components/nydelic-chores/nav/app-sidebar.svelte';
 	import ProjectSwitcher from '$lib/components/nydelic-chores/nav/project-switcher.svelte';
+	import InstallAppDialog from '$lib/components/nydelic-chores/install/InstallAppDialog.svelte';
 
 	let {
 		children,
@@ -42,6 +44,10 @@
 	const push = useNotifications();
 	const subsCtx = getSubscriptionsCtx();
 	let bannerDismissed = $state(true); // default to true to prevent hydration mismatch, set in onMount
+	let installInstructionsDismissed = $state(true); // default to true to prevent hydration mismatch, set in onMount
+
+	let isStandalone = $state(true);
+	let showInstallModal = $state(false);
 
 	let roughTimeOfDay = $derived.by(() => {
 		const hour = new Date().getHours();
@@ -62,9 +68,17 @@
 		// Notifications Banner logic
 		push.init();
 		bannerDismissed = localStorage.getItem('notifications_banner_dismissed') === '1';
+
+		installInstructionsDismissed = localStorage.getItem('install_instructions_dismissed') === '1';
+
+		isStandalone =
+			window.matchMedia('(display-mode: standalone)').matches ||
+			('standalone' in navigator && !!navigator.standalone);
 	});
 
-	const navItems = [
+	let shouldDisplayInstallInstructions = $derived(!installInstructionsDismissed && !isStandalone);
+
+	let navItems = $derived([
 		{
 			path: '/(authed)/(storecontext)/chores/[instance_id]' as const,
 			label: 'Chores',
@@ -73,17 +87,24 @@
 		{
 			path: '/(authed)/(storecontext)/chores/[instance_id]/corkboard' as const,
 			label: 'Corkboard',
-			icon: StickyNote
-		},
-		{
-			path: '/(authed)/(storecontext)/chores/[instance_id]/leaderboard' as const,
-			label: 'Leaderboard',
-			icon: Trophy
-		},
-		{
-			path: '/(authed)/(storecontext)/chores/[instance_id]/history' as const,
-			label: 'History',
-			icon: HistoryIcon
+			icon: StickyNote,
+			subItems: [
+				{
+					path: '/(authed)/(storecontext)/chores/[instance_id]/corkboard' as const,
+					label: 'Corkboard',
+					icon: StickyNote
+				},
+				{
+					path: '/(authed)/(storecontext)/chores/[instance_id]/history' as const,
+					label: 'History',
+					icon: HistoryIcon
+				},
+				{
+					path: '/(authed)/(storecontext)/chores/[instance_id]/leaderboard' as const,
+					label: 'Leaderboard',
+					icon: Trophy
+				}
+			]
 		},
 		{
 			path: '/(authed)/(storecontext)/finances/[instance_id]' as const,
@@ -107,12 +128,22 @@
 				}
 			]
 		},
+		...(shouldDisplayInstallInstructions
+			? [
+					{
+						path: 'install' as const,
+						label: 'Install App',
+						icon: Download,
+						action: () => (showInstallModal = true)
+					}
+				]
+			: []),
 		{
 			path: '/(authed)/(storecontext)/chores/[instance_id]/settings' as const,
 			label: 'Settings',
 			icon: Settings
 		}
-	];
+	]);
 
 	function isActive(href: string) {
 		return page.url.pathname === href;
@@ -122,37 +153,66 @@
 <Sidebar.Provider>
 	<AppSidebar currentStoreId={instanceId}>
 		{#each navItems as item (item.path)}
-			{@const href = resolve(item.path, { instance_id: instanceId })}
-			{@const isItemActive = item.subItems
-				? page.url.pathname.includes('/finances')
-				: isActive(href)}
-			<Sidebar.MenuItem>
-				<Sidebar.MenuButton isActive={isItemActive}>
-					{#snippet child({ props })}
-						<a {href} {...props}>
-							<item.icon class="w-5 h-5" />
-							<span>{item.label}</span>
-						</a>
-					{/snippet}
-				</Sidebar.MenuButton>
-				{#if item.subItems}
-					<Sidebar.MenuSub>
-						{#each item.subItems as subItem (subItem.path)}
-							{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
-							<Sidebar.MenuSubItem>
-								<Sidebar.MenuSubButton isActive={isActive(subHref)}>
-									{#snippet child({ props })}
-										<a href={subHref} {...props}>
-											<subItem.icon class="w-4 h-4" />
-											<span>{subItem.label}</span>
-										</a>
-									{/snippet}
-								</Sidebar.MenuSubButton>
-							</Sidebar.MenuSubItem>
-						{/each}
-					</Sidebar.MenuSub>
-				{/if}
-			</Sidebar.MenuItem>
+			{#if item.path === 'install'}
+				<Sidebar.MenuItem>
+					<Sidebar.MenuButton isActive={false}>
+						{#snippet child({ props })}
+							<button
+								type="button"
+								onclick={item.action}
+								{...props}
+								class={cn(
+									props.class as string,
+									'flex items-center w-full text-amber-300 hover:text-amber-200 transition-colors'
+								)}
+							>
+								<item.icon
+									class="w-5 h-5 drop-shadow-[0_0_12px_rgba(251,191,36,1)] animate-pulse"
+								/>
+								<span class="font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+									>{item.label}</span
+								>
+							</button>
+						{/snippet}
+					</Sidebar.MenuButton>
+				</Sidebar.MenuItem>
+			{:else}
+				{@const href = resolve(item.path, { instance_id: instanceId })}
+				{@const isItemActive = item.subItems
+					? item.label === 'Finances'
+						? page.url.pathname.includes('/finances')
+						: item.subItems.some((subItem) =>
+								isActive(resolve(subItem.path, { instance_id: instanceId }))
+							)
+					: isActive(href)}
+				<Sidebar.MenuItem>
+					<Sidebar.MenuButton isActive={isItemActive}>
+						{#snippet child({ props })}
+							<a {href} {...props}>
+								<item.icon class="w-5 h-5" />
+								<span>{item.label}</span>
+							</a>
+						{/snippet}
+					</Sidebar.MenuButton>
+					{#if item.subItems}
+						<Sidebar.MenuSub>
+							{#each item.subItems as subItem (subItem.path)}
+								{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
+								<Sidebar.MenuSubItem>
+									<Sidebar.MenuSubButton isActive={isActive(subHref)}>
+										{#snippet child({ props })}
+											<a href={subHref} {...props}>
+												<subItem.icon class="w-4 h-4" />
+												<span>{subItem.label}</span>
+											</a>
+										{/snippet}
+									</Sidebar.MenuSubButton>
+								</Sidebar.MenuSubItem>
+							{/each}
+						</Sidebar.MenuSub>
+					{/if}
+				</Sidebar.MenuItem>
+			{/if}
 		{/each}
 	</AppSidebar>
 
@@ -225,43 +285,64 @@
 			<nav
 				class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
 			>
-				{#if page.url.pathname.includes('/finances')}
-					<div class="flex justify-around items-center h-12 border-b bg-muted/30">
-						{#each navItems.find((i) => i.label === 'Finances')?.subItems || [] as subItem (subItem.path)}
-							{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
-							{@const subActive = isActive(subHref)}
-							<a
-								href={subHref}
-								class={cn(
-									'flex h-full justify-center items-center gap-1 flex-1 transition-colors px-2',
-									subActive
-										? 'text-primary font-medium border-b-2 border-primary'
-										: 'text-muted-foreground'
-								)}
-							>
-								<subItem.icon class="w-4 h-4" />
-								<span class="text-xs">{subItem.label}</span>
-							</a>
-						{/each}
-					</div>
-				{/if}
+				{#each [navItems.find((i) => i.subItems && (i.label === 'Finances' ? page.url.pathname.includes('/finances') : i.subItems.some( (sub) => isActive(resolve( sub.path, { instance_id: instanceId } )) )))] as activeNavWithSubItems (activeNavWithSubItems?.label || 'none')}
+					{#if activeNavWithSubItems}
+						<div class="flex justify-around items-center h-12 border-b bg-muted/30">
+							{#each activeNavWithSubItems.subItems as subItem (subItem.path)}
+								{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
+								{@const subActive = isActive(subHref)}
+								<a
+									href={subHref}
+									class={cn(
+										'flex h-full justify-center items-center gap-1 flex-1 transition-colors px-2',
+										subActive
+											? 'text-primary font-medium border-b-2 border-primary'
+											: 'text-muted-foreground'
+									)}
+								>
+									<subItem.icon class="w-4 h-4" />
+									<span class="text-xs">{subItem.label}</span>
+								</a>
+							{/each}
+						</div>
+					{/if}
+				{/each}
 
 				<div class="flex justify-around items-center h-16">
 					{#each navItems as item (item.path)}
-						{@const href = resolve(item.path, { instance_id: instanceId })}
-						{@const active = item.subItems
-							? page.url.pathname.includes('/finances')
-							: isActive(href)}
-						<a
-							{href}
-							class={cn(
-								'flex flex-col h-full justify-center items-center rounded-none gap-1 flex-1 transition-colors',
-								active ? 'text-primary font-medium' : 'text-muted-foreground hover:bg-muted/50'
-							)}
-						>
-							<item.icon class="w-5 h-5" />
-							<span class="text-[0.65rem]">{item.label}</span>
-						</a>
+						{#if item.path === 'install'}
+							<button
+								type="button"
+								onclick={item.action}
+								class="flex flex-col h-full justify-center items-center rounded-none gap-1 flex-1 transition-colors text-amber-300 hover:bg-muted/50 hover:text-amber-200"
+							>
+								<item.icon
+									class="w-5 h-5 drop-shadow-[0_0_12px_rgba(251,191,36,1)] animate-pulse"
+								/>
+								<span class="text-[0.65rem] font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+									>{item.label}</span
+								>
+							</button>
+						{:else}
+							{@const href = resolve(item.path, { instance_id: instanceId })}
+							{@const active = item.subItems
+								? item.label === 'Finances'
+									? page.url.pathname.includes('/finances')
+									: item.subItems.some((subItem) =>
+											isActive(resolve(subItem.path, { instance_id: instanceId }))
+										)
+								: isActive(href)}
+							<a
+								href={item.action ? '#' : href}
+								class={cn(
+									'flex flex-col h-full justify-center items-center rounded-none gap-1 flex-1 transition-colors',
+									active ? 'text-primary font-medium' : 'text-muted-foreground hover:bg-muted/50'
+								)}
+							>
+								<item.icon class="w-5 h-5" />
+								<span class="text-[0.65rem]">{item.label}</span>
+							</a>
+						{/if}
 					{/each}
 				</div>
 			</nav>
@@ -271,4 +352,13 @@
 			{/if}
 		</div>
 	</Sidebar.Inset>
+
+	<InstallAppDialog
+		bind:open={showInstallModal}
+		onDismiss={() => {
+			localStorage.setItem('install_instructions_dismissed', '1');
+			installInstructionsDismissed = true;
+			showInstallModal = false;
+		}}
+	/>
 </Sidebar.Provider>
