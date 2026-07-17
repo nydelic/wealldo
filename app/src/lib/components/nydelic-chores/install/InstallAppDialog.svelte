@@ -2,7 +2,7 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { onMount } from 'svelte';
-	import { Apple, Bot, Smartphone, Monitor, Share, PlusSquare } from '@lucide/svelte';
+	import { Apple, Bot, Grid2x2, Smartphone, Share, SquarePlus } from '@lucide/svelte';
 	import Button from '$lib/components/ui/button/button.svelte';
 
 	let { open = $bindable(false), onDismiss }: { open: boolean; onDismiss: () => void } = $props();
@@ -51,7 +51,7 @@
 					<span class="sr-only">macOS</span>
 				</Tabs.Trigger>
 				<Tabs.Trigger value="windows" title="Windows">
-					<Monitor class="w-4 h-4 mr-1" />
+					<Grid2x2 class="w-4 h-4 mr-1" />
 					<span class="sr-only">Windows</span>
 				</Tabs.Trigger>
 			</Tabs.List>
@@ -64,7 +64,7 @@
 						of Safari.
 					</li>
 					<li>
-						Scroll down and tap <PlusSquare class="inline w-4 h-4 mx-1" />
+						Scroll down and tap <SquarePlus class="inline w-4 h-4 mx-1" />
 						<strong>Add to Home Screen</strong>.
 					</li>
 					<li>Tap <strong>Add</strong> in the top right corner.</li>
