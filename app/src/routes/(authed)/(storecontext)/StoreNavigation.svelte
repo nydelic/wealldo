@@ -78,8 +78,6 @@
 
 	let shouldDisplayInstallInstructions = $derived(!installInstructionsDismissed && !isStandalone);
 
-	$inspect(shouldDisplayInstallInstructions, isStandalone, installInstructionsDismissed);
-
 	let navItems = $derived([
 		{
 			path: '/(authed)/(storecontext)/chores/[instance_id]' as const,
