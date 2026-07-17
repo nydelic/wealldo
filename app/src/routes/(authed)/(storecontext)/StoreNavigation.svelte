@@ -73,17 +73,24 @@
 		{
 			path: '/(authed)/(storecontext)/chores/[instance_id]/corkboard' as const,
 			label: 'Corkboard',
-			icon: StickyNote
-		},
-		{
-			path: '/(authed)/(storecontext)/chores/[instance_id]/leaderboard' as const,
-			label: 'Leaderboard',
-			icon: Trophy
-		},
-		{
-			path: '/(authed)/(storecontext)/chores/[instance_id]/history' as const,
-			label: 'History',
-			icon: HistoryIcon
+			icon: StickyNote,
+			subItems: [
+				{
+					path: '/(authed)/(storecontext)/chores/[instance_id]/corkboard' as const,
+					label: 'Corkboard',
+					icon: StickyNote
+				},
+				{
+					path: '/(authed)/(storecontext)/chores/[instance_id]/history' as const,
+					label: 'History',
+					icon: HistoryIcon
+				},
+				{
+					path: '/(authed)/(storecontext)/chores/[instance_id]/leaderboard' as const,
+					label: 'Leaderboard',
+					icon: Trophy
+				}
+			]
 		},
 		{
 			path: '/(authed)/(storecontext)/finances/[instance_id]' as const,
@@ -124,7 +131,11 @@
 		{#each navItems as item (item.path)}
 			{@const href = resolve(item.path, { instance_id: instanceId })}
 			{@const isItemActive = item.subItems
-				? page.url.pathname.includes('/finances')
+				? item.label === 'Finances'
+					? page.url.pathname.includes('/finances')
+					: item.subItems.some((subItem) =>
+							isActive(resolve(subItem.path, { instance_id: instanceId }))
+						)
 				: isActive(href)}
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton isActive={isItemActive}>
@@ -225,32 +236,38 @@
 			<nav
 				class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t pb-safe"
 			>
-				{#if page.url.pathname.includes('/finances')}
-					<div class="flex justify-around items-center h-12 border-b bg-muted/30">
-						{#each navItems.find((i) => i.label === 'Finances')?.subItems || [] as subItem (subItem.path)}
-							{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
-							{@const subActive = isActive(subHref)}
-							<a
-								href={subHref}
-								class={cn(
-									'flex h-full justify-center items-center gap-1 flex-1 transition-colors px-2',
-									subActive
-										? 'text-primary font-medium border-b-2 border-primary'
-										: 'text-muted-foreground'
-								)}
-							>
-								<subItem.icon class="w-4 h-4" />
-								<span class="text-xs">{subItem.label}</span>
-							</a>
-						{/each}
-					</div>
-				{/if}
+				{#each [navItems.find((i) => i.subItems && (i.label === 'Finances' ? page.url.pathname.includes('/finances') : i.subItems.some( (sub) => isActive(resolve( sub.path, { instance_id: instanceId } )) )))] as activeNavWithSubItems (activeNavWithSubItems?.label || 'none')}
+					{#if activeNavWithSubItems}
+						<div class="flex justify-around items-center h-12 border-b bg-muted/30">
+							{#each activeNavWithSubItems.subItems as subItem (subItem.path)}
+								{@const subHref = resolve(subItem.path, { instance_id: instanceId })}
+								{@const subActive = isActive(subHref)}
+								<a
+									href={subHref}
+									class={cn(
+										'flex h-full justify-center items-center gap-1 flex-1 transition-colors px-2',
+										subActive
+											? 'text-primary font-medium border-b-2 border-primary'
+											: 'text-muted-foreground'
+									)}
+								>
+									<subItem.icon class="w-4 h-4" />
+									<span class="text-xs">{subItem.label}</span>
+								</a>
+							{/each}
+						</div>
+					{/if}
+				{/each}
 
 				<div class="flex justify-around items-center h-16">
 					{#each navItems as item (item.path)}
 						{@const href = resolve(item.path, { instance_id: instanceId })}
 						{@const active = item.subItems
-							? page.url.pathname.includes('/finances')
+							? item.label === 'Finances'
+								? page.url.pathname.includes('/finances')
+								: item.subItems.some((subItem) =>
+										isActive(resolve(subItem.path, { instance_id: instanceId }))
+									)
 							: isActive(href)}
 						<a
 							{href}
