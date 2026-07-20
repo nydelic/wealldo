@@ -2,9 +2,6 @@
 	"servers": {
 		"svelte": {
 			"url": "https://mcp.svelte.dev/mcp"
-		},
-		"nydelic-docs-mcp": {
-			"url": "https://mcp.eu.algolia.com/1/CwmLcvQIMA008bZOTE1Nskw1TDJLTEsxSrJMMzVINks1T01JNTdJMbc0trAOKs1LVQjKLM7MS1dwyU8uVnAuSizPSS2yNjQ3MzM2MTGxMAYA/mcp",
 		}
 	},
 }

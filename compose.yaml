@@ -1,13 +1,13 @@
 services:
-  nydelic-db:
+  wealldo-db:
     image: postgres:18
     restart: unless-stopped
     volumes:
       - postgres-data:/var/lib/postgresql
     environment:
-      POSTGRES_PASSWORD: nydelic
-      POSTGRES_USER: nydelic
-      POSTGRES_DB: nydelic
+      POSTGRES_PASSWORD: wealldo
+      POSTGRES_USER: wealldo
+      POSTGRES_DB: wealldo
 
     ports:
       - "5433:5432"

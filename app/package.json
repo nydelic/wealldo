@@ -1,5 +1,5 @@
 {
-	"name": "@nydelic/app",
+	"name": "@wealldo/app",
 	"type": "module",
 	"scripts": {
 		"start": "HOST=0.0.0.0 node build/index.js",

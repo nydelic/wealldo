@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Leaderboard from '$lib/components/nydelic-chores/Leaderboard.svelte';
+	import Leaderboard from '$lib/components/wealldo-project/Leaderboard.svelte';
 	import * as Card from '$lib/components/ui/card';
 </script>
 

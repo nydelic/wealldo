@@ -3,7 +3,7 @@ import { db } from '$lib/database/db.server';
 import { validateCookieToken } from '$lib/utils/auth.server';
 import { error, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { generateStore } from '$shared/store/nydelic-chores/generators/generateStore';
+import { generateStore } from '$shared/store/wealldo-project/generators/generateStore';
 import { getActiveStores } from './activeStores.remote';
 import { resolve } from '$app/paths';
 
@@ -22,10 +22,9 @@ export const createStore = form(
 		const initialData = generateStore([{ userId: isLoggedIn.id }]);
 
 		const newStore = await db
-			.insertInto('store')
+			.insertInto('wealldo-project')
 			.values({
 				name,
-				store_type_id: 'nydelic-chores',
 				data: JSON.stringify(initialData)
 			})
 			.returning('id')

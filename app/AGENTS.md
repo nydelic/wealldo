@@ -1,6 +1,6 @@
 # SvelteKit App Conventions
 
-The `app` directory contains the frontend for `nydelic`, built with Svelte 5 and SvelteKit.
+The `app` directory contains the frontend for `wealldo`, built with Svelte 5 and SvelteKit.
 
 ## Core Setup
 

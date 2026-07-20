@@ -4,7 +4,7 @@ import { createMockedStateWithUsers } from './utils/createMockedStateWithUsers';
 import { TEST_STORES } from '$shared/testing/mockStores';
 
 /**
- * Seeds a deterministic `nydelic-chores` household so the E2E test and
+ * Seeds a deterministic `wealldo-project` household so the E2E test and
  * local development have a populated board. Reuses playwright users.
  */
 export async function seed(db: Kysely<DB>): Promise<void> {
@@ -12,10 +12,9 @@ export async function seed(db: Kysely<DB>): Promise<void> {
 		const generatedStore = createMockedStateWithUsers(store.users);
 
 		await db
-			.insertInto('store')
+			.insertInto('wealldo-project')
 			.values({
 				id: store.id,
-				store_type_id: 'nydelic-chores',
 				data: JSON.stringify(generatedStore)
 			})
 			.execute();

@@ -1,15 +1,15 @@
 import { sendNotification } from '$server/notifications/sendNotification';
-import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-import type { NydelicStores } from '$shared/store/nydelic-store-map';
+import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
+import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import type { ServerHooks } from '@nufs/server';
 import {
 	syncChoreReminders,
 	deleteChoreReminders
-} from './nydelic-chores/sideEffects/syncChoreReminders';
+} from './wealldo-project/sideEffects/syncChoreReminders';
 import { db } from '$server/database/db';
 
 async function sendNotificationsToNonUserPlayers(
-	state: NydelicStores['nydelic-chores']['state'],
+	state: WealldoStores['wealldo-project']['state'],
 	userPlayerId: string,
 	title: string,
 	message: string,
@@ -26,8 +26,8 @@ async function sendNotificationsToNonUserPlayers(
 	await Promise.all(promises);
 }
 
-export const hooks: ServerHooks<NydelicStores> = {
-	'nydelic-chores': {
+export const hooks: ServerHooks<WealldoStores> = {
+	'wealldo-project': {
 		after: [
 			{
 				blocking: true,
@@ -43,7 +43,7 @@ export const hooks: ServerHooks<NydelicStores> = {
 
 						const remainingPlayers = Object.keys(state.player).length;
 						if (remainingPlayers === 0) {
-							await db.deleteFrom('store').where('id', '=', meta.storeId).execute();
+							await db.deleteFrom('wealldo-project').where('id', '=', meta.storeId).execute();
 						}
 					}
 				}

@@ -1,5 +1,5 @@
 {
-	"name": "@nydelic/shared",
+	"name": "@wealldo/shared",
 	"type": "module",
 	"scripts": {
 		"test": "vitest",

@@ -1,7 +1,7 @@
 'use strict';
 
-import type { NydelicStores } from '$shared/store/nydelic-store-map';
-import { nydelicStoreControlMap } from './store/nydelic/nydelic-control-map';
+import type { WealldoStores } from '$shared/store/wealldo-store-map';
+import { wealldoStoreControlMap } from './store/wealldo/wealldo-control-map';
 import { setupWebPush } from './notifications/setupWebPush';
 import { createNufsWsServer } from '@nufs/server';
 import { startReminderWorker } from './notifications/reminderWorker';
@@ -23,10 +23,10 @@ const wss = new WebSocketServer({
 	host: import.meta.env.VITE_HOST
 });
 
-createNufsWsServer<NydelicStores>(wss, {
-	controlMap: nydelicStoreControlMap,
+createNufsWsServer<WealldoStores>(wss, {
+	controlMap: wealldoStoreControlMap,
 	config: {
-		'nydelic-chores': {
+		'wealldo-project': {
 			enableImpersonation: import.meta.env.DEV
 		}
 	},

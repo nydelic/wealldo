@@ -13,7 +13,7 @@ export const getSettings = query(z.object({ storeId: z.string() }), async ({ sto
 	}
 
 	const store = await db
-		.selectFrom('store')
+		.selectFrom('wealldo-project')
 		.select(['invite_token', 'invite_expires_at', 'name'])
 		.where('id', '=', storeId)
 		.executeTakeFirst();

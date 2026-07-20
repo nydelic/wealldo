@@ -1,16 +1,16 @@
 import { db } from '$server/database/db';
-import type { NydelicStores } from '$shared/store/nydelic-store-map';
+import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import type { StoreInstance } from '@nufs/server';
 
-async function migrateNydelicChoresStore(
+async function migrateWealldoProjectStore(
 	id: string,
-	store: StoreInstance<NydelicStores, 'nydelic-chores'>
+	store: StoreInstance<WealldoStores, 'wealldo-project'>
 ) {
 	const state = store.initial as any;
 	let changed = false;
 
 	if (state.version === undefined) {
-		console.log(`Migrating nydelic-chores store "${id}" to version 0`);
+		console.log(`Migrating wealldo-project store "${id}" to version 0`);
 		// Migration to version 0
 		for (const choreId in state.choreDefinitions) {
 			const chore = state.choreDefinitions[choreId];
@@ -30,7 +30,7 @@ async function migrateNydelicChoresStore(
 	}
 
 	if (state.version === 0) {
-		console.log(`Migrating nydelic-chores store "${id}" to version 1`);
+		console.log(`Migrating wealldo-project store "${id}" to version 1`);
 		state.corkboardNotes = {};
 		state.corkboardLinks = {};
 		state.version = 1;
@@ -38,7 +38,7 @@ async function migrateNydelicChoresStore(
 	}
 
 	if (state.version === 1) {
-		console.log(`Migrating nydelic-chores store "${id}" to version 2`);
+		console.log(`Migrating wealldo-project store "${id}" to version 2`);
 		state.finances = {
 			expenses: [],
 			shoppingList: [],
@@ -49,7 +49,7 @@ async function migrateNydelicChoresStore(
 	}
 
 	if (state.version === 2) {
-		console.log(`Migrating nydelic-chores store "${id}" to version 3`);
+		console.log(`Migrating wealldo-project store "${id}" to version 3`);
 		for (const choreId in state.choreDefinitions) {
 			const chore = state.choreDefinitions[choreId];
 			if (chore.kind === 'scheduled' && !chore.schedulingStrategy) {
@@ -63,7 +63,7 @@ async function migrateNydelicChoresStore(
 	if (changed) {
 		// Write migrated data back to db
 		await db
-			.updateTable('store')
+			.updateTable('wealldo-project')
 			.set({ data: store as any })
 			.where('id', '=', id)
 			.execute();
@@ -77,12 +77,11 @@ async function migrateNydelicChoresStore(
  */
 export async function getChoreStoreById(
 	id: string
-): Promise<StoreInstance<NydelicStores, 'nydelic-chores'>> {
+): Promise<StoreInstance<WealldoStores, 'wealldo-project'>> {
 	const row = await db
-		.selectFrom('store')
+		.selectFrom('wealldo-project')
 		.select('data')
 		.where('id', '=', id)
-		.where('store_type_id', '=', 'nydelic-chores')
 		.executeTakeFirst();
 	if (!row || !row.data) {
 		throw new Error(`Store "${id}" not found`);
@@ -93,11 +92,11 @@ export async function getChoreStoreById(
 		throw new Error(`Store "${id}" has invalid data`);
 	}
 
-	const store = row.data as unknown as StoreInstance<NydelicStores, 'nydelic-chores'>;
+	const store = row.data as unknown as StoreInstance<WealldoStores, 'wealldo-project'>;
 
-	await migrateNydelicChoresStore(
+	await migrateWealldoProjectStore(
 		id,
-		store as unknown as StoreInstance<NydelicStores, 'nydelic-chores'>
+		store as unknown as StoreInstance<WealldoStores, 'wealldo-project'>
 	);
 
 	return store;

@@ -1,6 +1,6 @@
-# Nydelic Development Conventions
+# Wealldo Development Conventions
 
-This guide defines the modern architecture, conventions, and workflows for the `nydelic` repository. This repository relies on the generic `@nufs` framework to provide multiplayer real-time store functionality.
+This guide defines the modern architecture, conventions, and workflows for the `wealldo` repository. This repository relies on the generic `@nufs` framework to provide multiplayer real-time store functionality.
 
 ## Context-Specific Agent Rules
 
@@ -55,7 +55,7 @@ pnpm lint --fix    # Auto-format
 
 ## Architecture Overview
 
-`nydelic` is built in three layers, heavily leveraging external `@nufs` packages for heavy lifting.
+`wealldo` is built in three layers, heavily leveraging external `@nufs` packages for heavy lifting.
 
 1. **App (SvelteKit)**: The frontend. Uses `@nufs/client-svelte` to connect to stores, dispatch commands, and reactively render the `ObfuscatedState`.
 2. **Server (Node.js)**: The backend. Uses `@nufs/server` to manage WebSocket connections, command queuing, and state persistence. This repository only defines the store-specific rules (handlers, mutators, etc.).
@@ -70,7 +70,7 @@ pnpm lint --fix    # Auto-format
 
 ## Naming Conventions
 
-- **Store IDs**: kebab-case (e.g., `'nydelic-chores'`).
+- **Store IDs**: kebab-case (e.g., `'wealldo-project'`).
 - **Files**: camelCase for utilities (`playCard.ts`), PascalCase for Svelte components (`Card.svelte`).
 - **Functions**: action-prefixed camelCase (`createCommandHandler()`, `getCardStrength()`).
 - **Types**: PascalCase (`StoreState`, `ObfuscatedStoreState`).

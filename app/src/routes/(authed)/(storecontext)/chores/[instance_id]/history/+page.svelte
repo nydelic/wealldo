@@ -1,5 +1,5 @@
 <script lang="ts">
-	import History from '$lib/components/nydelic-chores/History.svelte';
+	import History from '$lib/components/wealldo-project/History.svelte';
 	import * as Card from '$lib/components/ui/card';
 </script>
 

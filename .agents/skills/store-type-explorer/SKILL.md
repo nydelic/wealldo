@@ -9,7 +9,7 @@ disable-model-invocation: false
 # Store Type Explorer Skill
 
 ## Purpose
-Use this skill to discover how stores are wired into the application and where their type definitions live within the `nydelic` repository. 
+Use this skill to discover how stores are wired into the application and where their type definitions live within the `wealldo` repository. 
 
 ## Registration Points
 
