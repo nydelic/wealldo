@@ -8,6 +8,24 @@ import {
 } from './nydelic-chores/sideEffects/syncChoreReminders';
 import { db } from '$server/database/db';
 
+async function sendNotificationsToNonUserPlayers(
+	state: NydelicStores['nydelic-chores']['state'],
+	userPlayerId: string,
+	title: string,
+	message: string,
+	url: string
+) {
+	const promises = Object.entries(state.player)
+		.filter(([pId]) => pId !== userPlayerId)
+		.map(([_, player]) =>
+			sendNotification(player.user, title, message, url).catch((error) => {
+				console.error(`Failed to send notification to ${player.user}:`, error);
+			})
+		);
+
+	await Promise.all(promises);
+}
+
 export const hooks: ServerHooks<NydelicStores> = {
 	'nydelic-chores': {
 		after: [
@@ -41,16 +59,13 @@ export const hooks: ServerHooks<NydelicStores> = {
 
 								const chore = state.choreDefinitions[command.data.choreId];
 
-								for (const [pId, player] of Object.entries(state.player)) {
-									if (pId !== userPlayerId) {
-										sendNotification(
-											player.user,
-											'✅ Chore Completed',
-											`${completedUserName} just completed "${chore.name}"!`,
-											`/chores/${meta.storeId}/history`
-										);
-									}
-								}
+								await sendNotificationsToNonUserPlayers(
+									state,
+									userPlayerId as string,
+									'✅ Chore Completed',
+									`${completedUserName} just completed "${chore.name}"!`,
+									`/chores/${meta.storeId}/history`
+								);
 
 								await syncChoreReminders(meta.storeId, command.data.choreId, state);
 							} catch (error) {
@@ -101,16 +116,13 @@ export const hooks: ServerHooks<NydelicStores> = {
 								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
 								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
 
-								for (const [pId, player] of Object.entries(state.player)) {
-									if (pId !== userPlayerId) {
-										sendNotification(
-											player.user,
-											'💸 New Expense Added',
-											`${userName} added a new expense: "${command.data.description}" for ${command.data.amount / 100} €.`,
-											`/finances/${meta.storeId}`
-										);
-									}
-								}
+								await sendNotificationsToNonUserPlayers(
+									state,
+									userPlayerId as string,
+									'💸 New Expense Added',
+									`${userName} added a new expense: "${command.data.description}" for ${command.data.amount / 100} €.`,
+									`/finances/${meta.storeId}`
+								);
 							} catch (error) {
 								console.error('Failed to send expense notification:', error);
 							}
@@ -120,16 +132,13 @@ export const hooks: ServerHooks<NydelicStores> = {
 								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
 								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
 
-								for (const [pId, player] of Object.entries(state.player)) {
-									if (pId !== userPlayerId) {
-										sendNotification(
-											player.user,
-											'🛒 New Shopping List Item',
-											`${userName} added "${command.data.name}" to the shopping list.`,
-											`/finances/${meta.storeId}/shopping`
-										);
-									}
-								}
+								await sendNotificationsToNonUserPlayers(
+									state,
+									userPlayerId as string,
+									'🛒 New Shopping List Item',
+									`${userName} added "${command.data.name}" to the shopping list.`,
+									`/finances/${meta.storeId}/shopping`
+								);
 							} catch (error) {
 								console.error('Failed to send shopping list notification:', error);
 							}
@@ -142,16 +151,13 @@ export const hooks: ServerHooks<NydelicStores> = {
 									(e) => e.id === command.data.expenseId
 								);
 
-								for (const [pId, player] of Object.entries(state.player)) {
-									if (pId !== userPlayerId) {
-										sendNotification(
-											player.user,
-											'💸 Expense Edited',
-											`${userName} edited the expense${expense ? ` "${expense.description}"` : ''}.`,
-											`/finances/${meta.storeId}`
-										);
-									}
-								}
+								await sendNotificationsToNonUserPlayers(
+									state,
+									userPlayerId as string,
+									'💸 Expense Edited',
+									`${userName} edited the expense${expense ? ` "${expense.description}"` : ''}.`,
+									`/finances/${meta.storeId}`
+								);
 							} catch (error) {
 								console.error('Failed to send expense update notification:', error);
 							}
@@ -161,16 +167,13 @@ export const hooks: ServerHooks<NydelicStores> = {
 								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
 								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
 
-								for (const [pId, player] of Object.entries(state.player)) {
-									if (pId !== userPlayerId) {
-										sendNotification(
-											player.user,
-											'🗑️ Expense Deleted',
-											`${userName} deleted an expense.`,
-											`/finances/${meta.storeId}`
-										);
-									}
-								}
+								await sendNotificationsToNonUserPlayers(
+									state,
+									userPlayerId as string,
+									'🗑️ Expense Deleted',
+									`${userName} deleted an expense.`,
+									`/finances/${meta.storeId}`
+								);
 							} catch (error) {
 								console.error('Failed to send expense deletion notification:', error);
 							}
@@ -180,16 +183,13 @@ export const hooks: ServerHooks<NydelicStores> = {
 								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
 								const userName = state.player[userPlayerId as string]?.displayName || 'Someone';
 
-								for (const [pId, player] of Object.entries(state.player)) {
-									if (pId !== userPlayerId) {
-										sendNotification(
-											player.user,
-											'🤝 Settled Up',
-											`${userName} recorded a settlement.`,
-											`/finances/${meta.storeId}/settlements`
-										);
-									}
-								}
+								await sendNotificationsToNonUserPlayers(
+									state,
+									userPlayerId as string,
+									'🤝 Settled Up',
+									`${userName} recorded a settlement.`,
+									`/finances/${meta.storeId}/settlements`
+								);
 							} catch (error) {
 								console.error('Failed to send settlement notification:', error);
 							}
@@ -199,16 +199,13 @@ export const hooks: ServerHooks<NydelicStores> = {
 								const userPlayerId = getPlayerIdFromUser(meta.userId, state);
 								const joinedUserName = command.data.nickname;
 
-								for (const [pId, player] of Object.entries(state.player)) {
-									if (pId !== userPlayerId) {
-										sendNotification(
-											player.user,
-											'👋 New Roommate',
-											`${joinedUserName} just joined the household!`,
-											`/chores/${meta.storeId}`
-										);
-									}
-								}
+								await sendNotificationsToNonUserPlayers(
+									state,
+									userPlayerId as string,
+									'👋 New Roommate',
+									`${joinedUserName} just joined the household!`,
+									`/chores/${meta.storeId}`
+								);
 							} catch (error) {
 								console.error('Failed to send join notification:', error);
 							}
