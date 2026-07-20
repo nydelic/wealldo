@@ -74,22 +74,22 @@
 				</div>
 
 				<!-- Hero App Showcase -->
-				<div class="mt-20 mx-auto max-w-5xl relative group">
+				<div class="mt-20 mx-auto max-w-[320px] relative group">
 					<div
-						class="absolute -inset-1 bg-linear-to-r from-primary to-purple-600 rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"
+						class="absolute -inset-4 bg-linear-to-r from-primary to-purple-600 rounded-[3.5rem] blur-2xl opacity-30 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"
 					></div>
 					<div
-						class="relative bg-background border rounded-2xl shadow-2xl overflow-hidden aspect-[16/10] sm:aspect-[21/9]"
+						class="relative bg-background border-[12px] border-zinc-900 rounded-[3rem] shadow-2xl overflow-hidden"
 					>
 						<img
 							src="/images/showcase/chores-showcase-light.png"
 							alt="Wealldo App Interface"
-							class="w-full h-full object-cover object-top dark:hidden block"
+							class="w-full h-auto dark:hidden block"
 						/>
 						<img
 							src="/images/showcase/chores-showcase-dark.png"
 							alt="Wealldo App Interface"
-							class="w-full h-full object-cover object-top hidden dark:block"
+							class="w-full h-auto hidden dark:block"
 						/>
 
 						<!-- Fade out bottom for effect -->
@@ -105,8 +105,10 @@
 		<section id="features" class="py-24 bg-muted/30">
 			<div class="container mx-auto px-4 sm:px-6 lg:px-8 space-y-32">
 				<!-- Feature 1: Chores -->
-				<div class="flex flex-col lg:flex-row items-center gap-16">
-					<div class="flex-1 space-y-6">
+				<div
+					class="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-24 max-w-5xl mx-auto"
+				>
+					<div class="flex-1 max-w-xl space-y-6 text-center lg:text-left">
 						<div
 							class="inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold bg-primary/10 text-primary border-primary/20"
 						>
@@ -117,7 +119,7 @@
 							Assign tasks, set schedules, and keep track of who did what. Our fair scheduling
 							algorithm ensures everyone contributes their fair share to the household.
 						</p>
-						<ul class="space-y-4 pt-4">
+						<ul class="space-y-4 pt-4 text-left inline-block lg:block">
 							<li class="flex items-center gap-3 text-muted-foreground">
 								<CheckCircle2 class="w-6 h-6 text-primary flex-shrink-0" />
 								<span class="font-medium text-foreground">Recurring & Continuous Chores</span>
@@ -132,24 +134,26 @@
 							</li>
 						</ul>
 					</div>
-					<div class="flex-1 w-full relative">
-						<div class="absolute -inset-4 bg-primary/10 rounded-3xl blur-3xl -z-10"></div>
+					<div class="relative w-full max-w-[280px] shrink-0">
+						<div class="absolute -inset-4 bg-primary/10 rounded-[3rem] blur-2xl -z-10"></div>
 						<img
 							src="/images/showcase/chores-showcase-light.png"
 							alt="Chores Management"
-							class="rounded-2xl border shadow-xl w-full object-cover dark:hidden block"
+							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
 						/>
 						<img
 							src="/images/showcase/chores-showcase-dark.png"
 							alt="Chores Management"
-							class="rounded-2xl border shadow-xl w-full object-cover hidden dark:block"
+							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
 						/>
 					</div>
 				</div>
 
 				<!-- Feature 2: Finances -->
-				<div class="flex flex-col lg:flex-row-reverse items-center gap-16">
-					<div class="flex-1 space-y-6">
+				<div
+					class="flex flex-col lg:flex-row-reverse items-center justify-center gap-12 lg:gap-24 max-w-5xl mx-auto"
+				>
+					<div class="flex-1 max-w-xl space-y-6 text-center lg:text-left">
 						<div
 							class="inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold bg-purple-500/10 text-purple-500 border-purple-500/20"
 						>
@@ -160,7 +164,7 @@
 							Log expenses, manage a shared shopping list, and settle up easily. Wealldo calculates
 							exactly who owes whom, so you don't have to.
 						</p>
-						<ul class="space-y-4 pt-4">
+						<ul class="space-y-4 pt-4 text-left inline-block lg:block">
 							<li class="flex items-center gap-3 text-muted-foreground">
 								<CheckCircle2 class="w-6 h-6 text-purple-500 flex-shrink-0" />
 								<span class="font-medium text-foreground">Track who paid what</span>
@@ -175,24 +179,26 @@
 							</li>
 						</ul>
 					</div>
-					<div class="flex-1 w-full relative">
-						<div class="absolute -inset-4 bg-purple-500/10 rounded-3xl blur-3xl -z-10"></div>
+					<div class="relative w-full max-w-[280px] shrink-0">
+						<div class="absolute -inset-4 bg-purple-500/10 rounded-[3rem] blur-2xl -z-10"></div>
 						<img
 							src="/images/showcase/expenses-showcase-light.png"
 							alt="Shared Finances"
-							class="rounded-2xl border shadow-xl w-full object-cover dark:hidden block"
+							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
 						/>
 						<img
 							src="/images/showcase/expenses-showcase-dark.png"
 							alt="Shared Finances"
-							class="rounded-2xl border shadow-xl w-full object-cover hidden dark:block"
+							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
 						/>
 					</div>
 				</div>
 
 				<!-- Feature 3: Corkboard -->
-				<div class="flex flex-col lg:flex-row items-center gap-16">
-					<div class="flex-1 space-y-6">
+				<div
+					class="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-24 max-w-5xl mx-auto"
+				>
+					<div class="flex-1 max-w-xl space-y-6 text-center lg:text-left">
 						<div
 							class="inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold bg-amber-500/10 text-amber-500 border-amber-500/20"
 						>
@@ -203,7 +209,7 @@
 							Share important links, pin notes, and keep all your household information in one
 							easily accessible place for everyone.
 						</p>
-						<ul class="space-y-4 pt-4">
+						<ul class="space-y-4 pt-4 text-left inline-block lg:block">
 							<li class="flex items-center gap-3 text-muted-foreground">
 								<CheckCircle2 class="w-6 h-6 text-amber-500 flex-shrink-0" />
 								<span class="font-medium text-foreground">Pinned Notes</span>
@@ -218,17 +224,17 @@
 							</li>
 						</ul>
 					</div>
-					<div class="flex-1 w-full relative">
-						<div class="absolute -inset-4 bg-amber-500/10 rounded-3xl blur-3xl -z-10"></div>
+					<div class="relative w-full max-w-[280px] shrink-0">
+						<div class="absolute -inset-4 bg-amber-500/10 rounded-[3rem] blur-2xl -z-10"></div>
 						<img
 							src="/images/showcase/corkboard-showcase-light.png"
 							alt="Digital Corkboard"
-							class="rounded-2xl border shadow-xl w-full object-cover dark:hidden block"
+							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
 						/>
 						<img
 							src="/images/showcase/corkboard-showcase-dark.png"
 							alt="Digital Corkboard"
-							class="rounded-2xl border shadow-xl w-full object-cover hidden dark:block"
+							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
 						/>
 					</div>
 				</div>
