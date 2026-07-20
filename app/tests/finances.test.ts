@@ -187,6 +187,9 @@ test.describe('Finances Features', () => {
 			.getByRole('button', { name: 'Delete item from previous' })
 			.click();
 
+		// Confirm deletion
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+
 		// Wait for it to disappear completely
 		await expect(page.getByRole('heading', { name: 'Previous Items' })).not.toBeVisible();
 

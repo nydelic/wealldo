@@ -4,6 +4,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
@@ -32,6 +33,33 @@
 	let boughtAmount = $state('');
 	let boughtBeneficiaries = $state<string[]>([]);
 
+	// Delete State
+	let showDeleteConfirm = $state(false);
+	let itemToDeleteId = $state<string | null>(null);
+	let itemToDeleteType = $state<'active' | 'previous' | null>(null);
+
+	function confirmDelete(id: string, type: 'active' | 'previous') {
+		itemToDeleteId = id;
+		itemToDeleteType = type;
+		showDeleteConfirm = true;
+	}
+
+	function performDelete() {
+		if (itemToDeleteId && itemToDeleteType) {
+			if (itemToDeleteType === 'active') {
+				emitChoreMove(storeCtx, { id: 'delete-shopping-item', data: { itemId: itemToDeleteId } });
+			} else {
+				emitChoreMove(storeCtx, {
+					id: 'delete-previous-shopping-item',
+					data: { itemId: itemToDeleteId }
+				});
+			}
+			showDeleteConfirm = false;
+			itemToDeleteId = null;
+			itemToDeleteType = null;
+		}
+	}
+
 	function handleAddItem(e: Event) {
 		e.preventDefault();
 		if (!newItemName.trim()) return;
@@ -45,10 +73,6 @@
 		});
 
 		newItemName = '';
-	}
-
-	function handleDeleteItem(itemId: string) {
-		emitChoreMove(storeCtx, { id: 'delete-shopping-item', data: { itemId } });
 	}
 
 	function openBoughtDialog(id: string, name: string) {
@@ -113,13 +137,6 @@
 			}
 		});
 	}
-
-	function handleDeletePrevious(itemId: string) {
-		emitChoreMove(storeCtx, {
-			id: 'delete-previous-shopping-item',
-			data: { itemId }
-		});
-	}
 </script>
 
 <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
@@ -171,11 +188,11 @@
 					</div>
 				</div>
 				<Button
-					variant="ghost"
+					variant="destructive"
 					size="icon"
-					class="text-muted-foreground hover:text-destructive"
+					class="h-8 w-8"
 					aria-label="Delete item"
-					onclick={() => handleDeleteItem(item.id)}
+					onclick={() => confirmDelete(item.id, 'active')}
 				>
 					<Trash2 class="w-4 h-4" />
 				</Button>
@@ -204,11 +221,11 @@
 						Expense
 					</Button>
 					<Button
-						variant="ghost"
+						variant="destructive"
 						size="icon"
-						class="text-muted-foreground hover:text-destructive shrink-0"
+						class="h-8 w-8 shrink-0"
 						aria-label="Delete item from previous"
-						onclick={() => handleDeletePrevious(item.id)}
+						onclick={() => confirmDelete(item.id, 'previous')}
 					>
 						<Trash2 class="w-4 h-4" />
 					</Button>
@@ -266,3 +283,22 @@
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+<AlertDialog.Root bind:open={showDeleteConfirm}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Delete Item?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Are you sure you want to delete this item from the shopping list? This action cannot be
+				undone.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel onclick={() => (showDeleteConfirm = false)}>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action
+				class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+				onclick={performDelete}>Delete</AlertDialog.Action
+			>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
