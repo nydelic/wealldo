@@ -40,6 +40,7 @@
 	const storeCtx = getStoreCtx();
 
 	let isTestUser = $state(false);
+	let isShowcase = $state(false);
 
 	const push = useNotifications();
 	const subsCtx = getSubscriptionsCtx();
@@ -64,6 +65,7 @@
 
 	onMount(() => {
 		isTestUser = localStorage.getItem('test_user') === '1';
+		isShowcase = localStorage.getItem('showcase') === '1';
 
 		// Notifications Banner logic
 		push.init();
@@ -76,7 +78,9 @@
 			('standalone' in navigator && !!navigator.standalone);
 	});
 
-	let shouldDisplayInstallInstructions = $derived(!installInstructionsDismissed && !isStandalone);
+	let shouldDisplayInstallInstructions = $derived(
+		!installInstructionsDismissed && !isStandalone && !isShowcase
+	);
 
 	let navItems = $derived([
 		{
@@ -245,7 +249,7 @@
 					{/if}
 				</div>
 
-				{#if !bannerDismissed && !subsCtx.hasPushEnabledForSession}
+				{#if !bannerDismissed && !subsCtx.hasPushEnabledForSession && !isShowcase}
 					<Card.Root class="mb-6">
 						<Card.Header class="pb-3">
 							<Card.Title class="flex items-center gap-2">
@@ -347,7 +351,7 @@
 				</div>
 			</nav>
 
-			{#if isTestUser || import.meta.env.DEV}
+			{#if (isTestUser || import.meta.env.DEV) && !isShowcase}
 				<DevTools />
 			{/if}
 		</div>
