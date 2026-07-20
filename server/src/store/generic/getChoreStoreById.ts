@@ -63,7 +63,7 @@ async function migrateWealldoProjectStore(
 	if (changed) {
 		// Write migrated data back to db
 		await db
-			.updateTable('store')
+			.updateTable('wealldo-project')
 			.set({ data: store as any })
 			.where('id', '=', id)
 			.execute();
@@ -79,10 +79,9 @@ export async function getChoreStoreById(
 	id: string
 ): Promise<StoreInstance<WealldoStores, 'wealldo-project'>> {
 	const row = await db
-		.selectFrom('store')
+		.selectFrom('wealldo-project')
 		.select('data')
 		.where('id', '=', id)
-		.where('store_type_id', '=', 'wealldo-project')
 		.executeTakeFirst();
 	if (!row || !row.data) {
 		throw new Error(`Store "${id}" not found`);

@@ -30,7 +30,7 @@ export const updateProjectName = form(
 
 		try {
 			await db
-				.updateTable('store')
+				.updateTable('wealldo-project')
 				.set({
 					name: projectName
 				})

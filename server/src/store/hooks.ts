@@ -43,7 +43,7 @@ export const hooks: ServerHooks<WealldoStores> = {
 
 						const remainingPlayers = Object.keys(state.player).length;
 						if (remainingPlayers === 0) {
-							await db.deleteFrom('store').where('id', '=', meta.storeId).execute();
+							await db.deleteFrom('wealldo-project').where('id', '=', meta.storeId).execute();
 						}
 					}
 				}

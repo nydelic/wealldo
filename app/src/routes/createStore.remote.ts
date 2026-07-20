@@ -22,10 +22,9 @@ export const createStore = form(
 		const initialData = generateStore([{ userId: isLoggedIn.id }]);
 
 		const newStore = await db
-			.insertInto('store')
+			.insertInto('wealldo-project')
 			.values({
 				name,
-				store_type_id: 'wealldo-project',
 				data: JSON.stringify(initialData)
 			})
 			.returning('id')

@@ -33,7 +33,7 @@ export const generateInvite = form(
 			const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
 			await db
-				.updateTable('store')
+				.updateTable('wealldo-project')
 				.set({
 					invite_token: token,
 					invite_expires_at: BigInt(expiresAt)

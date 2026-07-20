@@ -33,7 +33,7 @@ export const wealldoStoreControlMap: StoreDefinitions<WealldoStores> = {
 					events: []
 				};
 				await db
-					.updateTable('store')
+					.updateTable('wealldo-project')
 					.set({ data: JSON.stringify(instanceToPersist) })
 					.where('id', '=', storeId)
 					.execute();

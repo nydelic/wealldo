@@ -23,7 +23,6 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
-export type StoreTypeId = "wealldo-project";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
@@ -66,14 +65,13 @@ export interface RefreshToken {
   user_id: string;
 }
 
-export interface Store {
+export interface WealldoProject {
   created_at: Generated<Timestamp>;
   data: Json;
   id: Generated<string>;
   invite_expires_at: Int8 | null;
   invite_token: string | null;
   name: Generated<string>;
-  store_type_id: StoreTypeId;
 }
 
 export interface User {
@@ -102,7 +100,7 @@ export interface DB {
   passkey_credential: PasskeyCredential;
   password_reset: PasswordReset;
   refresh_token: RefreshToken;
-  store: Store;
+  "wealldo-project": WealldoProject;
   user: User;
   user_push_subscription: UserPushSubscription;
   user_store: UserStore;

@@ -14,7 +14,7 @@ export const processInvite = query(z.object({ token: z.string() }), async ({ tok
 	}
 
 	const store = await db
-		.selectFrom('store')
+		.selectFrom('wealldo-project')
 		.select(['id', 'invite_expires_at'])
 		.where('invite_token', '=', token)
 		.executeTakeFirst();

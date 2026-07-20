@@ -12,10 +12,9 @@ export async function seed(db: Kysely<DB>): Promise<void> {
 		const generatedStore = createMockedStateWithUsers(store.users);
 
 		await db
-			.insertInto('store')
+			.insertInto('wealldo-project')
 			.values({
 				id: store.id,
-				store_type_id: 'wealldo-project',
 				data: JSON.stringify(generatedStore)
 			})
 			.execute();
