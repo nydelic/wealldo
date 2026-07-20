@@ -16,7 +16,7 @@
 		"test:e2e": "playwright test",
 		"test:e2e:report": "playwright show-report",
 		"test:e2e:debug": "PWDEBUG=console playwright test --headed",
-		"screenshots:update": "pnpm run test:e2e && mkdir -p static/images/showcase && cp tests/screenshots/*.png static/images/showcase/ || echo 'No screenshots found'"
+		"screenshots:update": "mkdir -p static/images/showcase && rm -f static/images/showcase/*.png && pnpm run test:e2e tests/showcase.test.ts && cp test-results/screenshots/*.png static/images/showcase/ || echo 'No screenshots found'"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.0",

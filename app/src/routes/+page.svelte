@@ -12,6 +12,7 @@
 	>
 		<div class="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
 			<div class="flex items-center gap-2">
+				<img src="/icon-512.png" alt="Wealldo Icon" class="w-8 h-8 rounded-md" />
 				<span
 					class="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-primary to-purple-600"
 					>Wealldo</span
@@ -81,9 +82,14 @@
 						class="relative bg-background border rounded-2xl shadow-2xl overflow-hidden aspect-[16/10] sm:aspect-[21/9]"
 					>
 						<img
-							src="/images/showcase/chores-showcase.png"
+							src="/images/showcase/chores-showcase-light.png"
 							alt="Wealldo App Interface"
-							class="w-full h-full object-cover object-top"
+							class="w-full h-full object-cover object-top dark:hidden block"
+						/>
+						<img
+							src="/images/showcase/chores-showcase-dark.png"
+							alt="Wealldo App Interface"
+							class="w-full h-full object-cover object-top hidden dark:block"
 						/>
 
 						<!-- Fade out bottom for effect -->
@@ -129,9 +135,14 @@
 					<div class="flex-1 w-full relative">
 						<div class="absolute -inset-4 bg-primary/10 rounded-3xl blur-3xl -z-10"></div>
 						<img
-							src="/images/showcase/chores-showcase.png"
+							src="/images/showcase/chores-showcase-light.png"
 							alt="Chores Management"
-							class="rounded-2xl border shadow-xl w-full object-cover"
+							class="rounded-2xl border shadow-xl w-full object-cover dark:hidden block"
+						/>
+						<img
+							src="/images/showcase/chores-showcase-dark.png"
+							alt="Chores Management"
+							class="rounded-2xl border shadow-xl w-full object-cover hidden dark:block"
 						/>
 					</div>
 				</div>
@@ -167,9 +178,14 @@
 					<div class="flex-1 w-full relative">
 						<div class="absolute -inset-4 bg-purple-500/10 rounded-3xl blur-3xl -z-10"></div>
 						<img
-							src="/images/showcase/expenses-showcase.png"
+							src="/images/showcase/expenses-showcase-light.png"
 							alt="Shared Finances"
-							class="rounded-2xl border shadow-xl w-full object-cover"
+							class="rounded-2xl border shadow-xl w-full object-cover dark:hidden block"
+						/>
+						<img
+							src="/images/showcase/expenses-showcase-dark.png"
+							alt="Shared Finances"
+							class="rounded-2xl border shadow-xl w-full object-cover hidden dark:block"
 						/>
 					</div>
 				</div>
@@ -205,9 +221,14 @@
 					<div class="flex-1 w-full relative">
 						<div class="absolute -inset-4 bg-amber-500/10 rounded-3xl blur-3xl -z-10"></div>
 						<img
-							src="/images/showcase/corkboard-showcase.png"
+							src="/images/showcase/corkboard-showcase-light.png"
 							alt="Digital Corkboard"
-							class="rounded-2xl border shadow-xl w-full object-cover"
+							class="rounded-2xl border shadow-xl w-full object-cover dark:hidden block"
+						/>
+						<img
+							src="/images/showcase/corkboard-showcase-dark.png"
+							alt="Digital Corkboard"
+							class="rounded-2xl border shadow-xl w-full object-cover hidden dark:block"
 						/>
 					</div>
 				</div>
@@ -244,10 +265,13 @@
 		<div class="container mx-auto px-4 sm:px-6 lg:px-8">
 			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
 				<div class="col-span-1 md:col-span-2 space-y-4">
-					<span
-						class="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-primary to-purple-600"
-						>Wealldo</span
-					>
+					<div class="flex items-center gap-2">
+						<img src="/icon-512.png" alt="Wealldo Icon" class="w-8 h-8 rounded-md" />
+						<span
+							class="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-primary to-purple-600"
+							>Wealldo</span
+						>
+					</div>
 					<p class="text-muted-foreground max-w-sm">
 						Your ultimate chore and expense management app. Organize, track, and simplify your
 						household tasks with ease.

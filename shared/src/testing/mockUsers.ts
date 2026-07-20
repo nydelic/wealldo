@@ -22,6 +22,18 @@ export const TEST_USERS = {
 		username: 'playwright_user_4',
 		email: 'playwright_user_4@wealldo.app',
 		password: 'sM9L*mZ8LVMXoh7I'
+	},
+	showcaseUser5: {
+		id: '00000000-0000-4000-8000-000000000005',
+		username: 'Isabel',
+		email: 'isabel@wealldo.app',
+		password: 'showcasePassword123!'
+	},
+	showcaseUser6: {
+		id: '00000000-0000-4000-8000-000000000006',
+		username: 'Miguel',
+		email: 'miguel@wealldo.app',
+		password: 'showcasePassword123!'
 	}
 } as const;
 
