@@ -11,6 +11,7 @@ import { joinProject } from './handlers/joinProject';
 import { leaveProject } from './handlers/leaveProject';
 import { reassignChore } from './handlers/reassignChore';
 import { rescheduleChore } from './handlers/rescheduleChore';
+import { redistributeChores } from './handlers/redistributeChores';
 import { resetScores } from './handlers/resetScores';
 import {
 	handleAddCorkboardNote,
@@ -46,6 +47,7 @@ export const handlers: CommandHandlerMap<NydelicStores, 'nydelic-chores'> = {
 	'leave-project': leaveProject,
 	'reassign-chore': reassignChore,
 	'reschedule-chore': rescheduleChore,
+	'redistribute-chores': redistributeChores,
 	'reset-scores': resetScores,
 	'add-corkboard-note': handleAddCorkboardNote,
 	'update-corkboard-note': handleUpdateCorkboardNote,

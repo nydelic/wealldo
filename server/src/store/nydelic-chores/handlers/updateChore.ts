@@ -18,7 +18,7 @@ export const updateChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 		if (commandData.patch.points !== undefined) {
 			validateCommand(isValidPoints(commandData.patch.points));
 		}
-		if (commandData.patch.recurrence !== undefined) {
+		if ('recurrence' in commandData.patch && commandData.patch.recurrence !== undefined) {
 			validateCommand(isValidRecurrence(commandData.patch.recurrence));
 		}
 		if (commandData.patch.listId) {
@@ -26,6 +26,5 @@ export const updateChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 		}
 
 		mut(mutUpdateChore, { choreId: commandData.choreId, patch: commandData.patch });
-
 	}
 );

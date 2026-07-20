@@ -1,4 +1,7 @@
-import type { ChoreDefinition, ScheduledChore as ScheduledChoreDefinition } from '../types/chore-definition';
+import type {
+	ChoreDefinition,
+	ScheduledChore as ScheduledChoreDefinition
+} from '../types/chore-definition';
 import type { StoreState } from '../types/store-state';
 import { getNextDueDate } from './getNextDueDate';
 
@@ -57,7 +60,10 @@ function getSimplePeriodMs(chore: ScheduledChoreDefinition): number | null {
  * on or after that start, the chore has been done for this cycle and should
  * be hidden from the "Upcoming" section.
  */
-function isCompletedForCurrentPeriod(chore: ScheduledChoreDefinition, dueAt: number): boolean {
+export function isCompletedForCurrentPeriod(
+	chore: ScheduledChoreDefinition,
+	dueAt: number
+): boolean {
 	if (chore.lastCompletedAt === null) return false;
 	const periodMs = getSimplePeriodMs(chore);
 	if (periodMs === null) return false;
@@ -69,10 +75,15 @@ function isCompletedForCurrentPeriod(chore: ScheduledChoreDefinition, dueAt: num
  * Excludes chores that have already been completed for their current period
  * so that a just-completed weekly chore doesn't immediately reappear.
  */
-export function getUpcomingChores(storeState: StoreState, now: number): ScheduledChore[] {
+export function getUpcomingChores(
+	storeState: StoreState,
+	now: number,
+	includeCompleted: boolean = false
+): ScheduledChore[] {
 	return getChoreSchedule(storeState).filter((scheduled) => {
 		if (scheduled.dueAt === null || scheduled.dueAt <= now) return false;
 		if (
+			!includeCompleted &&
 			scheduled.chore.kind === 'scheduled' &&
 			isCompletedForCurrentPeriod(scheduled.chore, scheduled.dueAt)
 		) {

@@ -11,6 +11,47 @@
 	import * as Field from '$lib/components/ui/field';
 	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
+	import { z } from 'zod';
+
+	const commonFields = {
+		name: z.string().min(1),
+		description: z.string(),
+		points: z.number().min(0),
+		listId: z.string().nullable().optional(),
+		checklist: z.array(z.string()).nullable()
+	};
+
+	const RecurrenceSchema = z.union([
+		z.object({ kind: z.literal('none') }),
+		z.object({ kind: z.literal('daily'), interval: z.number().min(1) }),
+		z.object({ kind: z.literal('weekly'), interval: z.number().min(1) }),
+		z.object({ kind: z.literal('monthly'), interval: z.number().min(1) }),
+		z.object({ kind: z.literal('continuous') })
+	]);
+
+	const CreateChoreSchema = z.union([
+		z.object({
+			...commonFields,
+			kind: z.literal('continuous')
+		}),
+		z.object({
+			...commonFields,
+			kind: z.literal('scheduled'),
+			recurrence: RecurrenceSchema,
+			anchorDate: z.number().optional(),
+			schedulingStrategy: z.enum(['balanced', 'score_only'])
+		}),
+		z.object({
+			...commonFields,
+			kind: z.literal('scheduled'),
+			recurrence: RecurrenceSchema,
+			anchorDate: z.number().optional(),
+			schedulingStrategy: z.literal('fixed'),
+			assignee: z.string().min(1)
+		})
+	]);
+
+	type CreateChorePayload = z.infer<typeof CreateChoreSchema>;
 
 	const storeCtx = getStoreCtx();
 
@@ -25,6 +66,8 @@
 	let recurrenceKind = $state<RecurrenceKind>('weekly');
 	let interval = $state(1);
 	let newChecklistItem = $state('');
+	let schedulingStrategy = $state<'balanced' | 'score_only' | 'fixed'>('balanced');
+	let assigneeId = $state<string>('');
 
 	$effect(() => {
 		if (chore) {
@@ -39,6 +82,8 @@
 					chore.recurrence.kind !== 'none' && 'interval' in chore.recurrence
 						? chore.recurrence.interval
 						: 1;
+				schedulingStrategy = chore.schedulingStrategy || 'balanced';
+				assigneeId = chore.assignee || '';
 			} else {
 				recurrenceKind = 'continuous';
 				interval = 1;
@@ -47,6 +92,12 @@
 	});
 
 	const lists = $derived(Object.values(storeCtx.obfuscatedState().choreLists));
+	const players = $derived(
+		Object.values(storeCtx.obfuscatedState().player).map((p, idx) => ({
+			...p,
+			id: Object.keys(storeCtx.obfuscatedState().player)[idx]
+		}))
+	);
 
 	function buildRecurrence(): Recurrence {
 		switch (recurrenceKind) {
@@ -69,34 +120,56 @@
 			return;
 		}
 
+		let baseData = {
+			name: name.trim(),
+			description: description.trim(),
+			points,
+			listId: listId === '' ? null : listId,
+			checklist: checklist.length > 0 ? checklist : null
+		};
+
+		let actionData: CreateChorePayload;
+		if (recurrenceKind === 'continuous') {
+			actionData = { ...baseData, kind: 'continuous' };
+		} else {
+			if (schedulingStrategy === 'fixed') {
+				actionData = {
+					...baseData,
+					kind: 'scheduled',
+					recurrence: buildRecurrence(),
+					schedulingStrategy,
+					assignee: assigneeId
+				};
+			} else {
+				actionData = {
+					...baseData,
+					kind: 'scheduled',
+					recurrence: buildRecurrence(),
+					schedulingStrategy
+				};
+			}
+		}
+
+		const parsed = CreateChoreSchema.safeParse(actionData);
+		if (!parsed.success) {
+			console.error('Invalid chore payload', parsed.error);
+			return;
+		}
+
+		const validatedData = parsed.data;
+
 		if (chore) {
 			emitChoreMove(storeCtx, {
 				id: 'update-chore',
 				data: {
 					choreId: chore.id,
-					patch: {
-						name: name.trim(),
-						description: description.trim(),
-						points,
-						listId: listId === '' ? null : listId,
-						kind: recurrenceKind === 'continuous' ? 'continuous' : 'scheduled',
-						recurrence: recurrenceKind !== 'continuous' ? buildRecurrence() : undefined,
-						checklist: checklist.length > 0 ? checklist : null
-					}
+					patch: validatedData
 				}
 			});
 		} else {
 			emitChoreMove(storeCtx, {
 				id: 'create-chore',
-				data: {
-					name: name.trim(),
-					description: description.trim(),
-					points,
-					listId: listId === '' ? null : listId,
-					kind: recurrenceKind === 'continuous' ? 'continuous' : 'scheduled',
-					recurrence: recurrenceKind !== 'continuous' ? buildRecurrence() : undefined,
-					checklist: checklist.length > 0 ? checklist : null
-				}
+				data: validatedData
 			});
 		}
 
@@ -108,6 +181,8 @@
 			recurrenceKind = 'weekly';
 			interval = 1;
 			checklist = [];
+			schedulingStrategy = 'balanced';
+			assigneeId = '';
 		}
 
 		if (onsubmitCb) {
@@ -257,6 +332,50 @@
 					</Field.Field>
 				{/if}
 			</div>
+
+			{#if recurrenceKind !== 'continuous'}
+				<div class="grid grid-cols-2 gap-4">
+					<Field.Field>
+						<Field.Label>Assignment Strategy</Field.Label>
+						<Select.Root type="single" bind:value={schedulingStrategy}>
+							<Select.Trigger data-testid="chore-strategy">
+								<span>
+									{{
+										balanced: 'Balanced (Default)',
+										score_only: 'Lowest Score Only',
+										fixed: 'Fixed Assignee'
+									}[schedulingStrategy]}
+								</span>
+							</Select.Trigger>
+							<Select.Content>
+								<Select.Item value="balanced">Balanced (Default)</Select.Item>
+								<Select.Item value="score_only">Lowest Score Only</Select.Item>
+								<Select.Item value="fixed">Fixed Assignee</Select.Item>
+							</Select.Content>
+						</Select.Root>
+					</Field.Field>
+
+					{#if schedulingStrategy === 'fixed'}
+						<Field.Field>
+							<Field.Label>Assignee</Field.Label>
+							<Select.Root type="single" bind:value={assigneeId}>
+								<Select.Trigger data-testid="chore-assignee">
+									<span>
+										{assigneeId
+											? players.find((p) => p.id === assigneeId)?.displayName || 'Select assignee'
+											: 'Select assignee'}
+									</span>
+								</Select.Trigger>
+								<Select.Content>
+									{#each players as p (p.id)}
+										<Select.Item value={p.id}>{p.displayName}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+						</Field.Field>
+					{/if}
+				</div>
+			{/if}
 		</Card.Content>
 		<Card.Footer>
 			<Button type="submit" data-testid="chore-submit" class="w-full">

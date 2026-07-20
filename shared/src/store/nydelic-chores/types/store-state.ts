@@ -13,8 +13,8 @@ import type { PreviousShoppingItem } from './finances/previous-shopping-item';
  * Authoritative server-side state for a `nydelic-chores` household.
  */
 export interface StoreState {
-	/** Version for tracking migrations. */
-	version: 2;
+	/** Store data format version for migrations. */
+	version: 3;
 	/** All chore definitions indexed by `choreId`. */
 	choreDefinitions: {
 		[ChoreId in string]: ChoreDefinition;
@@ -45,4 +45,3 @@ export interface StoreState {
 		previousShoppingItems?: PreviousShoppingItem[];
 	};
 }
-

@@ -37,8 +37,10 @@ export const mutCompleteChore = createMutator<
 	}
 
 	if (chore.kind === 'scheduled') {
-		const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
-		chore.assignee = nextAssignee.playerId;
+		if (chore.schedulingStrategy !== 'fixed') {
+			const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
+			chore.assignee = nextAssignee.playerId;
+		}
 		chore.overriddenNextDueDate = null;
 	}
 

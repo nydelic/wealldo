@@ -20,6 +20,18 @@ export const TEST_STORES = {
 	store5: {
 		id: '00000000-0000-4000-8000-000000000005',
 		users: [TEST_USERS.user1, TEST_USERS.user2]
+	},
+	storeScheduling6: {
+		id: '00000000-0000-4000-8000-000000000006',
+		users: [TEST_USERS.user1, TEST_USERS.user2]
+	},
+	storeScheduling7: {
+		id: '00000000-0000-4000-8000-000000000007',
+		users: [TEST_USERS.user1, TEST_USERS.user2]
+	},
+	storeScheduling8: {
+		id: '00000000-0000-4000-8000-000000000008',
+		users: [TEST_USERS.user1, TEST_USERS.user2]
 	}
 } as const;
 

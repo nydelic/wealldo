@@ -6,12 +6,13 @@
 	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
 	import {
 		getOverdueChores,
-		getUpcomingChores
+		getUpcomingChores,
+		isCompletedForCurrentPeriod
 	} from '$shared/store/nydelic-chores/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { Bell, Check, MoreHorizontal } from '@lucide/svelte';
+	import { Bell, Check, MoreHorizontal, Eye, EyeOff } from '@lucide/svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
@@ -31,7 +32,10 @@
 	// Re-evaluated whenever the biased state changes; `now` is captured per render.
 	const now = Date.now();
 	const overdue = $derived(getOverdueChores(storeCtx.obfuscatedState(), now));
-	const upcoming = $derived(getUpcomingChores(storeCtx.obfuscatedState(), now));
+	let showRecentlyCompleted = $state(false);
+	const upcoming = $derived(
+		getUpcomingChores(storeCtx.obfuscatedState(), now, showRecentlyCompleted)
+	);
 	const continuous = $derived(
 		Object.values(storeCtx.obfuscatedState().choreDefinitions).filter(
 			(c) => c.kind === 'continuous'
@@ -306,9 +310,23 @@
 	<Card.Root
 		class={[
 			isScheduled && dueAt && dueAt <= now ? 'border-destructive/50 bg-destructive/5' : '',
-			recentlyCompletedIds.includes(chore.id)
+			recentlyCompletedIds.includes(chore.id) ||
+			(isScheduled &&
+				dueAt &&
+				isCompletedForCurrentPeriod(
+					chore as import('$shared/store/nydelic-chores/types/chore-definition').ScheduledChore,
+					dueAt
+				))
 				? 'border-green-500/50 bg-green-500/10 transition-colors duration-300'
-				: 'transition-colors duration-1000'
+				: 'transition-colors duration-1000',
+			isScheduled &&
+			dueAt &&
+			isCompletedForCurrentPeriod(
+				chore as import('$shared/store/nydelic-chores/types/chore-definition').ScheduledChore,
+				dueAt
+			)
+				? 'opacity-60'
+				: ''
 		].join(' ')}
 		data-testid={`chore-card-${chore.id}`}
 	>
@@ -319,8 +337,18 @@
 				aria-label="Complete {chore.name}"
 				onclick={() => handleCompleteClick(chore)}
 				data-testid={`complete-${chore.id}`}
+				disabled={isScheduled &&
+					dueAt !== null &&
+					isCompletedForCurrentPeriod(
+						chore as import('$shared/store/nydelic-chores/types/chore-definition').ScheduledChore,
+						dueAt
+					)}
 			>
-				<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
+				{#if isScheduled && dueAt !== null && isCompletedForCurrentPeriod(chore as import('$shared/store/nydelic-chores/types/chore-definition').ScheduledChore, dueAt)}
+					<Check class="w-6 h-6 text-green-500 opacity-100" />
+				{:else}
+					<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
+				{/if}
 			</Button>
 
 			<div class="grow space-y-1.5 min-w-0">
@@ -413,12 +441,26 @@
 	</section>
 
 	<section class="space-y-4">
-		<h2 class="text-xl font-bold flex items-center gap-2">
-			Upcoming
-			{#if upcoming.length > 0}
-				<Badge variant="secondary">{upcoming.length}</Badge>
-			{/if}
-		</h2>
+		<div class="flex items-center justify-between">
+			<h2 class="text-xl font-bold flex items-center gap-2">
+				Upcoming
+				{#if upcoming.length > 0}
+					<Badge variant="secondary">{upcoming.length}</Badge>
+				{/if}
+			</h2>
+			<Button
+				variant="outline"
+				size="sm"
+				onclick={() => (showRecentlyCompleted = !showRecentlyCompleted)}
+				class="gap-2"
+			>
+				{#if showRecentlyCompleted}
+					<EyeOff class="w-4 h-4" /> Hide completed
+				{:else}
+					<Eye class="w-4 h-4" /> Show completed
+				{/if}
+			</Button>
+		</div>
 
 		{#if upcoming.length === 0}
 			<Card.Root class="bg-muted/30 border-dashed">

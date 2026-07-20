@@ -48,6 +48,18 @@ async function migrateNydelicChoresStore(
 		changed = true;
 	}
 
+	if (state.version === 2) {
+		console.log(`Migrating nydelic-chores store "${id}" to version 3`);
+		for (const choreId in state.choreDefinitions) {
+			const chore = state.choreDefinitions[choreId];
+			if (chore.kind === 'scheduled' && !chore.schedulingStrategy) {
+				chore.schedulingStrategy = 'balanced';
+			}
+		}
+		state.version = 3;
+		changed = true;
+	}
+
 	if (changed) {
 		// Write migrated data back to db
 		await db
