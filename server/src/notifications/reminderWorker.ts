@@ -42,7 +42,8 @@ async function processReminders() {
 			await sendNotification(
 				reminder.user_id,
 				'📅 Chore Reminder',
-				reminder.message
+				reminder.message,
+				`/chores/${reminder.store_id}`
 			);
 
 			// Mark as sent
