@@ -23,7 +23,7 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
-export type StoreTypeId = "wealldo-chores";
+export type StoreTypeId = "wealldo-project";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 

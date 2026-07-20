@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/wealldo-chores/storeContext';
-	import getPlayerIdFromUser from '$shared/store/wealldo-chores/aggregators/getPlayerIdFromUser';
-	import { getPlayerDisplayName } from '$shared/store/wealldo-chores/aggregators/getPlayerDisplayName';
+	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
+	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import { generateInvite } from './generateInvite.remote';
 	import { updateProjectName } from './updateProjectName.remote';
-	import { emitChoreMove } from '$lib/components/wealldo-chores/chores';
+	import { emitChoreMove } from '$lib/components/wealldo-project/chores';
 
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';

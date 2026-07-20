@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Label } from '$lib/components/ui/label';
-	import { getPlayerDisplayName } from '$shared/store/wealldo-chores/aggregators/getPlayerDisplayName';
-	import type { StoreState } from '$shared/store/wealldo-chores/types/store-state';
+	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
+	import type { StoreState } from '$shared/store/wealldo-project/types/store-state';
 
 	interface Props {
 		allPlayerIds: string[];

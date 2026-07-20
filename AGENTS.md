@@ -70,7 +70,7 @@ pnpm lint --fix    # Auto-format
 
 ## Naming Conventions
 
-- **Store IDs**: kebab-case (e.g., `'wealldo-chores'`).
+- **Store IDs**: kebab-case (e.g., `'wealldo-project'`).
 - **Files**: camelCase for utilities (`playCard.ts`), PascalCase for Svelte components (`Card.svelte`).
 - **Functions**: action-prefixed camelCase (`createCommandHandler()`, `getCardStrength()`).
 - **Types**: PascalCase (`StoreState`, `ObfuscatedStoreState`).

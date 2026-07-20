@@ -26,7 +26,7 @@ const wss = new WebSocketServer({
 createNufsWsServer<WealldoStores>(wss, {
 	controlMap: wealldoStoreControlMap,
 	config: {
-		'wealldo-chores': {
+		'wealldo-project': {
 			enableImpersonation: import.meta.env.DEV
 		}
 	},

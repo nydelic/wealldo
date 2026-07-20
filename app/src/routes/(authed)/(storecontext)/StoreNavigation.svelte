@@ -3,11 +3,11 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { onMount, type Snippet } from 'svelte';
-	import DevTools from '$lib/components/wealldo-chores/dev-tools/DevTools.svelte';
-	import { getStoreCtx } from '$lib/context/wealldo-chores/storeContext';
+	import DevTools from '$lib/components/wealldo-project/dev-tools/DevTools.svelte';
+	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
 	import { getSubscriptionsCtx } from '$lib/context/subscriptionsContext';
-	import { getPlayerDisplayName } from '$shared/store/wealldo-chores/aggregators/getPlayerDisplayName';
-	import getPlayerIdFromUser from '$shared/store/wealldo-chores/aggregators/getPlayerIdFromUser';
+	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
+	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import {
 		Trophy,
 		History as HistoryIcon,
@@ -25,9 +25,9 @@
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils';
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import AppSidebar from '$lib/components/wealldo-chores/nav/app-sidebar.svelte';
-	import ProjectSwitcher from '$lib/components/wealldo-chores/nav/project-switcher.svelte';
-	import InstallAppDialog from '$lib/components/wealldo-chores/install/InstallAppDialog.svelte';
+	import AppSidebar from '$lib/components/wealldo-project/nav/app-sidebar.svelte';
+	import ProjectSwitcher from '$lib/components/wealldo-project/nav/project-switcher.svelte';
+	import InstallAppDialog from '$lib/components/wealldo-project/install/InstallAppDialog.svelte';
 
 	let {
 		children,

@@ -1,15 +1,15 @@
 import { sendNotification } from '$server/notifications/sendNotification';
-import getPlayerIdFromUser from '$shared/store/wealldo-chores/aggregators/getPlayerIdFromUser';
+import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import type { ServerHooks } from '@nufs/server';
 import {
 	syncChoreReminders,
 	deleteChoreReminders
-} from './wealldo-chores/sideEffects/syncChoreReminders';
+} from './wealldo-project/sideEffects/syncChoreReminders';
 import { db } from '$server/database/db';
 
 async function sendNotificationsToNonUserPlayers(
-	state: WealldoStores['wealldo-chores']['state'],
+	state: WealldoStores['wealldo-project']['state'],
 	userPlayerId: string,
 	title: string,
 	message: string,
@@ -27,7 +27,7 @@ async function sendNotificationsToNonUserPlayers(
 }
 
 export const hooks: ServerHooks<WealldoStores> = {
-	'wealldo-chores': {
+	'wealldo-project': {
 		after: [
 			{
 				blocking: true,
