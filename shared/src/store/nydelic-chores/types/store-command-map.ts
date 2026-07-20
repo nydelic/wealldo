@@ -14,12 +14,23 @@ export interface StoreCommandMap {
 			description: string;
 			points: number;
 			listId?: string | null;
-			kind: 'scheduled' | 'continuous';
-			recurrence?: Recurrence;
-			/** Epoch ms basis for the recurrence; defaults to "now" if omitted. */
-			anchorDate?: number;
 			checklist: string[] | null;
-		};
+		} & (
+			| { kind: 'continuous' }
+			| {
+					kind: 'scheduled';
+					recurrence: Recurrence;
+					anchorDate?: number;
+					schedulingStrategy: 'balanced' | 'score_only';
+			  }
+			| {
+					kind: 'scheduled';
+					recurrence: Recurrence;
+					anchorDate?: number;
+					schedulingStrategy: 'fixed';
+					assignee: string;
+			  }
+		);
 		result: {
 			choreId: string;
 		};
@@ -33,12 +44,25 @@ export interface StoreCommandMap {
 				description?: string;
 				points?: number;
 				listId?: string | null;
-				kind?: 'scheduled' | 'continuous';
-				recurrence?: Recurrence;
-				anchorDate?: number;
-				assignee?: string;
 				checklist?: string[] | null;
-			};
+			} & (
+				| {
+						kind: 'continuous';
+				  }
+				| {
+						kind: 'scheduled';
+						schedulingStrategy: 'balanced' | 'score_only';
+						recurrence?: Recurrence;
+						anchorDate?: number;
+				  }
+				| {
+						kind: 'scheduled';
+						schedulingStrategy: 'fixed';
+						recurrence?: Recurrence;
+						anchorDate?: number;
+						assignee?: string;
+				  }
+			);
 		};
 	};
 	/** Delete a chore definition. */
@@ -114,6 +138,11 @@ export interface StoreCommandMap {
 
 	/** Reset scores for all players and clear chore completion counts. */
 	'reset-scores': {
+		data: {};
+	};
+
+	/** Force a fresh scheduling assignment on all non-fixed chores. */
+	'redistribute-chores': {
 		data: {};
 	};
 

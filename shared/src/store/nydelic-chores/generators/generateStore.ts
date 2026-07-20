@@ -16,7 +16,7 @@ export function generateStore(users: { userId: string }[]): {
 	return {
 		type: 'nydelic-chores',
 		initial: {
-			version: 2,
+			version: 3,
 			choreDefinitions: {},
 			choreLists: {},
 			history: [],
@@ -25,7 +25,9 @@ export function generateStore(users: { userId: string }[]): {
 				expenses: [],
 				shoppingList: [],
 				settlements: []
-			}
+			},
+			corkboardNotes: {},
+			corkboardLinks: {}
 		},
 		events: []
 	};

@@ -31,6 +31,8 @@ export interface ScheduledChore extends BaseChore {
 	assignee: string;
 	/** Optional manual override for the next due date. */
 	overriddenNextDueDate: number | null;
+	/** The strategy used for reassigning the chore after completion. */
+	schedulingStrategy: 'balanced' | 'score_only' | 'fixed';
 }
 
 export interface ContinuousChore extends BaseChore {

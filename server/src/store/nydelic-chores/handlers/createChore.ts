@@ -19,12 +19,24 @@ export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 		if (commandData.kind !== 'continuous') {
 			validateCommand(isValidRecurrence(commandData.recurrence!));
 		}
-		
+
 		if (commandData.listId) {
 			validateCommand(isExistingChoreList(commandData.listId));
 		}
 
-		const nextAssignee = getNextAssigneeForChore(state.current);
+		let initialAssignee: string | undefined;
+		if (commandData.kind === 'scheduled') {
+			if (commandData.schedulingStrategy === 'fixed') {
+				initialAssignee = commandData.assignee;
+				validateCommand(isPlayerJoined(initialAssignee));
+			} else {
+				initialAssignee = getNextAssigneeForChore(
+					state.current,
+					undefined,
+					commandData.schedulingStrategy
+				).playerId;
+			}
+		}
 		let chore: ChoreDefinition;
 		if (commandData.kind === 'continuous') {
 			chore = {
@@ -47,13 +59,14 @@ export const createChore = createCommandHandler<NydelicStores, 'nydelic-chores',
 				name: commandData.name,
 				description: commandData.description,
 				points: commandData.points,
-				recurrence: commandData.recurrence!,
+				recurrence: commandData.recurrence,
 				anchorDate: commandData.anchorDate ?? Date.now(),
 				lastCompletedAt: null,
 				createdBy: userPlayerId as string,
-				assignee: nextAssignee.playerId,
+				assignee: initialAssignee!,
 				checklist: commandData.checklist ?? null,
 				overriddenNextDueDate: null,
+				schedulingStrategy: commandData.schedulingStrategy,
 				completionsByAssignee: {}
 			};
 		}

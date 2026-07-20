@@ -31,6 +31,7 @@
 	});
 
 	let confirmReset = $state(false);
+	let confirmRedistribute = $state(false);
 
 	function resetScores() {
 		emitChoreMove(storeCtx, {
@@ -38,6 +39,14 @@
 			data: {}
 		});
 		confirmReset = false;
+	}
+
+	function redistributeChores() {
+		emitChoreMove(storeCtx, {
+			id: 'redistribute-chores',
+			data: {}
+		});
+		confirmRedistribute = false;
 	}
 </script>
 
@@ -60,8 +69,37 @@
 	</AlertDialog.Content>
 </AlertDialog.Root>
 
+<AlertDialog.Root open={confirmRedistribute} onOpenChange={(o) => (confirmRedistribute = o)}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Redistribute Chores?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Are you sure you want to redistribute all chores? This will recalculate assignees for all
+				scheduled chores (excluding fixed assignments) based on the current score and completion
+				states.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel onclick={() => (confirmRedistribute = false)}>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action
+				class="bg-primary hover:bg-primary/90 text-primary-foreground"
+				onclick={redistributeChores}>Redistribute</AlertDialog.Action
+			>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
 <div data-testid="leaderboard" class="flex flex-col gap-3">
-	<div class="flex justify-end mb-2">
+	<div class="flex justify-end gap-2 mb-2">
+		<Button
+			variant="outline"
+			size="sm"
+			onclick={() => (confirmRedistribute = true)}
+			class="text-primary border-primary/20 hover:bg-primary/10"
+		>
+			<RefreshCw class="w-4 h-4 mr-2" />
+			Redistribute Chores
+		</Button>
 		<Button
 			variant="outline"
 			size="sm"
