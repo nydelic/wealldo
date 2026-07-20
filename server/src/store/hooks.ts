@@ -1,15 +1,15 @@
 import { sendNotification } from '$server/notifications/sendNotification';
-import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
-import type { NydelicStores } from '$shared/store/nydelic-store-map';
+import getPlayerIdFromUser from '$shared/store/wealldo-chores/aggregators/getPlayerIdFromUser';
+import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import type { ServerHooks } from '@nufs/server';
 import {
 	syncChoreReminders,
 	deleteChoreReminders
-} from './nydelic-chores/sideEffects/syncChoreReminders';
+} from './wealldo-chores/sideEffects/syncChoreReminders';
 import { db } from '$server/database/db';
 
 async function sendNotificationsToNonUserPlayers(
-	state: NydelicStores['nydelic-chores']['state'],
+	state: WealldoStores['wealldo-chores']['state'],
 	userPlayerId: string,
 	title: string,
 	message: string,
@@ -26,8 +26,8 @@ async function sendNotificationsToNonUserPlayers(
 	await Promise.all(promises);
 }
 
-export const hooks: ServerHooks<NydelicStores> = {
-	'nydelic-chores': {
+export const hooks: ServerHooks<WealldoStores> = {
+	'wealldo-chores': {
 		after: [
 			{
 				blocking: true,

@@ -1,5 +1,5 @@
-import { generateStore } from '$shared/store/nydelic-chores/generators/generateStore';
-import type { StoreState } from '$shared/store/nydelic-chores/types/store-state';
+import { generateStore } from '$shared/store/wealldo-chores/generators/generateStore';
+import type { StoreState } from '$shared/store/wealldo-chores/types/store-state';
 import type { TEST_USERS } from '$shared/testing/mockUsers';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -7,7 +7,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function createMockedStateWithUsers(
 	users: ReadonlyArray<(typeof TEST_USERS)[keyof typeof TEST_USERS]>
 ): {
-	type: 'nydelic-chores';
+	type: 'wealldo-chores';
 	initial: StoreState;
 	events: [];
 } {

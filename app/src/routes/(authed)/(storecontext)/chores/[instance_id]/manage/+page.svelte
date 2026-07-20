@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card';
-	import ChoreForm from '$lib/components/nydelic-chores/ChoreForm.svelte';
-	import ChoreLists from '$lib/components/nydelic-chores/ChoreLists.svelte';
+	import ChoreForm from '$lib/components/wealldo-chores/ChoreForm.svelte';
+	import ChoreLists from '$lib/components/wealldo-chores/ChoreLists.svelte';
 	import Separator from '$lib/components/ui/separator/separator.svelte';
 </script>
 

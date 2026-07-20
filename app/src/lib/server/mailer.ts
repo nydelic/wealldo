@@ -13,7 +13,7 @@ export const transporter = nodemailer.createTransport({
 
 export const sendPasswordResetEmail = async (email: string, resetLink: string) => {
 	const mailOptions = {
-		from: `"Nydelic" <${SMTP_USER}>`,
+		from: `"Wealldo" <${SMTP_USER}>`,
 		to: email,
 		subject: 'Password Reset Request',
 		text: `You requested a password reset. Click the following link to reset your password: ${resetLink}`,

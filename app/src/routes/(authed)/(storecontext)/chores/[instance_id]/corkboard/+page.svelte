@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
+	import { getStoreCtx } from '$lib/context/wealldo-chores/storeContext';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Textarea } from '$lib/components/ui/textarea';
@@ -8,7 +8,7 @@
 	import Separator from '$lib/components/ui/separator/separator.svelte';
 	import { Plus, Trash2, Edit2, Check } from '@lucide/svelte';
 
-	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
+	import { emitChoreMove } from '$lib/components/wealldo-chores/chores';
 
 	const storeCtx = getStoreCtx();
 	const storeState = $derived(storeCtx.obfuscatedState());

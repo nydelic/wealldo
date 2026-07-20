@@ -1,6 +1,6 @@
 # Server Architecture Conventions
 
-The server in the `nydelic` repository is primarily a consumer of the `@nufs/server` framework. You do not need to manage queues, socket connections, or low-level event broadcasting.
+The server in the `wealldo` repository is primarily a consumer of the `@nufs/server` framework. You do not need to manage queues, socket connections, or low-level event broadcasting.
 
 ## Core Responsibilities
 

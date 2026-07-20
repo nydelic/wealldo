@@ -16,7 +16,7 @@ import type { DB } from '$shared/database/db';
 import { db } from '$lib/database/db.server';
 
 export async function validateCookieToken(cookies: Cookies) {
-	const token = cookies.get('nydelic_token');
+	const token = cookies.get('wealldo_token');
 
 	const isLoggedIn =
 		!!token &&

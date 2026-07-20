@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
-	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
+	import { getStoreCtx } from '$lib/context/wealldo-chores/storeContext';
+	import { getPlayerDisplayName } from '$shared/store/wealldo-chores/aggregators/getPlayerDisplayName';
 	import * as Card from '$lib/components/ui/card';
 	import { ArrowLeftRight } from '@lucide/svelte';
 

@@ -1,5 +1,5 @@
 {
-	"name": "@nydelic/server",
+	"name": "@wealldo/server",
 	"type": "module",
 	"scripts": {
 		"start": "pnpm run db:migrate && vite-node src/index.ts",

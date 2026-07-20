@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/nydelic-chores/storeContext';
-	import { getPlayerDisplayName } from '$shared/store/nydelic-chores/aggregators/getPlayerDisplayName';
-	import { calculateSettlement } from '$shared/store/nydelic-chores/aggregators/calculateSettlement';
+	import { getStoreCtx } from '$lib/context/wealldo-chores/storeContext';
+	import { getPlayerDisplayName } from '$shared/store/wealldo-chores/aggregators/getPlayerDisplayName';
+	import { calculateSettlement } from '$shared/store/wealldo-chores/aggregators/calculateSettlement';
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import getPlayerIdFromUser from '$shared/store/nydelic-chores/aggregators/getPlayerIdFromUser';
+	import getPlayerIdFromUser from '$shared/store/wealldo-chores/aggregators/getPlayerIdFromUser';
 	import {
 		CircleDollarSign,
 		Plus,
@@ -17,9 +17,9 @@
 		Pencil,
 		ArrowRight
 	} from '@lucide/svelte';
-	import { emitChoreMove } from '$lib/components/nydelic-chores/chores';
+	import { emitChoreMove } from '$lib/components/wealldo-chores/chores';
 	import BeneficiarySelector from './BeneficiarySelector.svelte';
-	import type { Expense } from '$shared/store/nydelic-chores/types/finances/expense';
+	import type { Expense } from '$shared/store/wealldo-chores/types/finances/expense';
 
 	const storeCtx = getStoreCtx();
 
