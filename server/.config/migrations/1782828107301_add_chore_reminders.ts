@@ -4,7 +4,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 	await db.schema
 		.createTable('chore_reminder')
 		.addColumn('id', 'uuid', (col) => col.defaultTo(sql`gen_random_uuid()`).primaryKey())
-		.addColumn('store_id', 'uuid', (col) => col.references('store.id').onDelete('cascade').notNull())
+		.addColumn('store_id', 'uuid', (col) => col.references('wealldo-project.id').onDelete('cascade').notNull())
 		.addColumn('chore_id', 'text', (col) => col.notNull())
 		.addColumn('user_id', 'uuid', (col) => col.references('user.id').onDelete('cascade').notNull())
 		.addColumn('message', 'text', (col) => col.notNull())

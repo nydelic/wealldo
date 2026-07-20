@@ -7,7 +7,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 		.addColumn('user_id', 'uuid', (col) => col.notNull())
 		.addColumn('store_id', 'uuid', (col) => col.notNull())
 		.addForeignKeyConstraint('user_store_user_fkey', ['user_id'], 'user', ['id'])
-		.addForeignKeyConstraint('user_store_store_fkey', ['store_id'], 'store', ['id'])
+		.addForeignKeyConstraint('user_store_store_fkey', ['store_id'], 'wealldo-project', ['id'])
 		.addPrimaryKeyConstraint('user_store_pkey', ['user_id', 'store_id'])
 		.execute();
 }
