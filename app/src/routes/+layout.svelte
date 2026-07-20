@@ -14,6 +14,11 @@
 	<link rel="manifest" href="/manifest.json" />
 	<meta property="og:image" itemprop="image" content="/icon-192-black-border.png" />
 	<meta name="description" content="Wealldo - Manage chores, expenses, and more" />
+	<script
+		defer
+		src="https://umami.ploy.josias.me/script.js"
+		data-website-id="51eabbe6-0dc6-4146-afab-dd988cf95d28"
+	></script>
 </svelte:head>
 
 <div class="min-h-screen flex flex-col">
