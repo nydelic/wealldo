@@ -2,7 +2,7 @@ import { sql, type Kysely } from 'kysely';
 
 // `any` is required here since migrations should be frozen in time. alternatively, keep a "snapshot" db interface.
 export async function up(db: Kysely<any>): Promise<void> {
-	await db.schema.createType('store_type_id').asEnum(['wealldo-project']).execute();
+	await db.schema.createType('store_type_id').asEnum(['wealldo-chores']).execute();
 	await db.schema
 		.alterTable('store')
 		.addColumn('store_type_id', sql`store_type_id`, (col) => col.notNull())

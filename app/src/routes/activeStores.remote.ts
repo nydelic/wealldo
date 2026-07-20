@@ -22,7 +22,6 @@ export const getActiveStores = query(z.object({}).optional(), async () => {
 
 		const activeStores = rows.map((row) => ({
 			storeId: row.store_id,
-			storeTypeId: 'wealldo-project',
 			name: row.name
 		}));
 
