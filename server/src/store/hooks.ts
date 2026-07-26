@@ -66,26 +66,13 @@ export const hooks: ServerHooks<WealldoStores> = {
 									`${completedUserName} just completed "${chore.name}"!`,
 									`/chores/${meta.storeId}/history`
 								);
-
-								await syncChoreReminders(meta.storeId, command.data.choreId, state);
 							} catch (error) {
-								console.error('Failed to send reminder after chore completion:', error);
+								console.error('Failed to send completion notification:', error);
 							}
 							break;
 						case 'create-chore':
-							try {
-								const result = command.result;
-								await syncChoreReminders(meta.storeId, result.choreId, state);
-							} catch (error) {
-								console.error('Failed to sync chore reminders after create:', error);
-							}
-							break;
 						case 'update-chore':
-							try {
-								await syncChoreReminders(meta.storeId, command.data.choreId, state);
-							} catch (error) {
-								console.error('Failed to sync chore reminders after update:', error);
-							}
+							// Handled by the generic chore sync logic below
 							break;
 						case 'delete-chore':
 							try {
@@ -210,6 +197,35 @@ export const hooks: ServerHooks<WealldoStores> = {
 								console.error('Failed to send join notification:', error);
 							}
 							break;
+					}
+
+					// Generic chore reminder syncing
+					if (command.id === 'create-chore') {
+						try {
+							await syncChoreReminders(meta.storeId, command.result.choreId, state);
+						} catch (error) {
+							console.error(`Failed to sync chore reminders after ${command.id}:`, error);
+						}
+					} else if (
+						command.id === 'update-chore' ||
+						command.id === 'complete-chore' ||
+						command.id === 'reassign-chore' ||
+						command.id === 'reschedule-chore'
+					) {
+						try {
+							await syncChoreReminders(meta.storeId, command.data.choreId, state);
+						} catch (error) {
+							console.error(`Failed to sync chore reminders after ${command.id}:`, error);
+						}
+					} else if (command.id === 'redistribute-chores') {
+						try {
+							const promises = Object.values(state.choreDefinitions)
+								.filter((c) => c.kind === 'scheduled')
+								.map((c) => syncChoreReminders(meta.storeId, c.id, state));
+							await Promise.allSettled(promises);
+						} catch (error) {
+							console.error('Failed to sync chore reminders after redistribute-chores:', error);
+						}
 					}
 				}
 			}
