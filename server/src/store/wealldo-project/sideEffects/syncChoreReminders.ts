@@ -9,7 +9,16 @@ export async function syncChoreReminders(
 	choreId: string,
 	state: StoreState
 ): Promise<void> {
-	// First, clear any pending reminders for this chore in this store.
+	// Fetch existing reminder to preserve state if due date is the same
+	const existingReminders = await db
+		.selectFrom('chore_reminder')
+		.selectAll()
+		.where('store_id', '=', storeId)
+		.where('chore_id', '=', choreId)
+		.where('sent_at', 'is', null)
+		.execute();
+
+	// Clear any pending reminders for this chore in this store.
 	await db
 		.deleteFrom('chore_reminder')
 		.where('store_id', '=', storeId)
@@ -23,6 +32,18 @@ export async function syncChoreReminders(
 	const dueAt = getNextDueDate(chore);
 	if (dueAt === null) return; // No upcoming due date
 
+	let sentDayBefore = false;
+	for (const er of existingReminders) {
+		if (new Date(er.trigger_at).getTime() === dueAt) {
+			try {
+				const payload = JSON.parse(er.message);
+				if (payload.sentDayBefore) sentDayBefore = true;
+			} catch (e) {
+				// Ignore if not JSON
+			}
+		}
+	}
+
 	if (chore.kind !== 'scheduled' || !chore.assignee) return;
 
 	const player = state.player[chore.assignee];
@@ -30,37 +51,24 @@ export async function syncChoreReminders(
 
 	const userId = player.user;
 
-	// Prepare two reminders: 2 days before, and exactly on due date
-	const reminders = [
-		{
+	const payload = JSON.stringify({
+		choreName: chore.name,
+		sentDayBefore
+	});
+
+	await db
+		.insertInto('chore_reminder')
+		.values({
 			store_id: storeId,
 			chore_id: choreId,
 			user_id: userId,
-			message: `Your chore "${chore.name}" is due in 2 days!`,
-			trigger_at: new Date(dueAt - 2 * MS_PER_DAY)
-		},
-		{
-			store_id: storeId,
-			chore_id: choreId,
-			user_id: userId,
-			message: `Your chore "${chore.name}" is due today!`,
+			message: payload,
 			trigger_at: new Date(dueAt)
-		}
-	];
-
-	// Only insert reminders that trigger in the future.
-	const now = Date.now();
-	const futureReminders = reminders.filter((r) => r.trigger_at.getTime() > now);
-
-	if (futureReminders.length > 0) {
-		await db.insertInto('chore_reminder').values(futureReminders).execute();
-	}
+		})
+		.execute();
 }
 
-export async function deleteChoreReminders(
-	storeId: string,
-	choreId: string
-): Promise<void> {
+export async function deleteChoreReminders(storeId: string, choreId: string): Promise<void> {
 	await db
 		.deleteFrom('chore_reminder')
 		.where('store_id', '=', storeId)
