@@ -40,6 +40,10 @@ export const TEST_STORES = {
 	showcaseStore10: {
 		id: '00000000-0000-4000-8000-000000000010',
 		users: [TEST_USERS.showcaseUser5, TEST_USERS.showcaseUser6]
+	},
+	storeFilter11: {
+		id: '00000000-0000-4000-8000-000000000011',
+		users: [TEST_USERS.user1, TEST_USERS.user2]
 	}
 } as const;
 
