@@ -78,7 +78,9 @@ test.describe('Chore Lifecycle', () => {
 		// 5. Basic completion of chore on the Board
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
 
-		const scheduledCard = page.locator('[data-testid^="chore-card-"]').filter({ hasText: scheduledName });
+		const scheduledCard = page
+			.locator('[data-testid^="chore-card-"]')
+			.filter({ hasText: scheduledName });
 		await expect(scheduledCard).toBeVisible();
 
 		const todayDateStr = new Date().toLocaleDateString();
@@ -92,7 +94,7 @@ test.describe('Chore Lifecycle', () => {
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeVisible();
 		await page.getByRole('button', { name: 'Yes, I did it' }).click();
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
-		
+
 		await expect(scheduledCard).toBeVisible();
 		// Due date should have advanced
 		await expect(scheduledCard).toContainText(`due ${nextWeekDateStr}`);

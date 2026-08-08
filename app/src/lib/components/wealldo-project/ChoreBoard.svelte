@@ -11,7 +11,8 @@
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { Bell, Check, MoreHorizontal, Eye, EyeOff } from '@lucide/svelte';
+	import { Bell, Check, MoreHorizontal, User } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
@@ -30,11 +31,39 @@
 
 	// Re-evaluated whenever the biased state changes; `now` is captured per render.
 	const now = Date.now();
-	const overdue = $derived(getOverdueChores(storeCtx.obfuscatedState(), now));
-	const upcoming = $derived(getUpcomingChores(storeCtx.obfuscatedState(), now));
+	let showOnlyMine = $state(false);
+
+	onMount(() => {
+		const stored = localStorage.getItem('wealldo:showOnlyMine');
+		if (stored !== null) {
+			showOnlyMine = stored === 'true';
+		}
+	});
+
+	function toggleShowOnlyMine() {
+		showOnlyMine = !showOnlyMine;
+		localStorage.setItem('wealldo:showOnlyMine', String(showOnlyMine));
+	}
+
+	let userPlayerId = $derived(
+		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
+	);
+
+	function isMyChore(chore: ChoreDefinition) {
+		if (!showOnlyMine) return true;
+		if (chore.kind === 'scheduled' && chore.assignee === userPlayerId) return true;
+		return false;
+	}
+
+	const overdue = $derived(
+		getOverdueChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
+	);
+	const upcoming = $derived(
+		getUpcomingChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
+	);
 	const continuous = $derived(
 		Object.values(storeCtx.obfuscatedState().choreDefinitions).filter(
-			(c) => c.kind === 'continuous'
+			(c) => c.kind === 'continuous' && isMyChore(c)
 		)
 	);
 
@@ -57,10 +86,6 @@
 			}, 2000);
 		}
 	}
-
-	let userPlayerId = $derived(
-		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
-	);
 
 	let confirmCompleteChoreId: string | null = $state(null);
 	let confirmCompleteAssigneeName: string = $state('');
@@ -389,6 +414,19 @@
 {/snippet}
 
 <div class="space-y-8">
+	<div class="flex justify-end mb-4">
+		<Button
+			variant={showOnlyMine ? 'default' : 'outline'}
+			size="sm"
+			class="gap-2"
+			onclick={toggleShowOnlyMine}
+			aria-label="Toggle my chores only"
+		>
+			<User class="w-4 h-4" />
+			{showOnlyMine ? 'My Chores' : 'All Chores'}
+		</Button>
+	</div>
+
 	<section class="space-y-4">
 		<h2 class="text-xl font-bold flex items-center gap-2">
 			Overdue
