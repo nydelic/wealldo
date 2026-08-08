@@ -13,6 +13,6 @@ export const mutRescheduleChore = createMutator<
 >(({ stateDraft }, { choreId, nextDueDate }) => {
 	const chore = stateDraft.choreDefinitions[choreId];
 	if (chore?.kind === 'scheduled') {
-		chore.overriddenNextDueDate = nextDueDate;
+		chore.anchorDate = nextDueDate;
 	}
 });

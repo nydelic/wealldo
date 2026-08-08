@@ -6,13 +6,13 @@
 	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
 	import {
 		getOverdueChores,
-		getUpcomingChores,
-		isCompletedForCurrentPeriod
+		getUpcomingChores
 	} from '$shared/store/wealldo-project/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { Bell, Check, MoreHorizontal, Eye, EyeOff } from '@lucide/svelte';
+	import { Bell, Check, MoreHorizontal, User } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 
 	import * as Card from '$lib/components/ui/card';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
@@ -31,14 +31,39 @@
 
 	// Re-evaluated whenever the biased state changes; `now` is captured per render.
 	const now = Date.now();
-	const overdue = $derived(getOverdueChores(storeCtx.obfuscatedState(), now));
-	let showRecentlyCompleted = $state(false);
+	let showOnlyMine = $state(false);
+
+	onMount(() => {
+		const stored = localStorage.getItem('wealldo:showOnlyMine');
+		if (stored !== null) {
+			showOnlyMine = stored === 'true';
+		}
+	});
+
+	function toggleShowOnlyMine() {
+		showOnlyMine = !showOnlyMine;
+		localStorage.setItem('wealldo:showOnlyMine', String(showOnlyMine));
+	}
+
+	let userPlayerId = $derived(
+		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
+	);
+
+	function isMyChore(chore: ChoreDefinition) {
+		if (!showOnlyMine) return true;
+		if (chore.kind === 'scheduled' && chore.assignee === userPlayerId) return true;
+		return false;
+	}
+
+	const overdue = $derived(
+		getOverdueChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
+	);
 	const upcoming = $derived(
-		getUpcomingChores(storeCtx.obfuscatedState(), now, showRecentlyCompleted)
+		getUpcomingChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
 	);
 	const continuous = $derived(
 		Object.values(storeCtx.obfuscatedState().choreDefinitions).filter(
-			(c) => c.kind === 'continuous'
+			(c) => c.kind === 'continuous' && isMyChore(c)
 		)
 	);
 
@@ -61,10 +86,6 @@
 			}, 2000);
 		}
 	}
-
-	let userPlayerId = $derived(
-		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
-	);
 
 	let confirmCompleteChoreId: string | null = $state(null);
 	let confirmCompleteAssigneeName: string = $state('');
@@ -310,23 +331,9 @@
 	<Card.Root
 		class={[
 			isScheduled && dueAt && dueAt <= now ? 'border-destructive/50 bg-destructive/5' : '',
-			recentlyCompletedIds.includes(chore.id) ||
-			(isScheduled &&
-				dueAt &&
-				isCompletedForCurrentPeriod(
-					chore as import('$shared/store/wealldo-project/types/chore-definition').ScheduledChore,
-					dueAt
-				))
+			recentlyCompletedIds.includes(chore.id)
 				? 'border-green-500/50 bg-green-500/10 transition-colors duration-300'
-				: 'transition-colors duration-1000',
-			isScheduled &&
-			dueAt &&
-			isCompletedForCurrentPeriod(
-				chore as import('$shared/store/wealldo-project/types/chore-definition').ScheduledChore,
-				dueAt
-			)
-				? 'opacity-60'
-				: ''
+				: 'transition-colors duration-1000'
 		].join(' ')}
 		data-testid={`chore-card-${chore.id}`}
 	>
@@ -337,18 +344,8 @@
 				aria-label="Complete {chore.name}"
 				onclick={() => handleCompleteClick(chore)}
 				data-testid={`complete-${chore.id}`}
-				disabled={isScheduled &&
-					dueAt !== null &&
-					isCompletedForCurrentPeriod(
-						chore as import('$shared/store/wealldo-project/types/chore-definition').ScheduledChore,
-						dueAt
-					)}
 			>
-				{#if isScheduled && dueAt !== null && isCompletedForCurrentPeriod(chore as import('$shared/store/wealldo-project/types/chore-definition').ScheduledChore, dueAt)}
-					<Check class="w-6 h-6 text-green-500 opacity-100" />
-				{:else}
-					<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
-				{/if}
+				<Check class="w-6 h-6 opacity-20 group-hover:opacity-100 transition-opacity" />
 			</Button>
 
 			<div class="grow space-y-1.5 min-w-0">
@@ -417,6 +414,19 @@
 {/snippet}
 
 <div class="space-y-8">
+	<div class="flex justify-end mb-4">
+		<Button
+			variant={showOnlyMine ? 'default' : 'outline'}
+			size="sm"
+			class="gap-2"
+			onclick={toggleShowOnlyMine}
+			aria-label="Toggle my chores only"
+		>
+			<User class="w-4 h-4" />
+			{showOnlyMine ? 'My Chores' : 'All Chores'}
+		</Button>
+	</div>
+
 	<section class="space-y-4">
 		<h2 class="text-xl font-bold flex items-center gap-2">
 			Overdue
@@ -448,18 +458,6 @@
 					<Badge variant="secondary">{upcoming.length}</Badge>
 				{/if}
 			</h2>
-			<Button
-				variant="outline"
-				size="sm"
-				onclick={() => (showRecentlyCompleted = !showRecentlyCompleted)}
-				class="gap-2"
-			>
-				{#if showRecentlyCompleted}
-					<EyeOff class="w-4 h-4" /> Hide completed
-				{:else}
-					<Eye class="w-4 h-4" /> Show completed
-				{/if}
-			</Button>
 		</div>
 
 		{#if upcoming.length === 0}

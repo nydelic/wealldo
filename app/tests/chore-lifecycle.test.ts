@@ -78,8 +78,15 @@ test.describe('Chore Lifecycle', () => {
 		// 5. Basic completion of chore on the Board
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
 
-		// Wait for the card to be visible
-		await expect(page.getByText(scheduledName).first()).toBeVisible();
+		const scheduledCard = page
+			.locator('[data-testid^="chore-card-"]')
+			.filter({ hasText: scheduledName });
+		await expect(scheduledCard).toBeVisible();
+
+		const todayDateStr = new Date().toLocaleDateString();
+		const nextWeekDateStr = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString();
+
+		await expect(scheduledCard).toContainText(`due ${todayDateStr}`);
 
 		await page.getByLabel(`Complete ${scheduledName}`).click();
 
@@ -87,7 +94,10 @@ test.describe('Chore Lifecycle', () => {
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeVisible();
 		await page.getByRole('button', { name: 'Yes, I did it' }).click();
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
-		await expect(page.getByText(scheduledName).first()).toBeHidden();
+
+		await expect(scheduledCard).toBeVisible();
+		// Due date should have advanced
+		await expect(scheduledCard).toContainText(`due ${nextWeekDateStr}`);
 
 		// 6. Check points
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();

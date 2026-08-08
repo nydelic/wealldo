@@ -48,8 +48,7 @@ test.describe('Chore Scheduling Strategies', () => {
 			.click();
 		await page.getByRole('button', { name: 'Yes, I did it' }).click();
 
-		// 4. Toggle show completed
-		await page.getByText('Show completed').click();
+		// 4. Check that assignee is preserved on the advanced occurrence
 		await expect(cardLocator).toContainText('Playwright 2');
 	});
 
