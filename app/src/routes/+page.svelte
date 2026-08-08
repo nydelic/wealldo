@@ -8,7 +8,7 @@
 <div class="min-h-screen bg-background text-foreground flex flex-col font-sans">
 	<!-- Navbar -->
 	<header
-		class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/60"
+		class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60"
 	>
 		<div class="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
 			<div class="flex items-center gap-2">
@@ -20,6 +20,7 @@
 			</div>
 			<nav class="hidden md:flex items-center gap-6 text-sm font-medium">
 				<a href="#features" class="transition-colors hover:text-primary">Features</a>
+				<!-- svelte-ignore a11y_invalid_attribute -->
 				<a href="#" class="transition-colors hover:text-primary">About</a>
 			</nav>
 			<div class="flex items-center gap-4">
@@ -79,7 +80,7 @@
 						class="absolute -inset-4 bg-linear-to-r from-primary to-purple-600 rounded-[3.5rem] blur-2xl opacity-30 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"
 					></div>
 					<div
-						class="relative bg-background border-[12px] border-zinc-900 rounded-[3rem] shadow-2xl overflow-hidden"
+						class="relative bg-background border-12 border-zinc-900 rounded-[3rem] shadow-2xl overflow-hidden"
 					>
 						<img
 							src="/images/showcase/chores-showcase-light.png"
@@ -121,30 +122,30 @@
 						</p>
 						<ul class="space-y-4 pt-4 text-left inline-block lg:block">
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-primary flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-primary shrink-0" />
 								<span class="font-medium text-foreground">Recurring & Continuous Chores</span>
 							</li>
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-primary flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-primary shrink-0" />
 								<span class="font-medium text-foreground">Fair Rotation Algorithm</span>
 							</li>
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-primary flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-primary shrink-0" />
 								<span class="font-medium text-foreground">Points & Leaderboard System</span>
 							</li>
 						</ul>
 					</div>
-					<div class="relative w-full max-w-[280px] shrink-0">
+					<div class="relative w-full max-w-70 shrink-0">
 						<div class="absolute -inset-4 bg-primary/10 rounded-[3rem] blur-2xl -z-10"></div>
 						<img
 							src="/images/showcase/chores-showcase-light.png"
 							alt="Chores Management"
-							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
+							class="rounded-[2.5rem] border-10 border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
 						/>
 						<img
 							src="/images/showcase/chores-showcase-dark.png"
 							alt="Chores Management"
-							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
+							class="rounded-[2.5rem] border-10 border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
 						/>
 					</div>
 				</div>
@@ -166,30 +167,30 @@
 						</p>
 						<ul class="space-y-4 pt-4 text-left inline-block lg:block">
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-purple-500 flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-purple-500 shrink-0" />
 								<span class="font-medium text-foreground">Track who paid what</span>
 							</li>
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-purple-500 flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-purple-500 shrink-0" />
 								<span class="font-medium text-foreground">Collaborative Shopping List</span>
 							</li>
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-purple-500 flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-purple-500 shrink-0" />
 								<span class="font-medium text-foreground">1-Click Settlements</span>
 							</li>
 						</ul>
 					</div>
-					<div class="relative w-full max-w-[280px] shrink-0">
+					<div class="relative w-full max-w-70 shrink-0">
 						<div class="absolute -inset-4 bg-purple-500/10 rounded-[3rem] blur-2xl -z-10"></div>
 						<img
 							src="/images/showcase/expenses-showcase-light.png"
 							alt="Shared Finances"
-							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
+							class="rounded-[2.5rem] border-10 border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
 						/>
 						<img
 							src="/images/showcase/expenses-showcase-dark.png"
 							alt="Shared Finances"
-							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
+							class="rounded-[2.5rem] border-10 border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
 						/>
 					</div>
 				</div>
@@ -211,30 +212,30 @@
 						</p>
 						<ul class="space-y-4 pt-4 text-left inline-block lg:block">
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-amber-500 flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-amber-500 shrink-0" />
 								<span class="font-medium text-foreground">Pinned Notes</span>
 							</li>
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-amber-500 flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-amber-500 shrink-0" />
 								<span class="font-medium text-foreground">Important Links</span>
 							</li>
 							<li class="flex items-center gap-3 text-muted-foreground">
-								<CheckCircle2 class="w-6 h-6 text-amber-500 flex-shrink-0" />
+								<CheckCircle2 class="w-6 h-6 text-amber-500 shrink-0" />
 								<span class="font-medium text-foreground">Household Announcements</span>
 							</li>
 						</ul>
 					</div>
-					<div class="relative w-full max-w-[280px] shrink-0">
+					<div class="relative w-full max-w-70 shrink-0">
 						<div class="absolute -inset-4 bg-amber-500/10 rounded-[3rem] blur-2xl -z-10"></div>
 						<img
 							src="/images/showcase/corkboard-showcase-light.png"
 							alt="Digital Corkboard"
-							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
+							class="rounded-[2.5rem] border-10 border-zinc-900 shadow-xl w-full h-auto dark:hidden block"
 						/>
 						<img
 							src="/images/showcase/corkboard-showcase-dark.png"
 							alt="Digital Corkboard"
-							class="rounded-[2.5rem] border-[10px] border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
+							class="rounded-[2.5rem] border-10 border-zinc-900 shadow-xl w-full h-auto hidden dark:block"
 						/>
 					</div>
 				</div>
@@ -286,16 +287,22 @@
 				<div>
 					<h3 class="font-semibold mb-4">Legal</h3>
 					<ul class="space-y-3 text-sm text-muted-foreground">
+						<!-- svelte-ignore a11y_invalid_attribute -->
 						<li><a href="#" class="hover:text-primary transition-colors">Imprint</a></li>
+						<!-- svelte-ignore a11y_invalid_attribute -->
 						<li><a href="#" class="hover:text-primary transition-colors">Privacy Policy</a></li>
+						<!-- svelte-ignore a11y_invalid_attribute -->
 						<li><a href="#" class="hover:text-primary transition-colors">Terms of Service</a></li>
 					</ul>
 				</div>
 				<div>
 					<h3 class="font-semibold mb-4">Social</h3>
 					<ul class="space-y-3 text-sm text-muted-foreground">
+						<!-- svelte-ignore a11y_invalid_attribute -->
 						<li><a href="#" class="hover:text-primary transition-colors">Twitter</a></li>
+						<!-- svelte-ignore a11y_invalid_attribute -->
 						<li><a href="#" class="hover:text-primary transition-colors">Instagram</a></li>
+						<!-- svelte-ignore a11y_invalid_attribute -->
 						<li><a href="#" class="hover:text-primary transition-colors">Facebook</a></li>
 					</ul>
 				</div>

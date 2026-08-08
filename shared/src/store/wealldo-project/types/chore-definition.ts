@@ -25,12 +25,10 @@ export interface ScheduledChore extends BaseChore {
 	kind: 'scheduled';
 	/** How often the chore repeats. (Will not be 'continuous') */
 	recurrence: Recurrence;
-	/** Epoch ms used as the basis for recurrence calculations. */
+	/** Epoch ms of the current/next due date. Advanced automatically on completion. */
 	anchorDate: number;
 	/** `playerId` of the player who is assigned to complete the chore next. */
 	assignee: string;
-	/** Optional manual override for the next due date. */
-	overriddenNextDueDate: number | null;
 	/** The strategy used for reassigning the chore after completion. */
 	schedulingStrategy: 'balanced' | 'score_only' | 'fixed';
 }

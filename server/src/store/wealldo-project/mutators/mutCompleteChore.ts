@@ -1,5 +1,6 @@
 import { createMutator } from '@nufs/server';
 import { getNextAssigneeForChore } from '$shared/store/wealldo-project/aggregators/getNextAssigneeForChore';
+import { advanceToNextOccurrence } from '$shared/store/wealldo-project/aggregators/getNextDueDate';
 import type { Completion } from '$shared/store/wealldo-project/types/completion';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 
@@ -10,7 +11,7 @@ interface MutCompleteChoreArgs {
 
 /**
  * Record a chore completion: append to history, award points to the player,
- * and update the chore's `lastCompletedAt` (which drives the next due date).
+ * and update the chore's `lastCompletedAt`. For scheduled chores, advance `anchorDate`.
  */
 export const mutCompleteChore = createMutator<
 	WealldoStores,
@@ -41,7 +42,9 @@ export const mutCompleteChore = createMutator<
 			const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
 			chore.assignee = nextAssignee.playerId;
 		}
-		chore.overriddenNextDueDate = null;
+		
+		const referenceTime = Math.max(completion.completedAt, chore.anchorDate);
+		chore.anchorDate = advanceToNextOccurrence(chore.anchorDate, chore.recurrence, referenceTime);
 	}
 
 	stateDraft.history.push({ ...completion, kind: 'completion' });

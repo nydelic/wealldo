@@ -60,7 +60,6 @@ export function createMockedStateWithUsers(
 			checklist: ['Wash', 'Dry', 'Put away'],
 			assignee: 'player-1',
 			completionsByAssignee: {},
-			overriddenNextDueDate: null,
 			schedulingStrategy: 'balanced'
 		},
 		'chore-trash': {
@@ -77,7 +76,6 @@ export function createMockedStateWithUsers(
 			checklist: null,
 			assignee: 'player-2',
 			completionsByAssignee: {},
-			overriddenNextDueDate: null,
 			schedulingStrategy: 'balanced'
 		},
 		'chore-bathroom': {
@@ -94,7 +92,6 @@ export function createMockedStateWithUsers(
 			checklist: ['Scrub sink', 'Scrub toilet', 'Scrub shower'],
 			assignee: 'player-2',
 			completionsByAssignee: {},
-			overriddenNextDueDate: null,
 			schedulingStrategy: 'balanced'
 		}
 	};

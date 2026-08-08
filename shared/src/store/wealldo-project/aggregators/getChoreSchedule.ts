@@ -38,57 +38,14 @@ export function getOverdueChores(storeState: StoreState, now: number): Scheduled
 }
 
 /**
- * Returns the period in milliseconds for simple daily/weekly recurrences.
- * Returns `null` for complex/irregular recurrences (monthly, weekday-specific, none).
- */
-function getSimplePeriodMs(chore: ScheduledChoreDefinition): number | null {
-	const { recurrence } = chore;
-	if (recurrence.kind === 'daily') {
-		return Math.max(1, recurrence.interval) * DAY_MS;
-	}
-	if (recurrence.kind === 'weekly' && (!recurrence.weekdays || recurrence.weekdays.length === 0)) {
-		return Math.max(1, recurrence.interval) * 7 * DAY_MS;
-	}
-	return null;
-}
-
-/**
- * Returns true if the chore was already completed within its current period,
- * meaning it does not need attention until the next period starts.
- *
- * The current period starts at `dueAt - periodMs`. If `lastCompletedAt` falls
- * on or after that start, the chore has been done for this cycle and should
- * be hidden from the "Upcoming" section.
- */
-export function isCompletedForCurrentPeriod(
-	chore: ScheduledChoreDefinition,
-	dueAt: number
-): boolean {
-	if (chore.lastCompletedAt === null) return false;
-	const periodMs = getSimplePeriodMs(chore);
-	if (periodMs === null) return false;
-	return chore.lastCompletedAt >= dueAt - periodMs;
-}
-
-/**
  * Chores that are due after `now` (upcoming), soonest first.
- * Excludes chores that have already been completed for their current period
- * so that a just-completed weekly chore doesn't immediately reappear.
  */
 export function getUpcomingChores(
 	storeState: StoreState,
-	now: number,
-	includeCompleted: boolean = false
+	now: number
 ): ScheduledChore[] {
 	return getChoreSchedule(storeState).filter((scheduled) => {
 		if (scheduled.dueAt === null || scheduled.dueAt <= now) return false;
-		if (
-			!includeCompleted &&
-			scheduled.chore.kind === 'scheduled' &&
-			isCompletedForCurrentPeriod(scheduled.chore, scheduled.dueAt)
-		) {
-			return false;
-		}
 		return true;
 	});
 }

@@ -65,7 +65,6 @@ export const createChore = createCommandHandler<WealldoStores, 'wealldo-project'
 				createdBy: userPlayerId as string,
 				assignee: initialAssignee!,
 				checklist: commandData.checklist ?? null,
-				overriddenNextDueDate: null,
 				schedulingStrategy: commandData.schedulingStrategy,
 				completionsByAssignee: {}
 			};
