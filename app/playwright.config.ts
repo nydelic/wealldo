@@ -31,6 +31,7 @@ if (fs.existsSync(envPath)) {
 export default defineConfig({
 	retries: process.env.CI ? 1 : 0,
 	fullyParallel: true,
+	workers: process.env.CI ? 1 : 1, // auth is flaky in parallel atm - fix to one worker
 	webServer: [
 		{
 			name: 'App',

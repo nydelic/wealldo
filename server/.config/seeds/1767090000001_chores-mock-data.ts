@@ -9,7 +9,7 @@ import { TEST_STORES } from '$shared/testing/mockStores';
  */
 export async function seed(db: Kysely<DB>): Promise<void> {
 	for (const store of Object.values(TEST_STORES)) {
-		const generatedStore = createMockedStateWithUsers(store.users);
+		const generatedStore = createMockedStateWithUsers(store);
 
 		await db
 			.insertInto('wealldo-project')
