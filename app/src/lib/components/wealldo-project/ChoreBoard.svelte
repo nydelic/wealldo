@@ -63,7 +63,7 @@
 	);
 	const continuous = $derived(
 		Object.values(storeCtx.obfuscatedState().choreDefinitions).filter(
-			(c) => c.kind === 'continuous' && isMyChore(c)
+			(c) => c.kind === 'continuous'
 		)
 	);
 
@@ -398,36 +398,36 @@
 					>
 				</div>
 			</div>
-			{#if isScheduled}
-				<div class="flex items-center gap-2 shrink-0">
-					{#if chore.kind === 'scheduled' && chore.assignee && chore.assignee !== userPlayerId}
-						<Button
-							variant="ghost"
-							size="icon"
-							onclick={() => handleRemindClick(chore as ScheduledChore)}
-							aria-label={`Remind ${getPlayerDisplayName(
-								chore.assignee,
-								storeCtx.obfuscatedState()
-							)}`}
-						>
-							<Bell class="h-4 w-4" />
-						</Button>
-					{/if}
+			<div class="flex items-center gap-2 shrink-0">
+				{#if isScheduled && chore.kind === 'scheduled' && chore.assignee && chore.assignee !== userPlayerId}
+					<Button
+						variant="ghost"
+						size="icon"
+						onclick={() => handleRemindClick(chore as ScheduledChore)}
+						aria-label={`Remind ${getPlayerDisplayName(
+							chore.assignee,
+							storeCtx.obfuscatedState()
+						)}`}
+					>
+						<Bell class="h-4 w-4" />
+					</Button>
+				{/if}
 
-					<DropdownMenu.Root>
-						<DropdownMenu.Trigger>
-							{#snippet child({ props })}
-								<Button
-									{...props}
-									variant="ghost"
-									size="icon"
-									data-testid={`chore-menu-${chore.id}`}
-								>
-									<MoreHorizontal class="h-4 w-4" />
-								</Button>
-							{/snippet}
-						</DropdownMenu.Trigger>
-						<DropdownMenu.Content align="end">
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								variant="ghost"
+								size="icon"
+								data-testid={`chore-menu-${chore.id}`}
+							>
+								<MoreHorizontal class="h-4 w-4" />
+							</Button>
+						{/snippet}
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end">
+						{#if isScheduled}
 							<DropdownMenu.Item
 								data-testid={`reassign-chore-${chore.id}`}
 								onclick={() => (reassignChoreId = chore.id)}>Reassign</DropdownMenu.Item
@@ -439,14 +439,14 @@
 									rescheduleDate = new Date().toISOString().split('T')[0];
 								}}>Reschedule</DropdownMenu.Item
 							>
-							<DropdownMenu.Item
-								data-testid={`stats-chore-${chore.id}`}
-								onclick={() => (statsChoreId = chore.id)}>View Stats</DropdownMenu.Item
-							>
-						</DropdownMenu.Content>
-					</DropdownMenu.Root>
-				</div>
-			{/if}
+						{/if}
+						<DropdownMenu.Item
+							data-testid={`stats-chore-${chore.id}`}
+							onclick={() => (statsChoreId = chore.id)}>View Stats</DropdownMenu.Item
+						>
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
+			</div>
 		</Card.Content>
 	</Card.Root>
 {/snippet}
