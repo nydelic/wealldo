@@ -416,12 +416,7 @@
 				<DropdownMenu.Root>
 					<DropdownMenu.Trigger>
 						{#snippet child({ props })}
-							<Button
-								{...props}
-								variant="ghost"
-								size="icon"
-								data-testid={`chore-menu-${chore.id}`}
-							>
+							<Button {...props} variant="ghost" size="icon" data-testid={`chore-menu-${chore.id}`}>
 								<MoreHorizontal class="h-4 w-4" />
 							</Button>
 						{/snippet}
