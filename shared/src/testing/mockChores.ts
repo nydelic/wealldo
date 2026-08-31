@@ -106,3 +106,25 @@ export const CUSTOM_CHORES_14: StoreState['choreDefinitions'] = {
 		schedulingStrategy: 'balanced'
 	}
 };
+
+export const CUSTOM_CHORES_15: StoreState['choreDefinitions'] = {
+	'chore-stats-1': {
+		id: 'chore-stats-1',
+		listId: kitchenListId,
+		name: 'Stats Chore',
+		description: 'A chore for testing stats',
+		points: 5,
+		kind: 'scheduled',
+		recurrence: { kind: 'weekly', interval: 1 },
+		anchorDate: now - 1 * DAY_MS,
+		lastCompletedAt: null,
+		createdBy: 'player-1',
+		checklist: null,
+		assignee: 'player-1',
+		completionsByAssignee: {
+			'player-1': 10,
+			'player-2': 5
+		},
+		schedulingStrategy: 'balanced'
+	}
+};

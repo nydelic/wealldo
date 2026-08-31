@@ -1,5 +1,5 @@
 import { TEST_USERS } from './mockUsers';
-import { GENERIC_CHORES, CUSTOM_CHORES_14 } from './mockChores';
+import { GENERIC_CHORES, CUSTOM_CHORES_14, CUSTOM_CHORES_15 } from './mockChores';
 
 export const TEST_STORES = {
 	store1: {
@@ -74,6 +74,11 @@ export const TEST_STORES = {
 		playerPoints: {
 			[TEST_USERS.user2.id]: 50
 		}
+	},
+	storeChoreStats15: {
+		id: '00000000-0000-4000-8000-000000000015',
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: CUSTOM_CHORES_15
 	}
 } as const;
 

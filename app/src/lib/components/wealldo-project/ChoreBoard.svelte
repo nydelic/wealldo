@@ -124,6 +124,8 @@
 	let rescheduleChoreId: string | null = $state(null);
 	let rescheduleDate: string = $state('');
 
+	let statsChoreId: string | null = $state(null);
+
 	function handleReassign(choreId: string) {
 		if (reassignAssigneeId) {
 			emitChoreMove(storeCtx, {
@@ -200,6 +202,38 @@
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (rescheduleChoreId = null)}>Cancel</Button>
 			<Button onclick={() => rescheduleChoreId && handleReschedule(rescheduleChoreId)}>Save</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
+
+<Dialog.Root open={!!statsChoreId} onOpenChange={(o) => !o && (statsChoreId = null)}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Completion Stats</Dialog.Title>
+			<Dialog.Description>See who has completed this chore the most.</Dialog.Description>
+		</Dialog.Header>
+		<div class="flex flex-col gap-3 py-4 max-h-[60vh] overflow-y-auto">
+			{#if statsChoreId && storeCtx.obfuscatedState().choreDefinitions[statsChoreId]}
+				{@const chore = storeCtx.obfuscatedState().choreDefinitions[statsChoreId]}
+				{@const completions = chore.completionsByAssignee}
+				{#if Object.keys(completions).length === 0}
+					<div class="text-center text-muted-foreground p-4 bg-muted/20 rounded-md">
+						No one has completed this chore yet.
+					</div>
+				{:else}
+					{#each Object.entries(completions).sort((a, b) => b[1] - a[1]) as [playerId, count] (playerId)}
+						<div class="flex items-center justify-between p-3 rounded-md bg-muted/30">
+							<span class="font-medium"
+								>{getPlayerDisplayName(playerId, storeCtx.obfuscatedState())}</span
+							>
+							<Badge variant="secondary">{count} {count === 1 ? 'time' : 'times'}</Badge>
+						</div>
+					{/each}
+				{/if}
+			{/if}
+		</div>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (statsChoreId = null)}>Close</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
@@ -404,6 +438,10 @@
 									rescheduleChoreId = chore.id;
 									rescheduleDate = new Date().toISOString().split('T')[0];
 								}}>Reschedule</DropdownMenu.Item
+							>
+							<DropdownMenu.Item
+								data-testid={`stats-chore-${chore.id}`}
+								onclick={() => (statsChoreId = chore.id)}>View Stats</DropdownMenu.Item
 							>
 						</DropdownMenu.Content>
 					</DropdownMenu.Root>
