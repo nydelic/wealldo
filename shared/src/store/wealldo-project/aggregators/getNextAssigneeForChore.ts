@@ -14,8 +14,13 @@ function getLowestRankingPlayer(storeState: StoreState): LowestRankingPlayer {
 	const players = Object.entries(storeState.player)
 		.map(([playerId, player]) => ({ playerId, player }))
 		.sort((a, b) => {
-			if (a.player.points !== b.player.points) {
-				return b.player.points - a.player.points;
+			const aTotalPoints =
+				a.player.points + getActiveAssignmentPointsForPlayer(storeState, a.playerId);
+			const bTotalPoints =
+				b.player.points + getActiveAssignmentPointsForPlayer(storeState, b.playerId);
+
+			if (aTotalPoints !== bTotalPoints) {
+				return bTotalPoints - aTotalPoints;
 			}
 			// Tie break with active assignments
 			const aActive = getActiveAssignmentCountForPlayer(storeState, a.playerId);
@@ -40,6 +45,18 @@ export function getActiveAssignmentCountForPlayer(
 	return Object.values(storeState.choreDefinitions).filter(
 		(chore) => chore.kind === 'scheduled' && chore.assignee === playerId
 	).length;
+}
+
+/**
+ * Returns the sum of points of all scheduled chores currently assigned to a player.
+ */
+export function getActiveAssignmentPointsForPlayer(
+	storeState: StoreState,
+	playerId: string
+): number {
+	return Object.values(storeState.choreDefinitions)
+		.filter((chore) => chore.kind === 'scheduled' && chore.assignee === playerId)
+		.reduce((sum, chore) => sum + chore.points, 0);
 }
 
 /**
@@ -82,8 +99,13 @@ export function getNextAssigneeForChore(
 		}
 
 		// Fallback to points (lowest points at the end)
-		if (a.player.points !== b.player.points) {
-			return b.player.points - a.player.points;
+		const aTotalPoints =
+			a.player.points + getActiveAssignmentPointsForPlayer(storeState, a.playerId);
+		const bTotalPoints =
+			b.player.points + getActiveAssignmentPointsForPlayer(storeState, b.playerId);
+
+		if (aTotalPoints !== bTotalPoints) {
+			return bTotalPoints - aTotalPoints;
 		}
 
 		// Tie break with active assignments
