@@ -3,17 +3,12 @@
 	import { getRecentHistory } from '$shared/store/wealldo-project/aggregators/getRecentHistory';
 	import { formatDate } from './chores';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
-	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 
 	const storeCtx = getStoreCtx();
 	const historyEvents = $derived(getRecentHistory(storeCtx.obfuscatedState(), 10));
-
-	let userPlayerId = $derived(
-		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
-	);
 </script>
 
 <div class="flex flex-col gap-4">
@@ -37,7 +32,7 @@
 										<strong>{event.choreName}</strong>
 									</div>
 									<div class="text-muted-foreground flex flex-wrap items-center gap-1">
-										{#if userPlayerId !== event.assigneeId}
+										{#if event.assigneeId !== null && event.playerId !== event.assigneeId}
 											<span>
 												for <strong
 													>{getPlayerDisplayName(
