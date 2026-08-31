@@ -103,11 +103,11 @@ test.describe('Chore Scheduling Strategies', () => {
 	test('should fair schedule based on points and active assignment count', async () => {
 		await userPage.gotoStore('storeChoreAssign14');
 		const page = userPage.page;
-		
+
 		// In storeChoreAssign14:
 		// playwright_user_1 (P1): 0 leaderboard points, 3 active chores (10 pts each) -> Total 30
 		// playwright_user_2 (P2): 50 leaderboard points, 0 active chores -> Total 50
-		
+
 		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 
 		// 1. Create new chore 1 (10 pts). Should assign to P1 (30 < 50)
@@ -124,33 +124,33 @@ test.describe('Chore Scheduling Strategies', () => {
 		await page.getByTestId('chore-name').fill('New Chore 3');
 		await page.getByTestId('chore-points').fill('10');
 		await page.getByTestId('chore-submit').click();
-		
+
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
-		
+
 		const card1 = page.locator('[data-testid^="chore-card-"]').filter({ hasText: 'New Chore 1' });
 		await expect(card1).toContainText('playwright_user_1');
-		
+
 		const card2 = page.locator('[data-testid^="chore-card-"]').filter({ hasText: 'New Chore 2' });
 		await expect(card2).toContainText('playwright_user_1');
-		
+
 		const card3 = page.locator('[data-testid^="chore-card-"]').filter({ hasText: 'New Chore 3' });
 		await expect(card3).toContainText('playwright_user_2');
-		
+
 		// Now test redistribution
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await page.getByRole('button', { name: 'Redistribute Chores' }).click();
 		await page.getByRole('button', { name: 'Redistribute', exact: true }).click();
-		
+
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
-		
+
 		// After redistribution:
 		// 6 chores total, 10 pts each. Total 60 pts.
 		// P1 starts at 0 pts. P2 starts at 50 pts.
 		// The fairest distribution gives 5 chores to P1 (50 pts total) and 1 chore to P2 (60 pts total)
 		// Or 6 chores to P1 (60 pts vs 50 pts).
 		// Either way, P1 gets almost all of them, P2 gets 0 or 1.
-		
+
 		// We can just verify the redistribution completed without crashing
 		// and that at least one user is assigned.
 		const allCards = page.locator('[data-testid^="chore-card-"]');
