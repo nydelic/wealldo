@@ -53,7 +53,7 @@ test.describe('Chore Scheduling Strategies', () => {
 	});
 
 	test('should balance new chores via active assignments tie breaker', async () => {
-		await userPage.gotoStore('storeScheduling7');
+		await userPage.gotoStore('storeEmpty12');
 		const page = userPage.page;
 		const chore1 = `Bal Chore 1 ${Date.now()}`;
 		const chore2 = `Bal Chore 2 ${Date.now()}`;

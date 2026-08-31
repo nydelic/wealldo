@@ -44,6 +44,16 @@ export const TEST_STORES = {
 	storeFilter11: {
 		id: '00000000-0000-4000-8000-000000000011',
 		users: [TEST_USERS.user1, TEST_USERS.user2]
+	},
+	storeEmpty12: {
+		id: '00000000-0000-4000-8000-000000000012',
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		emptyChores: true
+	},
+	storeEmpty13: {
+		id: '00000000-0000-4000-8000-000000000013',
+		users: [TEST_USERS.user3, TEST_USERS.user4],
+		emptyChores: true
 	}
 } as const;
 

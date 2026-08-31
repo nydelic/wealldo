@@ -5,7 +5,8 @@ import type { TEST_USERS } from '$shared/testing/mockUsers';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function createMockedStateWithUsers(
-	users: ReadonlyArray<(typeof TEST_USERS)[keyof typeof TEST_USERS]>
+	users: ReadonlyArray<(typeof TEST_USERS)[keyof typeof TEST_USERS]>,
+	emptyChores = false
 ): {
 	type: 'wealldo-project';
 	initial: StoreState;
@@ -45,7 +46,8 @@ export function createMockedStateWithUsers(
 		}
 	};
 
-	generatedStore.initial.choreDefinitions = {
+	if (!emptyChores) {
+		generatedStore.initial.choreDefinitions = {
 		'chore-dishes': {
 			id: 'chore-dishes',
 			listId: kitchenListId,
@@ -95,6 +97,7 @@ export function createMockedStateWithUsers(
 			schedulingStrategy: 'balanced'
 		}
 	};
+}
 
 	return generatedStore;
 }
