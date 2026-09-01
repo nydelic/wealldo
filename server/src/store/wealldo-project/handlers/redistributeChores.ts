@@ -12,5 +12,5 @@ export const redistributeChores = createCommandHandler<
 	const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
 	validateCommand(isPlayerJoined(userPlayerId));
 
-	mut(mutRedistributeChores);
+	mut(mutRedistributeChores, { actorId: userPlayerId as string });
 });
