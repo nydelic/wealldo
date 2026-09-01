@@ -2,8 +2,6 @@ import { db } from '$server/database/db';
 import type { StoreState } from '$shared/store/wealldo-project/types/store-state';
 import { getNextDueDate } from '$shared/store/wealldo-project/aggregators/getNextDueDate';
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
 export async function syncChoreReminders(
 	storeId: string,
 	choreId: string,
@@ -29,31 +27,37 @@ export async function syncChoreReminders(
 	const chore = state.choreDefinitions[choreId];
 	if (!chore) return; // Chore might have been deleted
 
-	const dueAt = getNextDueDate(chore);
-	if (dueAt === null) return; // No upcoming due date
+	if (chore.kind !== 'scheduled' || !chore.assignee) return; // Only scheduled chores with an assignee have reminders
 
-	let sentDayBefore = false;
+	const dueAt = getNextDueDate(chore);
+	if (dueAt === null) return; // No upcoming due date - should not be the case for scheduled chores, but just in case
+
+	const player = state.player[chore.assignee];
+	if (!player) return; // Assignee might have been removed from the project
+
+	let existingPayload: {
+		sentDayBefore?: boolean;
+		sentDayOf?: boolean;
+		sentOverdue1?: boolean;
+		sentOverdue3?: boolean;
+		sentOverdue7?: boolean;
+	} = {};
 	for (const er of existingReminders) {
+		// If the existing reminder has the same due date, preserve its payload - otherwise, we will create a new reminder with a fresh payload.
 		if (new Date(er.trigger_at).getTime() === dueAt) {
 			try {
-				const payload = JSON.parse(er.message);
-				if (payload.sentDayBefore) sentDayBefore = true;
+				existingPayload = JSON.parse(er.message);
 			} catch (e) {
 				// Ignore if not JSON
 			}
 		}
 	}
 
-	if (chore.kind !== 'scheduled' || !chore.assignee) return;
-
-	const player = state.player[chore.assignee];
-	if (!player) return;
-
 	const userId = player.user;
 
 	const payload = JSON.stringify({
-		choreName: chore.name,
-		sentDayBefore
+		...existingPayload,
+		choreName: chore.name
 	});
 
 	await db

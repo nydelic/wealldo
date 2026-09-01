@@ -40,50 +40,89 @@ async function processReminders() {
 
 	for (const reminder of pendingReminders) {
 		try {
-			let payload = { choreName: 'a chore', sentDayBefore: false };
+			let payload: {
+				choreName: string;
+				sentDayBefore?: boolean;
+				sentDayOf?: boolean;
+				sentOverdue1?: boolean;
+				sentOverdue3?: boolean;
+				sentOverdue7?: boolean;
+			} = { choreName: 'a chore' };
+
 			try {
-				payload = JSON.parse(reminder.message);
+				const parsed = JSON.parse(reminder.message);
+				payload = { ...payload, ...parsed };
 			} catch (e) {
 				payload.choreName = reminder.message;
 			}
 
 			const dueAt = new Date(reminder.trigger_at).getTime();
-			const timeUntilDue = dueAt - now.getTime();
+			const dueDay = new Date(dueAt).setHours(0, 0, 0, 0);
+			const today = new Date().setHours(0, 0, 0, 0);
+			const daysPastDue = Math.round((today - dueDay) / (24 * 60 * 60 * 1000));
 
-			// "Day of" means timeUntilDue is <= 0 OR it's the exact same calendar day
-			const isSameCalendarDay = new Date(dueAt).toDateString() === now.toDateString();
-			const isDayOf = timeUntilDue <= 0 || isSameCalendarDay;
+			let updated = false;
 
-			// "Day before" means timeUntilDue > 0 and <= 24 hours, and not the same calendar day
-			const isDayBefore =
-				timeUntilDue > 0 && timeUntilDue <= 24 * 60 * 60 * 1000 && !isSameCalendarDay;
-
-			if (isDayOf) {
+			if (daysPastDue >= 7 && !payload.sentOverdue7) {
+				await sendNotification(
+					reminder.user_id,
+					'📅 Chore Overdue',
+					`Your chore "${payload.choreName}" is long overdue!`,
+					`/chores/${reminder.store_id}`
+				);
+				payload.sentOverdue7 = true;
+				payload.sentOverdue3 = true;
+				payload.sentOverdue1 = true;
+				payload.sentDayOf = true;
+				updated = true;
+			} else if (daysPastDue >= 3 && !payload.sentOverdue3) {
+				await sendNotification(
+					reminder.user_id,
+					'📅 Chore Overdue',
+					`Your chore "${payload.choreName}" was overdue 3 days ago!`,
+					`/chores/${reminder.store_id}`
+				);
+				payload.sentOverdue3 = true;
+				payload.sentOverdue1 = true;
+				payload.sentDayOf = true;
+				updated = true;
+			} else if (daysPastDue >= 1 && !payload.sentOverdue1) {
+				await sendNotification(
+					reminder.user_id,
+					'📅 Chore Overdue',
+					`Your chore "${payload.choreName}" was overdue yesterday!`,
+					`/chores/${reminder.store_id}`
+				);
+				payload.sentOverdue1 = true;
+				payload.sentDayOf = true;
+				updated = true;
+			} else if (daysPastDue >= 0 && !payload.sentDayOf) {
 				await sendNotification(
 					reminder.user_id,
 					'📅 Chore Reminder',
 					`Your chore "${payload.choreName}" is due today!`,
 					`/chores/${reminder.store_id}`
 				);
-
-				// Mark as sent / completed (we just set sent_at, which means it will be cleared by sync or ignored)
-				await db
-					.updateTable('chore_reminder')
-					.set({ sent_at: new Date() })
-					.where('id', '=', reminder.id)
-					.execute();
-			} else if (isDayBefore && !payload.sentDayBefore) {
+				payload.sentDayOf = true;
+				updated = true;
+			} else if (daysPastDue === -1 && !payload.sentDayBefore) {
 				await sendNotification(
 					reminder.user_id,
 					'📅 Upcoming Chore',
 					`Reminding you that soon you have a chore: "${payload.choreName}"`,
 					`/chores/${reminder.store_id}`
 				);
-
 				payload.sentDayBefore = true;
+				updated = true;
+			}
+
+			if (updated) {
 				await db
 					.updateTable('chore_reminder')
-					.set({ message: JSON.stringify(payload) })
+					.set({
+						message: JSON.stringify(payload),
+						...(daysPastDue >= 7 ? { sent_at: new Date() } : {})
+					})
 					.where('id', '=', reminder.id)
 					.execute();
 			}
