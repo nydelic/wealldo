@@ -23,12 +23,24 @@ async function processReminders() {
 	const now = new Date();
 	const oneDayFromNow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 
+	const cutoffTime = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+	// Cleanup old stale reminders
+	try {
+		await db
+			.deleteFrom('chore_reminder')
+			.where('trigger_at', '<', cutoffTime)
+			.execute();
+	} catch (error) {
+		console.error('Failed to cleanup old chore reminders:', error);
+	}
+
 	// Find all reminders that are due within 1 day (or earlier) and haven't been completed
 	const pendingReminders = await db
 		.selectFrom('chore_reminder')
 		.selectAll()
 		.where('trigger_at', '<=', oneDayFromNow)
-		.where('sent_at', 'is', null)
+		.where('trigger_at', '>=', cutoffTime)
 		.execute();
 
 	if (pendingReminders.length === 0) {
@@ -120,8 +132,7 @@ async function processReminders() {
 				await db
 					.updateTable('chore_reminder')
 					.set({
-						message: JSON.stringify(payload),
-						...(daysPastDue >= 7 ? { sent_at: new Date() } : {})
+						message: JSON.stringify(payload)
 					})
 					.where('id', '=', reminder.id)
 					.execute();

@@ -13,7 +13,6 @@ export async function syncChoreReminders(
 		.selectAll()
 		.where('store_id', '=', storeId)
 		.where('chore_id', '=', choreId)
-		.where('sent_at', 'is', null)
 		.execute();
 
 	// Clear any pending reminders for this chore in this store.
@@ -21,7 +20,6 @@ export async function syncChoreReminders(
 		.deleteFrom('chore_reminder')
 		.where('store_id', '=', storeId)
 		.where('chore_id', '=', choreId)
-		.where('sent_at', 'is', null)
 		.execute();
 
 	const chore = state.choreDefinitions[choreId];
@@ -31,6 +29,10 @@ export async function syncChoreReminders(
 
 	const dueAt = getNextDueDate(chore);
 	if (dueAt === null) return; // No upcoming due date - should not be the case for scheduled chores, but just in case
+
+	// Cutoff for 1 month
+	const cutoffTime = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).getTime();
+	if (dueAt < cutoffTime) return; // Do not sync reminders for super old chores
 
 	const player = state.player[chore.assignee];
 	if (!player) return; // Assignee might have been removed from the project
@@ -77,6 +79,5 @@ export async function deleteChoreReminders(storeId: string, choreId: string): Pr
 		.deleteFrom('chore_reminder')
 		.where('store_id', '=', storeId)
 		.where('chore_id', '=', choreId)
-		.where('sent_at', 'is', null)
 		.execute();
 }
