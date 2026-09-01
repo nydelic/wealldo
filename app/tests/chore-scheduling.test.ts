@@ -93,11 +93,12 @@ test.describe('Chore Scheduling Strategies', () => {
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 
 		// Hit redistribute
-		await page.getByRole('button', { name: 'Redistribute Chores' }).click();
+		await page.getByRole('button', { name: 'Open menu' }).click();
+		await page.getByRole('menuitem', { name: /Redistribute Chores/i }).click();
 		await page.getByRole('button', { name: 'Redistribute', exact: true }).click();
 
 		// Just ensuring it doesn't crash
-		await expect(page.getByRole('button', { name: 'Redistribute Chores' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
 	});
 
 	test('should fair schedule based on points and active assignment count', async () => {
@@ -139,7 +140,8 @@ test.describe('Chore Scheduling Strategies', () => {
 		// Now test redistribution
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
-		await page.getByRole('button', { name: 'Redistribute Chores' }).click();
+		await page.getByRole('button', { name: 'Open menu' }).click();
+		await page.getByRole('menuitem', { name: /Redistribute Chores/i }).click();
 		await page.getByRole('button', { name: 'Redistribute', exact: true }).click();
 
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
