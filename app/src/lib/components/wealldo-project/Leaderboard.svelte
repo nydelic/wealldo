@@ -5,7 +5,8 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Avatar from '$lib/components/ui/avatar';
-	import { BellOff, RefreshCw } from '@lucide/svelte';
+	import { BellOff, RefreshCw, Settings2 } from '@lucide/svelte';
+	import EditStatsDialog from './EditStatsDialog.svelte';
 	import { getNotifiableUsers } from '$lib/components/notifications/getNotifiableUsers.remote';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -32,6 +33,7 @@
 
 	let confirmReset = $state(false);
 	let confirmRedistribute = $state(false);
+	let showEditStats = $state(false);
 
 	function resetScores() {
 		emitChoreMove(storeCtx, {
@@ -94,6 +96,15 @@
 		<Button
 			variant="outline"
 			size="sm"
+			onclick={() => (showEditStats = true)}
+			class="text-primary border-primary/20 hover:bg-primary/10"
+		>
+			<Settings2 class="w-4 h-4 mr-2" />
+			Edit Stats
+		</Button>
+		<Button
+			variant="outline"
+			size="sm"
 			onclick={() => (confirmRedistribute = true)}
 			class="text-primary border-primary/20 hover:bg-primary/10"
 		>
@@ -133,3 +144,5 @@
 		</Card.Root>
 	{/each}
 </div>
+
+<EditStatsDialog bind:open={showEditStats} />

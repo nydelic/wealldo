@@ -141,6 +141,17 @@ export interface StoreCommandMap {
 		data: {};
 	};
 
+	/** Update a player's points and chore completion counts directly. */
+	'update-player-stats': {
+		data: {
+			playerId: string;
+			patch: {
+				points?: number;
+				choreCompletions?: Record<string, number>;
+			};
+		};
+	};
+
 	/** Force a fresh scheduling assignment on all non-fixed chores. */
 	'redistribute-chores': {
 		data: {};
