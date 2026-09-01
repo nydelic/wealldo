@@ -10,6 +10,6 @@ export const updatePlayerStats = createCommandHandler<WealldoStores, 'wealldo-pr
 		const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
 		validateCommand(isPlayerJoined(userPlayerId));
 
-		mut(mutUpdatePlayerStats, commandData);
+		mut(mutUpdatePlayerStats, { ...commandData, actorId: userPlayerId as string });
 	}
 );
