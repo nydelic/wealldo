@@ -5,7 +5,8 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Avatar from '$lib/components/ui/avatar';
-	import { BellOff, RefreshCw, Settings2 } from '@lucide/svelte';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import { BellOff, RefreshCw, Settings2, MoreVertical } from '@lucide/svelte';
 	import EditStatsDialog from './EditStatsDialog.svelte';
 	import { getNotifiableUsers } from '$lib/components/notifications/getNotifiableUsers.remote';
 	import { onMount } from 'svelte';
@@ -92,34 +93,35 @@
 </AlertDialog.Root>
 
 <div data-testid="leaderboard" class="flex flex-col gap-3">
-	<div class="flex justify-end gap-2 mb-2">
-		<Button
-			variant="outline"
-			size="sm"
-			onclick={() => (showEditStats = true)}
-			class="text-primary border-primary/20 hover:bg-primary/10"
-		>
-			<Settings2 class="w-4 h-4 mr-2" />
-			Edit Stats
-		</Button>
-		<Button
-			variant="outline"
-			size="sm"
-			onclick={() => (confirmRedistribute = true)}
-			class="text-primary border-primary/20 hover:bg-primary/10"
-		>
-			<RefreshCw class="w-4 h-4 mr-2" />
-			Redistribute Chores
-		</Button>
-		<Button
-			variant="outline"
-			size="sm"
-			onclick={() => (confirmReset = true)}
-			class="text-destructive border-destructive/20 hover:bg-destructive/10"
-		>
-			<RefreshCw class="w-4 h-4 mr-2" />
-			Reset Scores
-		</Button>
+	<div class="flex justify-end mb-2">
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}
+					<Button variant="ghost" size="icon" {...props}>
+						<MoreVertical class="w-4 h-4" />
+						<span class="sr-only">Open menu</span>
+					</Button>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end">
+				<DropdownMenu.Item onclick={() => (showEditStats = true)}>
+					<Settings2 class="w-4 h-4 mr-2" />
+					Edit Stats
+				</DropdownMenu.Item>
+				<DropdownMenu.Item onclick={() => (confirmRedistribute = true)}>
+					<RefreshCw class="w-4 h-4 mr-2" />
+					Redistribute Chores
+				</DropdownMenu.Item>
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item
+					onclick={() => (confirmReset = true)}
+					class="text-destructive focus:text-destructive"
+				>
+					<RefreshCw class="w-4 h-4 mr-2" />
+					Reset Scores
+				</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
 	</div>
 	{#each entries as entry, index (entry.playerId)}
 		<Card.Root class={index === 0 ? 'border-primary' : ''}>
