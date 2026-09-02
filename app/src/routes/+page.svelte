@@ -3,22 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { cn } from '$lib/utils';
 	import { CheckCircle2, Home, CreditCard, ArrowRight, NotebookPen } from '@lucide/svelte';
+	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
 </script>
-
-<svelte:head>
-	<script
-		data-name="BMC-Widget"
-		data-cfasync="false"
-		src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
-		data-id="josias_r"
-		data-description="Support me on Buy me a coffee!"
-		data-message=""
-		data-color="#FFDD00"
-		data-position="Right"
-		data-x_margin="18"
-		data-y_margin="18"
-	></script>
-</svelte:head>
 
 <div class="min-h-screen bg-background text-foreground flex flex-col font-sans">
 	<!-- Navbar -->
@@ -302,24 +288,24 @@
 				<div>
 					<h3 class="font-semibold mb-4">Legal</h3>
 					<ul class="space-y-3 text-sm text-muted-foreground">
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Imprint</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Privacy Policy</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Terms of Service</a></li>
+						<li>
+							<a href={resolve('/imprint')} class="hover:text-primary transition-colors">Imprint</a>
+						</li>
+						<li>
+							<a href={resolve('/privacy-policy')} class="hover:text-primary transition-colors"
+								>Privacy Policy</a
+							>
+						</li>
+						<li>
+							<a href={resolve('/terms-of-service')} class="hover:text-primary transition-colors"
+								>Terms of Service</a
+							>
+						</li>
 					</ul>
 				</div>
 				<div>
-					<h3 class="font-semibold mb-4">Social</h3>
-					<ul class="space-y-3 text-sm text-muted-foreground">
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Twitter</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Instagram</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Facebook</a></li>
-					</ul>
+					<h3 class="font-semibold mb-4">Support</h3>
+					<BuyMeACoffeeButton />
 				</div>
 			</div>
 
