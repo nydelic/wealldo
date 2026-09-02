@@ -2,6 +2,7 @@
 	import { browser } from '$app/environment';
 	import type { LayoutProps } from './$types';
 	import SubscriptionsContext from '$lib/context/SubscriptionsContext.svelte';
+	import SupportDialog from '$lib/components/SupportDialog.svelte';
 
 	let { children, data }: LayoutProps = $props();
 
@@ -15,4 +16,5 @@
 
 <SubscriptionsContext hasPushEnabledForSession={data.hasPushEnabledForSession}>
 	{@render children()}
+	<SupportDialog />
 </SubscriptionsContext>

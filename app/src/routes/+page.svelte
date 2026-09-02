@@ -5,6 +5,21 @@
 	import { CheckCircle2, Home, CreditCard, ArrowRight, NotebookPen } from '@lucide/svelte';
 </script>
 
+<svelte:head>
+	<script
+		data-name="BMC-Widget"
+		data-cfasync="false"
+		src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+		data-id="josias_r"
+		data-description="Support me on Buy me a coffee!"
+		data-message=""
+		data-color="#FFDD00"
+		data-position="Right"
+		data-x_margin="18"
+		data-y_margin="18"
+	></script>
+</svelte:head>
+
 <div class="min-h-screen bg-background text-foreground flex flex-col font-sans">
 	<!-- Navbar -->
 	<header

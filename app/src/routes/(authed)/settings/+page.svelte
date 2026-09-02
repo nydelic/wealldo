@@ -9,6 +9,7 @@
 	import { logout } from '../../logout.remote';
 	import { getUserCtx } from '$lib/context/userContext';
 	import NotificationsToggle from '$lib/components/notifications/NotificationsToggle.svelte';
+	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
 
 	let user = getUserCtx();
 </script>
@@ -58,6 +59,21 @@
 			</Card.Header>
 			<Card.Content>
 				<NotificationsToggle />
+			</Card.Content>
+		</Card.Root>
+
+		<!-- Support Section -->
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Support the Project</Card.Title>
+				<Card.Description
+					>If you like Wealldo, consider buying me a coffee to support the development!</Card.Description
+				>
+			</Card.Header>
+			<Card.Content>
+				<div class="flex">
+					<BuyMeACoffeeButton />
+				</div>
 			</Card.Content>
 		</Card.Root>
 

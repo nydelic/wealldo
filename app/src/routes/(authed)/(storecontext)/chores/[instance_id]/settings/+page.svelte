@@ -14,6 +14,7 @@
 	import * as Field from '$lib/components/ui/field';
 
 	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
+	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
 	import { getSettings } from './getSettings.remote';
 	import type { PageProps } from './$types';
 	let { params }: PageProps = $props();
@@ -165,6 +166,21 @@
 						</Field.Field>
 					</Field.Group>
 				</form>
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.SectionTitle>Support</Card.SectionTitle>
+				<Card.Title>Support the Project</Card.Title>
+				<Card.Description
+					>If you like Wealldo, consider buying me a coffee to support the development!</Card.Description
+				>
+			</Card.Header>
+			<Card.Content>
+				<div class="flex">
+					<BuyMeACoffeeButton />
+				</div>
 			</Card.Content>
 		</Card.Root>
 
