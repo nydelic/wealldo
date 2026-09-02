@@ -16,6 +16,8 @@ jobs:
     env:
       E2E_DATABASE_URL: postgresql://postgres-e2e:postgres-e2e@db:5432/postgres-e2e
       JWT_SECRET: supersecretfortestingonly
+      ADMIN_PASSWORD: supersecretadmin
+
     container:
       image: mcr.microsoft.com/playwright:v1.61.1-noble
       options: --user 1001
@@ -47,11 +49,14 @@ jobs:
           # /server env vars
           VITE_DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
           VITE_JWT_SECRET: ${{ env.JWT_SECRET }}
+
           VITE_PORT: 3033
           VITE_CORS_ORIGINS: http://localhost:5173,http://localhost:4173
           # /app env vars
           DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
           JWT_SECRET: ${{ env.JWT_SECRET }}
+          ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
+
           PUBLIC_NUFS_SOCKET_URL: http://localhost:3033
           PUBLIC_VAPID_KEY: disabled
           SMTP_HOST: smtp.ethereal.email
