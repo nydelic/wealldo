@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { cn } from '$lib/utils';
 	import { CheckCircle2, Home, CreditCard, ArrowRight, NotebookPen } from '@lucide/svelte';
+	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
 </script>
 
 <div class="min-h-screen bg-background text-foreground flex flex-col font-sans">
@@ -287,24 +288,24 @@
 				<div>
 					<h3 class="font-semibold mb-4">Legal</h3>
 					<ul class="space-y-3 text-sm text-muted-foreground">
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Imprint</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Privacy Policy</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Terms of Service</a></li>
+						<li>
+							<a href={resolve('/imprint')} class="hover:text-primary transition-colors">Imprint</a>
+						</li>
+						<li>
+							<a href={resolve('/privacy-policy')} class="hover:text-primary transition-colors"
+								>Privacy Policy</a
+							>
+						</li>
+						<li>
+							<a href={resolve('/terms-of-service')} class="hover:text-primary transition-colors"
+								>Terms of Service</a
+							>
+						</li>
 					</ul>
 				</div>
 				<div>
-					<h3 class="font-semibold mb-4">Social</h3>
-					<ul class="space-y-3 text-sm text-muted-foreground">
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Twitter</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Instagram</a></li>
-						<!-- svelte-ignore a11y_invalid_attribute -->
-						<li><a href="#" class="hover:text-primary transition-colors">Facebook</a></li>
-					</ul>
+					<h3 class="font-semibold mb-4">Support</h3>
+					<BuyMeACoffeeButton />
 				</div>
 			</div>
 
