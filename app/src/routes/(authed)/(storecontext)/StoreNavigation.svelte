@@ -28,7 +28,6 @@
 	import AppSidebar from '$lib/components/wealldo-project/nav/app-sidebar.svelte';
 	import ProjectSwitcher from '$lib/components/wealldo-project/nav/project-switcher.svelte';
 	import InstallAppDialog from '$lib/components/wealldo-project/install/InstallAppDialog.svelte';
-	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
 
 	let {
 		children,
@@ -230,17 +229,12 @@
 				<div class="flex-1 min-w-0 mr-2 -ml-2">
 					<ProjectSwitcher currentStoreId={instanceId} isMobile={true} />
 				</div>
-				<div class="flex items-center gap-4">
-					<div class="scale-75 origin-right">
-						<BuyMeACoffeeButton />
-					</div>
-					{#if PUBLIC_VAPID_KEY !== 'disabled'}
-						<div
-							class="w-2 h-2 rounded-full bg-green-500 animate-pulse"
-							title="Notifications ready"
-						></div>
-					{/if}
-				</div>
+				{#if PUBLIC_VAPID_KEY !== 'disabled'}
+					<div
+						class="w-2 h-2 rounded-full bg-green-500 animate-pulse"
+						title="Notifications ready"
+					></div>
+				{/if}
 			</header>
 
 			<!-- Main Content Area -->
