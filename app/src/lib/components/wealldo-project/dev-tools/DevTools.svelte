@@ -43,13 +43,23 @@
 </script>
 
 <div
-	class="fixed top-4 right-4 z-[1000] opacity-25 hover:opacity-100 transition-opacity flex flex-col items-end gap-2"
+	class={{
+		'fixed top-4 right-4 z-1000 hover:opacity-100 transition-opacity flex flex-col items-end gap-2': true,
+		'opacity-25': !visible
+	}}
 >
-	<Button variant="outline" class="w-[240px] justify-start" onclick={toggle}>
+	<Button
+		variant="outline"
+		class={{
+			'w-60 justify-start hover:translate-x-0': true,
+			'translate-x-11/12': !visible
+		}}
+		onclick={toggle}
+	>
 		Dev Tools {visible ? '^' : 'v'}
 	</Button>
 	{#if visible}
-		<Card.Root class="w-[240px] text-left">
+		<Card.Root class="w-60 text-left">
 			<Card.Content class="p-4 flex flex-col gap-4">
 				<div>
 					<p class="text-xs uppercase tracking-wider text-muted-foreground mb-1">Identity</p>
