@@ -18,7 +18,7 @@ test.describe('Chore Stats UI', () => {
 	});
 
 	test('should display completion stats in dialog when requested', async () => {
-		await userPage.gotoStore('storeChoreStats15');
+		await userPage.gotoStore('storeChoreStats');
 		const page = userPage.page;
 
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();

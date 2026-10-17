@@ -8,7 +8,6 @@ test.describe('Chore Filtering', () => {
 		const page = await browser.newPage();
 		userPage = new UserPage(page);
 		await userPage.login('user1');
-		await userPage.gotoStore('storeFilter11');
 	});
 
 	test.afterEach(async () => {
@@ -18,6 +17,7 @@ test.describe('Chore Filtering', () => {
 	});
 
 	test('should toggle between all chores and my chores on seed data', async () => {
+		await userPage.gotoStore('storeChoreFilter');
 		const page = userPage.page;
 
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();

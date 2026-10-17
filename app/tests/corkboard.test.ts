@@ -9,7 +9,6 @@ test.describe('Corkboard Lifecycle', () => {
 		userPage = new UserPage(page);
 		// Each test logs in individually now
 		await userPage.login('user1');
-		await userPage.gotoStore('store1');
 	});
 
 	test.afterEach(async () => {
@@ -19,6 +18,7 @@ test.describe('Corkboard Lifecycle', () => {
 	});
 
 	test('should add, edit, and delete links and notes', async () => {
+		await userPage.gotoStore('storeCorkboard');
 		const page = userPage.page;
 
 		// 1. Navigate to Corkboard page

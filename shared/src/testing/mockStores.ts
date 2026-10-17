@@ -1,84 +1,104 @@
 import { TEST_USERS } from './mockUsers';
-import { GENERIC_CHORES, CUSTOM_CHORES_14, CUSTOM_CHORES_15 } from './mockChores';
+import { GENERIC_CHORES, FAIR_SCHEDULING_CHORES, STATS_CHORES } from './mockChores';
+
+let counter = 0;
+export function mockUuid(): string {
+	counter += 1;
+	return `00000000-0000-4000-8000-${counter.toString().padStart(12, '0')}`;
+}
 
 export const TEST_STORES = {
-	store1: {
-		id: '00000000-0000-4000-8000-000000000001',
+	storeCorkboard: {
+		id: mockUuid(),
 		users: [TEST_USERS.user1, TEST_USERS.user2],
 		chores: GENERIC_CHORES
 	},
-	store2: {
-		id: '00000000-0000-4000-8000-000000000002',
+
+	storeChoreAdvanced: {
+		id: mockUuid(),
 		users: [TEST_USERS.user3, TEST_USERS.user4],
 		chores: GENERIC_CHORES
 	},
-	store3: {
-		id: '00000000-0000-4000-8000-000000000003',
+
+	storeFinancesExpenses: {
+		id: mockUuid(),
 		users: [TEST_USERS.user1, TEST_USERS.user2],
 		chores: GENERIC_CHORES
 	},
-	store4: {
-		id: '00000000-0000-4000-8000-000000000004',
-		users: [TEST_USERS.user3, TEST_USERS.user4],
-		chores: GENERIC_CHORES
-	},
-	store5: {
-		id: '00000000-0000-4000-8000-000000000005',
-		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: GENERIC_CHORES
-	},
-	storeScheduling6: {
-		id: '00000000-0000-4000-8000-000000000006',
-		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: GENERIC_CHORES
-	},
-	storeScheduling7: {
-		id: '00000000-0000-4000-8000-000000000007',
-		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: GENERIC_CHORES
-	},
-	storeScheduling8: {
-		id: '00000000-0000-4000-8000-000000000008',
-		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: GENERIC_CHORES
-	},
-	showcaseStore9: {
-		id: '00000000-0000-4000-8000-000000000009',
-		users: [TEST_USERS.showcaseUser5, TEST_USERS.showcaseUser6],
-		chores: GENERIC_CHORES
-	},
-	showcaseStore10: {
-		id: '00000000-0000-4000-8000-000000000010',
-		users: [TEST_USERS.showcaseUser5, TEST_USERS.showcaseUser6],
-		chores: GENERIC_CHORES
-	},
-	storeFilter11: {
-		id: '00000000-0000-4000-8000-000000000011',
-		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: GENERIC_CHORES
-	},
-	storeEmpty12: {
-		id: '00000000-0000-4000-8000-000000000012',
-		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: {}
-	},
-	storeEmpty13: {
-		id: '00000000-0000-4000-8000-000000000013',
+
+	storeFinancesShopping: {
+		id: mockUuid(),
 		users: [TEST_USERS.user3, TEST_USERS.user4],
 		chores: {}
 	},
-	storeChoreAssign14: {
-		id: '00000000-0000-4000-8000-000000000014',
+
+	storeFinancesSettlements: {
+		id: mockUuid(),
+		users: [TEST_USERS.user3, TEST_USERS.user4],
+		chores: GENERIC_CHORES
+	},
+
+	storeFinancesPreviousItems: {
+		id: mockUuid(),
 		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: CUSTOM_CHORES_14,
+		chores: GENERIC_CHORES
+	},
+
+	storeChoreLifecycleCrud: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: GENERIC_CHORES
+	},
+
+	storeChoreLifecycleDueToday: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: GENERIC_CHORES
+	},
+
+	storeShowcase: {
+		id: mockUuid(),
+		users: [TEST_USERS.showcaseUser5, TEST_USERS.showcaseUser6],
+		chores: GENERIC_CHORES
+	},
+
+	storeChoreFilter: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: GENERIC_CHORES
+	},
+
+	storeChoreSchedulingFixed: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: GENERIC_CHORES
+	},
+
+	storeChoreSchedulingBalance: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: {}
+	},
+
+	storeChoreSchedulingRedistribute: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: GENERIC_CHORES
+	},
+
+	storeChoreSchedulingFair: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2],
+		chores: FAIR_SCHEDULING_CHORES,
 		playerPoints: {
 			[TEST_USERS.user2.id]: 50
 		}
 	},
-	storeChoreStats15: {
-		id: '00000000-0000-4000-8000-000000000015',
+
+	storeChoreStats: {
+		id: mockUuid(),
 		users: [TEST_USERS.user1, TEST_USERS.user2],
-		chores: CUSTOM_CHORES_15
+		chores: STATS_CHORES
 	}
 } as const;
 

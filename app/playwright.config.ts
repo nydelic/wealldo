@@ -28,10 +28,20 @@ if (fs.existsSync(envPath)) {
 	console.info('No .env file found. Relying on existing environment variables.');
 }
 
+const numWorkers = process.env.PLAYWRIGHT_WORKERS
+	? parseInt(process.env.PLAYWRIGHT_WORKERS, 10)
+	: process.env.WORKERS
+		? parseInt(process.env.WORKERS, 10)
+		: process.env.CI
+			? 1
+			: undefined;
+
+console.info(`Playwright will use ${numWorkers ?? 'default'} workers for testing.`);
+
 export default defineConfig({
 	retries: process.env.CI ? 1 : 0,
 	fullyParallel: true,
-	workers: process.env.CI ? 1 : 1, // auth is flaky in parallel atm - fix to one worker
+	workers: numWorkers,
 	webServer: [
 		{
 			name: 'App',

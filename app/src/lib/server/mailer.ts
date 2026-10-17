@@ -1,19 +1,23 @@
 import nodemailer from 'nodemailer';
 import { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } from '$app/env/private';
 
-// Use Ethereal for testing, or environment variables in production
+// Use Mailpit for testing, or environment variables in production
 export const transporter = nodemailer.createTransport({
-	host: SMTP_HOST || 'smtp.ethereal.email',
-	port: Number(SMTP_PORT) || 587,
-	auth: {
-		user: SMTP_USER || 'test@ethereal.email',
-		pass: SMTP_PASS || 'pass123'
-	}
+	host: SMTP_HOST || 'localhost',
+	port: Number(SMTP_PORT) || 1025,
+	...(SMTP_USER && SMTP_PASS
+		? {
+				auth: {
+					user: SMTP_USER,
+					pass: SMTP_PASS
+				}
+			}
+		: {})
 });
 
 export const sendPasswordResetEmail = async (email: string, resetLink: string) => {
 	const mailOptions = {
-		from: `"Wealldo" <${SMTP_USER}>`,
+		from: `"Wealldo" <${SMTP_USER || 'noreply@wealldo.local'}>`,
 		to: email,
 		subject: 'Password Reset Request',
 		text: `You requested a password reset. Click the following link to reset your password: ${resetLink}`,
