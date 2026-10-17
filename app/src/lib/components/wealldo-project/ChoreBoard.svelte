@@ -6,7 +6,10 @@
 	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
 	import {
 		getOverdueChores,
-		getUpcomingChores
+		getTodayChores,
+		getUpcomingChores,
+		startOfDay,
+		endOfDay
 	} from '$shared/store/wealldo-project/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
@@ -58,6 +61,9 @@
 	const overdue = $derived(
 		getOverdueChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
 	);
+	const today = $derived(
+		getTodayChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
+	);
 	const upcoming = $derived(
 		getUpcomingChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
 	);
@@ -66,6 +72,16 @@
 			(c) => c.kind === 'continuous'
 		)
 	);
+
+	function getChoreStatus(
+		isScheduled: boolean,
+		dueAt: number | null
+	): 'overdue' | 'today' | 'upcoming' | 'continuous' {
+		if (!isScheduled || dueAt === null) return 'continuous';
+		if (dueAt < startOfDay(now)) return 'overdue';
+		if (dueAt <= endOfDay(now)) return 'today';
+		return 'upcoming';
+	}
 
 	const players = $derived(
 		Object.entries(storeCtx.obfuscatedState().player).map(([id, p]) => ({ id, ...p }))
@@ -139,7 +155,7 @@
 
 	function handleReschedule(choreId: string) {
 		if (rescheduleDate) {
-			const nextDueDate = new Date(rescheduleDate).getTime();
+			const nextDueDate = new Date(rescheduleDate + 'T00:00:00').getTime();
 			emitChoreMove(storeCtx, {
 				id: 'reschedule-chore',
 				data: { choreId, nextDueDate }
@@ -362,9 +378,14 @@
 	isScheduled: boolean = false,
 	dueAt: number | null = null
 )}
+	{@const status = getChoreStatus(isScheduled, dueAt)}
 	<Card.Root
 		class={[
-			isScheduled && dueAt && dueAt <= now ? 'border-destructive/50 bg-destructive/5' : '',
+			status === 'overdue'
+				? 'border-destructive/50 bg-destructive/5'
+				: status === 'today'
+					? 'border-amber-500/30 bg-amber-500/[0.03] dark:border-amber-500/20 dark:bg-amber-500/[0.05]'
+					: '',
 			recentlyCompletedIds.includes(chore.id)
 				? 'border-green-500/50 bg-green-500/10 transition-colors duration-300'
 				: 'transition-colors duration-1000'
@@ -388,12 +409,22 @@
 					{#if isScheduled && dueAt}
 						<span>due {formatDate(dueAt)}</span>
 					{/if}
+					{#if status === 'today'}
+						<Badge
+							variant="outline"
+							class="border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10 font-medium"
+						>
+							Due today
+						</Badge>
+					{:else if status === 'overdue'}
+						<Badge variant="destructive">Overdue</Badge>
+					{/if}
 					{#if chore.kind === 'scheduled' && chore.assignee}
 						<Badge variant="outline">
 							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
 						</Badge>
 					{/if}
-					<Badge variant={isScheduled && dueAt && dueAt <= now ? 'destructive' : 'secondary'}
+					<Badge variant={status === 'overdue' ? 'destructive' : 'secondary'}
 						>{chore.points} pts</Badge
 					>
 				</div>
@@ -460,28 +491,42 @@
 		</Button>
 	</div>
 
-	<section class="space-y-4">
-		<h2 class="text-xl font-bold flex items-center gap-2">
-			Overdue
-			{#if overdue.length > 0}
+	{#if overdue.length > 0}
+		<section class="space-y-4">
+			<h2 class="text-xl font-bold flex items-center gap-2 text-destructive">
+				Overdue
 				<Badge variant="destructive">{overdue.length}</Badge>
-			{/if}
-		</h2>
+			</h2>
 
-		{#if overdue.length === 0}
-			<Card.Root class="bg-muted/30 border-dashed">
-				<Card.Content class="p-6 text-center text-muted-foreground">
-					Nothing overdue. Nice work!
-				</Card.Content>
-			</Card.Root>
-		{:else}
 			<div class="space-y-3" data-testid="overdue-list">
 				{#each overdue as scheduled (scheduled.chore.id)}
 					{@render choreCard(scheduled.chore, true, scheduled.dueAt)}
 				{/each}
 			</div>
-		{/if}
-	</section>
+		</section>
+	{/if}
+
+	{#if today.length > 0}
+		<section class="space-y-4">
+			<div class="flex items-center justify-between">
+				<h2 class="text-xl font-bold flex items-center gap-2">
+					Due today
+					<Badge
+						variant="outline"
+						class="border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10 font-semibold"
+					>
+						{today.length}
+					</Badge>
+				</h2>
+			</div>
+
+			<div class="space-y-3" data-testid="today-list">
+				{#each today as scheduled (scheduled.chore.id)}
+					{@render choreCard(scheduled.chore, true, scheduled.dueAt)}
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	<section class="space-y-4">
 		<div class="flex items-center justify-between">

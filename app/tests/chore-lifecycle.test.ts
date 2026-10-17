@@ -78,7 +78,16 @@ test.describe('Chore Lifecycle', () => {
 		// 5. Basic completion of chore on the Board
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
 
-		const scheduledCard = page
+		// Due today section should be displayed with our chore
+		const dueTodayHeading = page
+			.getByRole('heading', { level: 2 })
+			.filter({ hasText: 'Due today' });
+		await expect(dueTodayHeading).toBeVisible();
+
+		const todayList = page.getByTestId('today-list');
+		await expect(todayList).toBeVisible();
+
+		const scheduledCard = todayList
 			.locator('[data-testid^="chore-card-"]')
 			.filter({ hasText: scheduledName });
 		await expect(scheduledCard).toBeVisible();
@@ -87,6 +96,9 @@ test.describe('Chore Lifecycle', () => {
 		const nextWeekDateStr = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString();
 
 		await expect(scheduledCard).toContainText(`due ${todayDateStr}`);
+		// Should have "Due today" badge and NOT "Overdue" badge
+		await expect(scheduledCard.getByText('Due today', { exact: true })).toBeVisible();
+		await expect(scheduledCard.getByText('Overdue', { exact: true })).not.toBeVisible();
 
 		await page.getByLabel(`Complete ${scheduledName}`).click();
 
@@ -95,14 +107,76 @@ test.describe('Chore Lifecycle', () => {
 		await page.getByRole('button', { name: 'Yes, I did it' }).click();
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
 
-		await expect(scheduledCard).toBeVisible();
-		// Due date should have advanced
-		await expect(scheduledCard).toContainText(`due ${nextWeekDateStr}`);
+		// Due date should have advanced and chore moved to upcoming
+		const upcomingList = page.getByTestId('upcoming-list');
+		const advancedCard = upcomingList
+			.locator('[data-testid^="chore-card-"]')
+			.filter({ hasText: scheduledName });
+		await expect(advancedCard).toBeVisible();
+		await expect(advancedCard).toContainText(`due ${nextWeekDateStr}`);
+		await expect(advancedCard.getByText('Due today', { exact: true })).not.toBeVisible();
+
+		// The Due today section should NOT display when empty
+		await expect(
+			page.getByRole('heading', { level: 2 }).filter({ hasText: 'Due today' })
+		).not.toBeVisible();
+		await expect(page.getByTestId('today-list')).not.toBeVisible();
 
 		// 6. Check points
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		// Points should be 20 for the current user
 		await expect(page.getByText('20 pts').first()).toBeVisible({ timeout: 5000 });
+	});
+
+	test('should display chores due today in Due today section and not display Due today section when empty', async () => {
+		const page = userPage.page;
+		const todayChoreName = `Due Today Chore ${Date.now()}`;
+
+		// Initial state on Board: Due today section should not be displayed when empty
+		await page.getByRole('link', { name: 'Chores', exact: true }).click();
+		await expect(
+			page.getByRole('heading', { level: 2 }).filter({ hasText: 'Due today' })
+		).not.toBeVisible();
+		await expect(page.getByTestId('today-list')).not.toBeVisible();
+
+		// Create a chore due today
+		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
+		await page.getByTestId('chore-name').fill(todayChoreName);
+		await page.getByTestId('chore-points').fill('5');
+		await page.getByTestId('chore-recurrence').click();
+		await page.getByRole('option', { name: 'Daily' }).click();
+		await page.getByTestId('chore-submit').click();
+
+		// Go back to Chores board
+		await page.getByRole('link', { name: 'Chores', exact: true }).click();
+
+		// Due today section must now be visible with the newly created chore
+		await expect(
+			page.getByRole('heading', { level: 2 }).filter({ hasText: 'Due today' })
+		).toBeVisible();
+		const todayCard = page
+			.getByTestId('today-list')
+			.locator('[data-testid^="chore-card-"]')
+			.filter({ hasText: todayChoreName });
+		await expect(todayCard).toBeVisible();
+		await expect(todayCard.getByText('Due today', { exact: true })).toBeVisible();
+		await expect(todayCard.getByText('Overdue', { exact: true })).not.toBeVisible();
+
+		// Complete the chore
+		await page.getByLabel(`Complete ${todayChoreName}`).click();
+		await page.getByRole('button', { name: 'Yes, I did it' }).click();
+
+		// Once completed, it moves to tomorrow (upcoming) and Due today section disappears
+		await expect(
+			page.getByRole('heading', { level: 2 }).filter({ hasText: 'Due today' })
+		).not.toBeVisible();
+		await expect(page.getByTestId('today-list')).not.toBeVisible();
+		await expect(
+			page
+				.getByTestId('upcoming-list')
+				.locator('[data-testid^="chore-card-"]')
+				.filter({ hasText: todayChoreName })
+		).toBeVisible();
 	});
 });
