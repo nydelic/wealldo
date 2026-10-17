@@ -11,9 +11,25 @@
 
 <svelte:head>
 	<title>Wealldo</title>
-	<link rel="manifest" href="/manifest.json" />
-	<meta property="og:image" itemprop="image" content="/icon-192-black-border.png" />
 	<meta name="description" content="Wealldo - Manage chores, expenses, and more" />
+	<link rel="manifest" href="/manifest.json" />
+
+	<!-- Open Graph / Bluesky / Facebook / WhatsApp -->
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://wealldo.app" />
+	<meta property="og:title" content="Wealldo" />
+	<meta property="og:description" content="Wealldo - Manage chores, expenses, and more" />
+	<meta property="og:image" itemprop="image" content="https://wealldo.app/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+
+	<!-- Twitter / X -->
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:url" content="https://wealldo.app" />
+	<meta name="twitter:title" content="Wealldo" />
+	<meta name="twitter:description" content="Wealldo - Manage chores, expenses, and more" />
+	<meta name="twitter:image" content="https://wealldo.app/og-image.png" />
+
 	<script
 		defer
 		src="https://umami.ploy.josias.me/script.js"
