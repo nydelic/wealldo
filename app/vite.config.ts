@@ -16,7 +16,6 @@ export default defineConfig({
 			experimental: { remoteFunctions: true }
 		})
 	],
-	preview: { allowedHosts: ['chores.ploy.josias.me'] },
 	test: {
 		expect: { requireAssertions: true },
 
