@@ -18,7 +18,7 @@ test.describe('Chore Lifecycle', () => {
 	});
 
 	test('should create, edit, complete, and delete chores', async () => {
-		await userPage.gotoStore('store5');
+		await userPage.gotoStore('storeChoreLifecycleCrud');
 		const page = userPage.page;
 		const uniqueId = Date.now().toString();
 		const continuousName = `My Continuous Chore ${uniqueId}`;
@@ -130,7 +130,7 @@ test.describe('Chore Lifecycle', () => {
 	});
 
 	test('should display chores due today in Due today section and not display Due today section when empty', async () => {
-		await userPage.gotoStore('storeScheduling7');
+		await userPage.gotoStore('storeChoreLifecycleDueToday');
 		const page = userPage.page;
 		const todayChoreName = `Due Today Chore ${Date.now()}`;
 

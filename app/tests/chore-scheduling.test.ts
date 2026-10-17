@@ -17,7 +17,7 @@ test.describe('Chore Scheduling Strategies', () => {
 	});
 
 	test('should create fixed chore and preserve assignee on completion', async () => {
-		await userPage.gotoStore('storeScheduling6');
+		await userPage.gotoStore('storeChoreSchedulingFixed');
 		const page = userPage.page;
 		const choreName = `Fixed Chore ${Date.now()}`;
 
@@ -53,7 +53,7 @@ test.describe('Chore Scheduling Strategies', () => {
 	});
 
 	test('should balance new chores via active assignments tie breaker', async () => {
-		await userPage.gotoStore('storeEmpty12');
+		await userPage.gotoStore('storeChoreSchedulingBalance');
 		const page = userPage.page;
 		const chore1 = `Bal Chore 1 ${Date.now()}`;
 		const chore2 = `Bal Chore 2 ${Date.now()}`;
@@ -86,7 +86,7 @@ test.describe('Chore Scheduling Strategies', () => {
 	});
 
 	test('should redistribute non-fixed chores', async () => {
-		await userPage.gotoStore('storeScheduling8');
+		await userPage.gotoStore('storeChoreSchedulingRedistribute');
 		const page = userPage.page;
 
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
@@ -102,7 +102,7 @@ test.describe('Chore Scheduling Strategies', () => {
 	});
 
 	test('should fair schedule based on points and active assignment count', async () => {
-		await userPage.gotoStore('storeChoreAssign14');
+		await userPage.gotoStore('storeChoreSchedulingFair');
 		const page = userPage.page;
 
 		// In storeChoreAssign14:

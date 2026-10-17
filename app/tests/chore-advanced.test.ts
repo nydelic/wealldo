@@ -18,7 +18,7 @@ const test = base.extend<{
 
 		await Promise.all([u1.login('user3'), u2.login('user4')]);
 
-		await Promise.all([u1.gotoStore('store2'), u2.gotoStore('store2')]);
+		await Promise.all([u1.gotoStore('storeChoreAdvanced'), u2.gotoStore('storeChoreAdvanced')]);
 
 		await use({ player1: u1.page, player2: u2.page });
 

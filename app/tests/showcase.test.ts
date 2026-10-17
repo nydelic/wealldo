@@ -14,7 +14,7 @@ test.describe('Showcase Screenshots', () => {
 		await page.addInitScript(() => {
 			localStorage.setItem('showcase', '1');
 		});
-		await userPage.gotoStore('showcaseStore9');
+		await userPage.gotoStore('storeShowcase');
 	});
 
 	test.afterEach(async () => {

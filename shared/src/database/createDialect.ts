@@ -5,6 +5,6 @@ export const createDialect = (connectionString: string) =>
 	new PostgresDialect({
 		pool: new Pool({
 			connectionString,
-			max: 10
+			max: 25
 		})
 	});

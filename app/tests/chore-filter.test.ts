@@ -8,7 +8,7 @@ test.describe('Chore Filtering', () => {
 		const page = await browser.newPage();
 		userPage = new UserPage(page);
 		await userPage.login('user1');
-		await userPage.gotoStore('storeFilter11');
+		await userPage.gotoStore('storeChoreFilter');
 	});
 
 	test.afterEach(async () => {

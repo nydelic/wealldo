@@ -13,7 +13,7 @@ test.describe('Finances Features', () => {
 	}
 
 	test('should be able to add, edit, and delete an expense', async ({ browser }) => {
-		const userPage = await setupTest(browser, 'user1', 'store1');
+		const userPage = await setupTest(browser, 'user1', 'storeFinancesExpenses');
 		const page = userPage.page;
 
 		await page.getByRole('link', { name: 'Finances', exact: true }).click();
@@ -57,7 +57,7 @@ test.describe('Finances Features', () => {
 	});
 
 	test('should manage the shopping list and mark items as bought', async ({ browser }) => {
-		const userPage = await setupTest(browser, 'user3', 'store2');
+		const userPage = await setupTest(browser, 'user3', 'storeFinancesShopping');
 		const page = userPage.page;
 
 		await page.getByRole('link', { name: 'Finances', exact: true }).click();
@@ -92,11 +92,12 @@ test.describe('Finances Features', () => {
 	});
 
 	test('should calculate and archive settlements', async ({ browser }) => {
-		const userPage = await setupTest(browser, 'user4', 'store4');
+		const userPage = await setupTest(browser, 'user4', 'storeFinancesSettlements');
 		const page = userPage.page;
 
 		// Navigate to Finances via Corkboard
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Corkboard' })).toBeVisible();
 		await page.getByRole('link', { name: 'Finances', exact: true }).click();
 		await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
 
@@ -131,8 +132,8 @@ test.describe('Finances Features', () => {
 	});
 
 	test('should manage previous shopping items correctly', async ({ browser }) => {
-		// Use a different store (store3) to prevent parallel test interference
-		const userPage = await setupTest(browser, 'user1', 'store3');
+		// Use a dedicated store (storeFinancesPreviousItems) to prevent parallel test interference
+		const userPage = await setupTest(browser, 'user1', 'storeFinancesPreviousItems');
 		const page = userPage.page;
 
 		// Navigate to Shopping List

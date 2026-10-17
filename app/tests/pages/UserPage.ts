@@ -38,6 +38,7 @@ export class UserPage {
 	async gotoStore(storeKey: TestStoreKey) {
 		const storeId = TEST_STORES[storeKey].id;
 		await this.page.goto(`/chores/${storeId}`);
+		await expect(this.page.getByText('Joining household...')).toBeHidden();
 	}
 
 	async close() {

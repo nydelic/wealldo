@@ -30,6 +30,11 @@ jobs:
           POSTGRES_DB: postgres-e2e
         ports:
           - 5432:5432
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
 
     steps:
       - uses: actions/checkout@v6
@@ -59,10 +64,11 @@ jobs:
 
           PUBLIC_NUFS_SOCKET_URL: http://localhost:3033
           PUBLIC_VAPID_KEY: disabled
-          SMTP_HOST: smtp.ethereal.email
-          SMTP_PORT: 587
-          SMTP_USER: test@ethereal.email
-          SMTP_PASS: pass123
+          SMTP_HOST: mailpit
+          SMTP_PORT: 1025
+          SMTP_USER: ""
+          SMTP_PASS: ""
+          MAILPIT_API_URL: http://mailpit:8025
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

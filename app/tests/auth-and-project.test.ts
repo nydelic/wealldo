@@ -45,25 +45,59 @@ test.describe('Auth & Project Management', () => {
 			page.getByText('If an account exists with that email, a password reset link has been sent.')
 		).toBeVisible();
 
-		// Retrieve token directly via DB (uses same env var as the app/server)
-		if (!process.env.DATABASE_URL) {
-			throw new Error('DATABASE_URL is not set in the environment variables.');
+		// 3. Verify email was received by Mailpit sink and extract reset token / link
+		const mailpitUrl = process.env.MAILPIT_API_URL || 'http://localhost:8025';
+		let emailFound: { Text: string; HTML: string; Subject: string } | null = null;
+		for (let i = 0; i < 20; i++) {
+			try {
+				const searchRes = await fetch(
+					`${mailpitUrl}/api/v1/search?query=to:${encodeURIComponent(uniqueEmail)}`
+				);
+				if (searchRes.ok) {
+					const data = (await searchRes.json()) as {
+						messages?: Array<{ ID: string; Subject: string }>;
+					};
+					if (data.messages && data.messages.length > 0) {
+						const msgRes = await fetch(`${mailpitUrl}/api/v1/message/${data.messages[0].ID}`);
+						if (msgRes.ok) {
+							emailFound = (await msgRes.json()) as { Text: string; HTML: string; Subject: string };
+							break;
+						}
+					}
+				}
+			} catch {
+				// Retry if Mailpit connection is momentarily unavailable
+			}
+			await page.waitForTimeout(500);
 		}
-		const db = createDb(process.env.DATABASE_URL);
-		const row = await db
-			.selectFrom('password_reset')
-			.innerJoin('user', 'user.id', 'password_reset.user_id')
-			.select('password_reset.token')
-			.where('user.email', '=', uniqueEmail)
-			.orderBy('password_reset.expires_at', 'desc')
-			.limit(1)
-			.executeTakeFirst();
-		const tokenStr = row?.token;
 
-		expect(tokenStr).toBeTruthy();
+		expect(emailFound, 'Password reset email was received in Mailpit').not.toBeNull();
+		expect(emailFound?.Subject).toBe('Password Reset Request');
 
-		// 3. Confirm password reset
-		await page.goto(`/reset-password/confirm?token=${tokenStr}`);
+		// Extract reset URL link from email text
+		const urlMatch = emailFound?.Text.match(/https?:\/\/[^\s]+/);
+		expect(urlMatch).toBeTruthy();
+		const resetUrl = new URL(urlMatch![0]);
+		const resetPath = `${resetUrl.pathname}${resetUrl.search}`;
+		const tokenFromUrl = resetUrl.searchParams.get('token');
+		expect(tokenFromUrl).toBeTruthy();
+
+		// Verify token matches the database record
+		if (process.env.DATABASE_URL) {
+			const db = createDb(process.env.DATABASE_URL);
+			const row = await db
+				.selectFrom('password_reset')
+				.innerJoin('user', 'user.id', 'password_reset.user_id')
+				.select('password_reset.token')
+				.where('user.email', '=', uniqueEmail)
+				.orderBy('password_reset.expires_at', 'desc')
+				.limit(1)
+				.executeTakeFirst();
+			expect(row?.token).toBe(tokenFromUrl);
+		}
+
+		// Follow the reset link from the received email
+		await page.goto(resetPath);
 
 		await page.getByLabel('New Password').fill('NewPassword123!');
 		await page.getByRole('button', { name: 'Reset Password' }).click();

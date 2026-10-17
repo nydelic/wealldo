@@ -9,7 +9,7 @@ test.describe('Corkboard Lifecycle', () => {
 		userPage = new UserPage(page);
 		// Each test logs in individually now
 		await userPage.login('user1');
-		await userPage.gotoStore('store1');
+		await userPage.gotoStore('storeCorkboard');
 	});
 
 	test.afterEach(async () => {
