@@ -8,7 +8,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 
 	const storeCtx = getStoreCtx();
-	const historyEvents = $derived(getRecentHistory(storeCtx.obfuscatedState(), 10));
+	const historyEvents = $derived(getRecentHistory(storeCtx.obfuscatedState(), 100));
 </script>
 
 <div class="flex flex-col gap-4">
