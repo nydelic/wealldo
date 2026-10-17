@@ -1,19 +1,19 @@
 <script lang="ts">
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as Field from '$lib/components/ui/field/index.js';
-	import * as InputOTP from '$lib/components/ui/input-otp/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import * as InputOTP from '#lib/components/ui/input-otp/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { Check, ChevronsUpDown, LayoutDashboard, KeyRound, Plus, Settings } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getActiveStores } from '../../../../routes/activeStores.remote';
 	import { createStore } from '../../../../routes/createStore.remote';
 
-	import { cn } from '$lib/utils';
-	import { Spinner } from '$lib/components/ui/spinner';
+	import { cn } from '#lib/utils.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
 
 	let {
 		currentStoreId,
@@ -132,9 +132,9 @@
 					<KeyRound class="size-4 mr-2" /> Join via Invite
 				</DropdownMenu.Item>
 				<DropdownMenu.Separator />
-				<DropdownMenu.Item onSelect={() => goto(resolve('/settings'))}>
-					<Settings class="size-4 mr-2" /> Settings
-				</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={() => goto(resolve('settings'))}
+					><Settings class="size-4 mr-2" />Settings</DropdownMenu.Item
+				>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	</Sidebar.MenuItem>
@@ -155,6 +155,7 @@
 					<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}
 						>Cancel</Button
 					>
+
 					<Button type="submit" onclick={() => (showCreateDialog = false)}>Create</Button>
 				</Dialog.Footer>
 			</Field.Group>

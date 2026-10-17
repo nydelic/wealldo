@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import * as Field from '$lib/components/ui/field';
-	import * as InputOTP from '$lib/components/ui/input-otp';
-	import { Input } from '$lib/components/ui/input';
+	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import * as InputOTP from '#lib/components/ui/input-otp/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { Layers, CirclePlus, KeyRound, Settings } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { getActiveStores } from '../../activeStores.remote';
 	import Redirector from '../../Redirector.svelte';
 	import { createStore } from '../../createStore.remote';
-	import { getUserCtx } from '$lib/context/userContext';
+	import { getUserCtx } from '#lib/context/userContext.js';
 
 	let showCreateDialog = $state(false);
 	let showJoinDialog = $state(false);
@@ -72,6 +72,7 @@
 					<p class="text-sm text-muted-foreground mb-4">
 						Create a new household to manage your chores and invite your roommates.
 					</p>
+
 					<Button onclick={() => (showCreateDialog = true)} class="w-full sm:w-auto">
 						<CirclePlus class="w-4 h-4 mr-2" />
 						Create New Project
@@ -99,11 +100,9 @@
 				<Button
 					variant="outline"
 					class="w-full max-w-37.5 text-muted-foreground"
-					onclick={() => goto(resolve('/settings'))}
+					onclick={() => goto(resolve('settings'))}
+					><Settings class="w-4 h-4 mr-2" />Settings</Button
 				>
-					<Settings class="w-4 h-4 mr-2" />
-					Settings
-				</Button>
 			</div>
 		</div>
 
@@ -122,6 +121,7 @@
 							<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}
 								>Cancel</Button
 							>
+
 							<Button type="submit">Create</Button>
 						</Dialog.Footer>
 					</Field.Group>

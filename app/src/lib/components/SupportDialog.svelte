@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Button } from '$lib/components/ui/button';
-	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
 	import { Heart } from '@lucide/svelte';
 
 	let open = $state(false);
@@ -65,22 +65,20 @@
 
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="py-6 flex justify-center" onclick={handleDonateClick}>
-			<BuyMeACoffeeButton />
-		</div>
+
+		<div class="py-6 flex justify-center" onclick={handleDonateClick}><BuyMeACoffeeButton /></div>
 
 		<AlertDialog.Footer class="sm:justify-between flex-col sm:flex-row gap-2">
 			<Button
 				variant="ghost"
 				onclick={handleNeverShow}
-				class="sm:order-1 order-3 text-muted-foreground"
+				class="sm:order-1 order-3 text-muted-foreground">Never show again</Button
 			>
-				Never show again
-			</Button>
+
 			<div class="flex flex-col sm:flex-row gap-2 sm:order-2 order-1 w-full sm:w-auto">
-				<Button variant="outline" onclick={handleRemindLater} class="w-full sm:w-auto">
-					Remind me later
-				</Button>
+				<Button variant="outline" onclick={handleRemindLater} class="w-full sm:w-auto"
+					>Remind me later</Button
+				>
 			</div>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>

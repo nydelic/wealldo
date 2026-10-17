@@ -2,7 +2,7 @@
 	import './styles.css';
 	import type { LayoutProps } from './$types';
 	import { ModeWatcher } from 'mode-watcher';
-	import AuthUserContext from '$lib/context/AuthUserContext.svelte';
+	import AuthUserContext from '#lib/context/AuthUserContext.svelte';
 
 	let { children, data }: LayoutProps = $props();
 </script>

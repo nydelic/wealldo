@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
-	import * as Card from '$lib/components/ui/card';
-	import { Button } from '$lib/components/ui/button';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { ShoppingCart, Plus, Trash2 } from '@lucide/svelte';
-	import { emitChoreMove } from '$lib/components/wealldo-project/chores';
+	import { emitChoreMove } from '#lib/components/wealldo-project/chores.js';
 	import BeneficiarySelector from '../BeneficiarySelector.svelte';
 
 	const storeCtx = getStoreCtx();

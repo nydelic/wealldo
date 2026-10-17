@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { getAdminStats, adminLogout } from './dashboard.remote';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 </script>
 
 <svelte:boundary>

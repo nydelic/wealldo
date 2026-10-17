@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { error } from '@sveltejs/kit';
 import { command, getRequestEvent } from '$app/server';
-import { validateCookieToken } from '$lib/utils/auth.server';
-import { db } from '$lib/database/db.server';
-import { REFRESH_COOKIE_NAME } from '$lib/utils/auth.constants';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
+import { db } from '#lib/database/db.server.js';
+import { REFRESH_COOKIE_NAME } from '#lib/utils/auth.constants.js';
 import crypto from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 

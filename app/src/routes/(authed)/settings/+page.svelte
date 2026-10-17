@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { getSessions, revokeSession } from './activeSessions.remote';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
+	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import { LogOut, Laptop, Smartphone, Trash2 } from '@lucide/svelte';
 	import { logout } from '../../logout.remote';
-	import { getUserCtx } from '$lib/context/userContext';
-	import NotificationsToggle from '$lib/components/notifications/NotificationsToggle.svelte';
-	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
+	import { getUserCtx } from '#lib/context/userContext.js';
+	import NotificationsToggle from '#lib/components/notifications/NotificationsToggle.svelte';
+	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
 
 	let user = getUserCtx();
 </script>

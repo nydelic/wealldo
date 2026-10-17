@@ -4,9 +4,9 @@ import {
 	AUTH_COOKIE_PATH,
 	REFRESH_COOKIE_NAME,
 	REFRESH_COOKIE_PATH
-} from '$lib/utils/auth.constants';
+} from '#lib/utils/auth.constants.js';
 import { redirect } from '@sveltejs/kit';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 import crypto from 'node:crypto';
 
 export const logout = form(async () => {

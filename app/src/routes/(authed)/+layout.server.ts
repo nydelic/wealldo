@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 import crypto from 'node:crypto';
-import { REFRESH_COOKIE_NAME } from '$lib/utils/auth.constants';
+import { REFRESH_COOKIE_NAME } from '#lib/utils/auth.constants.js';
 
 export async function load({ parent, cookies }) {
 	const parentData = await parent();

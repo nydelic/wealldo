@@ -1,7 +1,7 @@
 import { query, getRequestEvent } from '$app/server';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 import { z } from 'zod';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { error } from '@sveltejs/kit';
 
 export const getNotifiableUsers = query(z.object({ storeId: z.string() }), async ({ storeId }) => {

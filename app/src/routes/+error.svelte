@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import { cn } from '$lib/utils';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { cn } from '#lib/utils.js';
 </script>
 
 <div class="flex min-h-screen items-center justify-center p-4">
@@ -24,7 +24,7 @@
 			>
 			<a
 				class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
-				href={resolve('/login')}>Go to Login</a
+				href={resolve('login')}>Go to Login</a
 			>
 		</Card.Footer>
 	</Card.Root>

@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } from '$env/static/private';
+import { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } from '$app/env/private';
 
 // Use Ethereal for testing, or environment variables in production
 export const transporter = nodemailer.createTransport({

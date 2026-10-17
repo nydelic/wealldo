@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
-	import { PUBLIC_VAPID_KEY } from '$env/static/public';
+	import { useNotifications } from '#lib/components/notifications/notification.svelte.js';
+	import { PUBLIC_VAPID_KEY } from '$app/env/public';
 	import { savePushSubscription, unsubscribePushSubscription } from './saveSubscription.remote';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { getSubscriptionsCtx } from '$lib/context/subscriptionsContext';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { getSubscriptionsCtx } from '#lib/context/subscriptionsContext.js';
 
 	const push = useNotifications();
 	const subsCtx = getSubscriptionsCtx();
@@ -55,10 +55,8 @@
 					<Button
 						variant="destructive"
 						type="button"
-						onclick={() => (showUnsubscribeConfirm = true)}
+						onclick={() => (showUnsubscribeConfirm = true)}>Disable Notifications</Button
 					>
-						Disable Notifications
-					</Button>
 				{:else}
 					<Button type="button" disabled={isSaving} onclick={handleNotificationActivation}>
 						{isSaving ? 'Enabling...' : 'Enable Notifications'}

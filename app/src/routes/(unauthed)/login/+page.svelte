@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { login } from './login.remote';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import * as Field from '$lib/components/ui/field';
-	import * as Card from '$lib/components/ui/card';
-	import { Separator } from '$lib/components/ui/separator';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { onMount } from 'svelte';
-	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
+	import { useNotifications } from '#lib/components/notifications/notification.svelte.js';
 	import { TEST_USERS } from '$shared/testing/mockUsers';
 
 	const push = useNotifications();
@@ -57,7 +57,7 @@
 						<div class="flex items-center">
 							<Field.Label for="password">Password</Field.Label>
 							<a
-								href={resolve('/reset-password')}
+								href={resolve('reset-password')}
 								class="text-primary ml-auto underline-offset-4 hover:underline"
 							>
 								Forgot your password?
@@ -81,7 +81,7 @@
 					<div class="text-sm text-muted-foreground text-center">
 						Don't have an account? <a
 							class="text-primary underline-offset-4 hover:underline"
-							href={resolve('/register')}>Register</a
+							href={resolve('register')}>Register</a
 						>
 					</div>
 

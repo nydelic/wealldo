@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { processInvite } from './processInvite.remote';
-	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
-	import { cn } from '$lib/utils';
-	import { buttonVariants } from '$lib/components/ui/button';
+	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
+	import { cn } from '#lib/utils.js';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	let { params }: PageProps = $props();

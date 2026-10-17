@@ -1,12 +1,12 @@
 <script lang="ts">
 	import ChoreBoard from './ChoreBoard.svelte';
 	import ChooseNickname from './ChooseNickname.svelte';
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { resolve } from '$app/paths';
-	import * as Card from '$lib/components/ui/card';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import { cn } from '$lib/utils';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import { cn } from '#lib/utils.js';
 	import { ListTodo } from '@lucide/svelte';
 
 	const storeCtx = getStoreCtx();

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { buttonVariants } from '$lib/components/ui/button';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.js';
 	import { CheckCircle2, Home, CreditCard, ArrowRight, NotebookPen } from '@lucide/svelte';
-	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
+	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
 </script>
 
 <div class="min-h-screen bg-background text-foreground flex flex-col font-sans">
@@ -25,11 +25,12 @@
 				<a href="#" class="transition-colors hover:text-primary">About</a>
 			</nav>
 			<div class="flex items-center gap-4">
-				<a href={resolve('/login')} class="text-sm font-medium hover:text-primary transition-colors"
+				<a href={resolve('login')} class="text-sm font-medium hover:text-primary transition-colors"
 					>Login</a
 				>
+
 				<a
-					href={resolve('/register')}
+					href={resolve('register')}
 					class={cn(buttonVariants({ variant: 'default', size: 'sm' }), 'rounded-full px-6')}
 				>
 					Get Started
@@ -69,10 +70,8 @@
 							buttonVariants({ variant: 'default', size: 'lg' }),
 							'rounded-full px-8 h-14 text-lg shadow-lg shadow-primary/25'
 						)}
-						href={resolve('/register')}
+						href={resolve('register')}>Start for free <ArrowRight class="ml-2 h-5 w-5" /></a
 					>
-						Start for free <ArrowRight class="ml-2 h-5 w-5" />
-					</a>
 				</div>
 
 				<!-- Hero App Showcase -->
@@ -260,10 +259,8 @@
 						buttonVariants({ variant: 'default', size: 'lg' }),
 						'rounded-full px-10 h-14 text-lg shadow-xl shadow-primary/20 mt-4'
 					)}
-					href={resolve('/register')}
+					href={resolve('register')}>Create your household now</a
 				>
-					Create your household now
-				</a>
 			</div>
 		</section>
 	</main>
@@ -289,15 +286,15 @@
 					<h3 class="font-semibold mb-4">Legal</h3>
 					<ul class="space-y-3 text-sm text-muted-foreground">
 						<li>
-							<a href={resolve('/imprint')} class="hover:text-primary transition-colors">Imprint</a>
+							<a href={resolve('imprint')} class="hover:text-primary transition-colors">Imprint</a>
 						</li>
 						<li>
-							<a href={resolve('/privacy-policy')} class="hover:text-primary transition-colors"
+							<a href={resolve('privacy-policy')} class="hover:text-primary transition-colors"
 								>Privacy Policy</a
 							>
 						</li>
 						<li>
-							<a href={resolve('/terms-of-service')} class="hover:text-primary transition-colors"
+							<a href={resolve('terms-of-service')} class="hover:text-primary transition-colors"
 								>Terms of Service</a
 							>
 						</li>
@@ -312,7 +309,7 @@
 			<div
 				class="border-t pt-8 flex flex-col md:flex-row items-center justify-between text-sm text-muted-foreground"
 			>
-				<p>Copyright &copy; Nydelic KlG. All rights reserved.</p>
+				<p>Copyright © Nydelic KlG. All rights reserved.</p>
 				<p class="mt-4 md:mt-0 font-medium">Made with ❤️ in Switzerland</p>
 			</div>
 		</div>

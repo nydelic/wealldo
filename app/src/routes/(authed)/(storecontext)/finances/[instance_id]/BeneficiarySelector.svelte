@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Label } from '$lib/components/ui/label';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import type { StoreState } from '$shared/store/wealldo-project/types/store-state';
 

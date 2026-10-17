@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { getRecentHistory } from '$shared/store/wealldo-project/aggregators/getRecentHistory';
 	import { formatDate } from './chores';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 
-	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 
 	const storeCtx = getStoreCtx();
 	const historyEvents = $derived(getRecentHistory(storeCtx.obfuscatedState(), 10));

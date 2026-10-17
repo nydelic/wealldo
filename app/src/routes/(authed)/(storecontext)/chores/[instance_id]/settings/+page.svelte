@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import { generateInvite } from './generateInvite.remote';
 	import { updateProjectName } from './updateProjectName.remote';
-	import { emitChoreMove } from '$lib/components/wealldo-project/chores';
+	import { emitChoreMove } from '#lib/components/wealldo-project/chores.js';
 
-	import * as Card from '$lib/components/ui/card';
-	import { Input } from '$lib/components/ui/input';
-	import { Button } from '$lib/components/ui/button';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { CopyButton } from '$lib/components/ui/copy-button';
-	import * as Field from '$lib/components/ui/field';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { CopyButton } from '#lib/components/ui/copy-button/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
 
-	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
-	import BuyMeACoffeeButton from '$lib/components/BuyMeACoffeeButton.svelte';
+	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
+	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
 	import { getSettings } from './getSettings.remote';
 	import type { PageProps } from './$types';
 	let { params }: PageProps = $props();

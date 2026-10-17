@@ -1,7 +1,7 @@
 import { resolve } from '$app/paths';
 import { query, getRequestEvent } from '$app/server';
-import { db } from '$lib/database/db.server';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { db } from '#lib/database/db.server.js';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 

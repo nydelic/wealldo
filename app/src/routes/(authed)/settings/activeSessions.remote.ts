@@ -1,10 +1,10 @@
 import { form, getRequestEvent, query } from '$app/server';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 import { z } from 'zod';
 import { error } from '@sveltejs/kit';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 import crypto from 'node:crypto';
-import { REFRESH_COOKIE_NAME } from '$lib/utils/auth.constants';
+import { REFRESH_COOKIE_NAME } from '#lib/utils/auth.constants.js';
 
 export const getSessions = query(async () => {
 	const { cookies } = getRequestEvent();

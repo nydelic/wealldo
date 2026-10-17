@@ -1,12 +1,12 @@
 import bcrypt from 'bcryptjs';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 import validator from 'validator';
 import { invalid, redirect } from '@sveltejs/kit';
 import { form, getRequestEvent } from '$app/server';
 import { z } from 'zod';
 
 import { resolve } from '$app/paths';
-import { generateAndPersistNewTokens, setAuthCookies } from '$lib/utils/auth.server';
+import { generateAndPersistNewTokens, setAuthCookies } from '#lib/utils/auth.server.js';
 
 export const login = form(
 	z.object({

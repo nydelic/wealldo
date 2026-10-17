@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { PUBLIC_VAPID_KEY } from '$env/static/public';
+	import { PUBLIC_VAPID_KEY } from '$app/env/public';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { onMount, type Snippet } from 'svelte';
-	import DevTools from '$lib/components/wealldo-project/dev-tools/DevTools.svelte';
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
-	import { getSubscriptionsCtx } from '$lib/context/subscriptionsContext';
+	import DevTools from '#lib/components/wealldo-project/dev-tools/DevTools.svelte';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
+	import { getSubscriptionsCtx } from '#lib/context/subscriptionsContext.js';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import {
@@ -19,15 +19,15 @@
 		ArrowLeftRight,
 		Download
 	} from '@lucide/svelte';
-	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
+	import { useNotifications } from '#lib/components/notifications/notification.svelte.js';
 	import { BellRing } from '@lucide/svelte';
-	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
-	import * as Card from '$lib/components/ui/card';
-	import { cn } from '$lib/utils';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import AppSidebar from '$lib/components/wealldo-project/nav/app-sidebar.svelte';
-	import ProjectSwitcher from '$lib/components/wealldo-project/nav/project-switcher.svelte';
-	import InstallAppDialog from '$lib/components/wealldo-project/install/InstallAppDialog.svelte';
+	import Button, { buttonVariants } from '#lib/components/ui/button/button.svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { cn } from '#lib/utils.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import AppSidebar from '#lib/components/wealldo-project/nav/app-sidebar.svelte';
+	import ProjectSwitcher from '#lib/components/wealldo-project/nav/project-switcher.svelte';
+	import InstallAppDialog from '#lib/components/wealldo-project/install/InstallAppDialog.svelte';
 
 	let {
 		children,
@@ -72,7 +72,6 @@
 		bannerDismissed = localStorage.getItem('notifications_banner_dismissed') === '1';
 
 		installInstructionsDismissed = localStorage.getItem('install_instructions_dismissed') === '1';
-
 		isStandalone =
 			window.matchMedia('(display-mode: standalone)').matches ||
 			('standalone' in navigator && !!navigator.standalone);
