@@ -28,8 +28,8 @@ export class UserPage {
 		await this.page.getByLabel('Password').fill(user.password);
 		await this.page.getByRole('button', { name: 'Login' }).click();
 
-		await expect(this.page.getByTestId('user-id')).toBeHidden();
-		const userId = await this.page.getByTestId('user-id').innerText();
+		await expect(this.page.getByTestId('user-id')).toBeAttached();
+		const userId = (await this.page.getByTestId('user-id').textContent())?.trim() ?? '';
 
 		this.username = user.email;
 		this.userId = userId;

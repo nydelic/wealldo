@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createDb } from '../../shared/src/database/createDb';
 test.describe('Auth & Project Management', () => {
 	test('Complete password reset flow', async ({ page }) => {
-		const uniqueUser = `resetuser_${Date.now()}`;
+		const uniqueUser = `resetuser_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 		const uniqueEmail = `${uniqueUser}@example.com`;
 
 		// 1. Registering
@@ -82,7 +82,7 @@ test.describe('Auth & Project Management', () => {
 	});
 
 	test('Creating household, renaming, inviting, nicknames', async ({ page }) => {
-		const uniqueUser = `projuser_${Date.now()}`;
+		const uniqueUser = `projuser_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 		const uniqueEmail = `${uniqueUser}@example.com`;
 
 		// 1. Registering

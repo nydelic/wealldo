@@ -14,7 +14,7 @@ import {
 	REFRESH_COOKIE_PATH
 } from '#lib/utils/auth.constants.js';
 
-let refreshPromise: Promise<{ token: string; refreshToken: string } | null> | null = null;
+const refreshPromises = new Map<string, Promise<{ token: string; refreshToken: string } | null>>();
 
 function logIfDev(type: 'error' | 'info', message: string, ...optionalParams: unknown[]) {
 	if (import.meta.env.DEV) {
@@ -45,10 +45,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 			// Try refresh token
 			const refreshToken = cookies.get(REFRESH_COOKIE_NAME);
 			if (refreshToken) {
-				logIfDev('info', 'Still has refresh token, checking if valid...');
-				if (!refreshPromise) {
-					refreshPromise = (async () => {
-						const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+				const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+				let currentRefreshPromise = refreshPromises.get(tokenHash);
+				if (!currentRefreshPromise) {
+					currentRefreshPromise = (async () => {
 						const dbToken = await db
 							.selectFrom('refresh_token')
 							.selectAll()
@@ -115,13 +115,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 							return null;
 						}
 					})().finally(() => {
-						refreshPromise = null;
+						refreshPromises.delete(tokenHash);
 					});
+					refreshPromises.set(tokenHash, currentRefreshPromise);
 				} else {
 					logIfDev('info', 'Refresh token check already in progress, waiting for result...');
 				}
 
-				const newTokens = await refreshPromise;
+				const newTokens = await currentRefreshPromise;
 
 				if (newTokens) {
 					// Ensure all concurrent requests get the updated cookies
