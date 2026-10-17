@@ -5,6 +5,8 @@ import type { Page } from '@playwright/test';
 // Extend the base test with a custom fixture providing two flatmates.
 const test = base.extend<{
 	players: {
+		u1: UserPage;
+		u2: UserPage;
 		player1: Page;
 		player2: Page;
 	};
@@ -18,9 +20,7 @@ const test = base.extend<{
 
 		await Promise.all([u1.login('user3'), u2.login('user4')]);
 
-		await Promise.all([u1.gotoStore('storeChoreAdvanced'), u2.gotoStore('storeChoreAdvanced')]);
-
-		await use({ player1: u1.page, player2: u2.page });
+		await use({ u1, u2, player1: u1.page, player2: u2.page });
 
 		await Promise.all([u1.close(), u2.close()]);
 	}
@@ -28,7 +28,8 @@ const test = base.extend<{
 
 test.describe('Advanced Chore Interactions (Multiplayer)', () => {
 	test('Reassign, reschedule, fair scheduling, and reset scores', async ({ players }) => {
-		const { player1, player2 } = players;
+		const { u1, u2, player1, player2 } = players;
+		await Promise.all([u1.gotoStore('storeChoreAdvanced'), u2.gotoStore('storeChoreAdvanced')]);
 
 		// 1. Reassign a chore
 		// Player 1 reassigns 'chore-dishes' to 'player-2' ('playwright_user_4').

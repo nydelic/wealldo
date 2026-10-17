@@ -14,7 +14,6 @@ test.describe('Showcase Screenshots', () => {
 		await page.addInitScript(() => {
 			localStorage.setItem('showcase', '1');
 		});
-		await userPage.gotoStore('storeShowcase');
 	});
 
 	test.afterEach(async () => {
@@ -24,6 +23,7 @@ test.describe('Showcase Screenshots', () => {
 	});
 
 	test('generate all showcase screenshots', async () => {
+		await userPage.gotoStore('storeShowcase');
 		const page = userPage.page;
 
 		// --- 1. SETUP CHORES ---
