@@ -19,9 +19,9 @@
 		"@types/jsonwebtoken": "catalog:",
 		"@types/lodash": "catalog:",
 		"@types/node": "catalog:",
-		"@types/nodemailer": "^8.0.1",
+		"@types/nodemailer": "^8.0.2",
 		"@types/pg": "catalog:",
-		"@types/ws": "^8.18.1",
+		"@types/ws": "^8.18.2",
 		"bcryptjs": "catalog:",
 		"kysely-codegen": "^0.20.0",
 		"kysely-ctl": "^0.21.0",
@@ -34,15 +34,15 @@
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
 		"@types/web-push": "^3.6.4",
-		"fastq": "^1.20.1",
-		"immer": "^11.1.8",
+		"fastq": "^1.20.3",
+		"immer": "^11.1.21",
 		"jsonwebtoken": "catalog:",
 		"kysely": "catalog:",
 		"lodash": "catalog:",
-		"nodemailer": "^9.0.3",
+		"nodemailer": "^10.1.1",
 		"pg": "catalog:",
 		"uuid": "catalog:",
 		"web-push": "^3.6.7",
-		"ws": "^8.21.0"
+		"ws": "^8.22.0"
 	}
 }
