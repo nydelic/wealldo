@@ -1,6 +1,6 @@
 import { validateToken } from '$shared/utils/auth';
 import type { Cookies } from '@sveltejs/kit';
-import { JWT_SECRET } from '$env/static/private';
+import { JWT_SECRET } from '$app/env/private';
 import {
 	AUTH_COOKIE_AGE_SECONDS,
 	AUTH_COOKIE_NAME,
@@ -13,7 +13,7 @@ import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { Kysely, Transaction } from 'kysely';
 import type { DB } from '$shared/database/db';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 
 export async function validateCookieToken(cookies: Cookies) {
 	const token = cookies.get('wealldo_token');

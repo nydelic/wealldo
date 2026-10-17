@@ -1,7 +1,6 @@
 import { form, getRequestEvent } from '$app/server';
 import { z } from 'zod';
-import { env } from '$env/dynamic/private';
-import { JWT_SECRET } from '$env/static/private';
+import { ADMIN_PASSWORD, JWT_SECRET } from '$app/env/private';
 import { error, redirect } from '@sveltejs/kit';
 import jwt from 'jsonwebtoken';
 import { resolve } from '$app/paths';
@@ -13,8 +12,8 @@ export const adminLogin = form(
 	async ({ password }) => {
 		const { cookies } = getRequestEvent();
 
-		if (!env.ADMIN_PASSWORD || password !== env.ADMIN_PASSWORD) {
-			error(401, { message: 'Invalid password' });
+		if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
+			error(401, 'Invalid password');
 		}
 
 		const token = jwt.sign({ admin: true }, JWT_SECRET, { expiresIn: '24h' });

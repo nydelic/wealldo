@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card';
-	import ChoreForm from '$lib/components/wealldo-project/ChoreForm.svelte';
-	import ChoreLists from '$lib/components/wealldo-project/ChoreLists.svelte';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import ChoreForm from '#lib/components/wealldo-project/ChoreForm.svelte';
+	import ChoreLists from '#lib/components/wealldo-project/ChoreLists.svelte';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
 </script>
 
 <Card.Root>

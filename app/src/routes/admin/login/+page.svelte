@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { adminLogin } from './login.remote';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import * as Field from '$lib/components/ui/field';
-	import * as Card from '$lib/components/ui/card';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 </script>
 
 <div class="flex items-center justify-center min-h-screen p-4">

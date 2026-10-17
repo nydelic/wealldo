@@ -1,6 +1,6 @@
 import { query, getRequestEvent } from '$app/server';
-import { db } from '$lib/database/db.server';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { db } from '#lib/database/db.server.js';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { error } from '@sveltejs/kit';
 import { z } from 'zod';
 
@@ -9,7 +9,7 @@ export const getSettings = query(z.object({ storeId: z.string() }), async ({ sto
 	const isLoggedIn = await validateCookieToken(cookies);
 
 	if (!isLoggedIn) {
-		error(401, { message: 'not-authenticated' });
+		error(401, 'not-authenticated');
 	}
 
 	const store = await db
@@ -19,7 +19,7 @@ export const getSettings = query(z.object({ storeId: z.string() }), async ({ sto
 		.executeTakeFirst();
 
 	if (!store) {
-		error(404, { message: 'not-found' });
+		error(404, 'not-found');
 	}
 
 	return {

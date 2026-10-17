@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import { useNotifications } from '$lib/components/notifications/notification.svelte.js';
-	import { PUBLIC_VAPID_KEY } from '$env/static/public';
+	import { refreshAll } from '$app/navigation';
+	import { useNotifications } from '#lib/components/notifications/notification.svelte.js';
+	import { PUBLIC_VAPID_KEY } from '$app/env/public';
 	import { savePushSubscription, unsubscribePushSubscription } from './saveSubscription.remote';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { getSubscriptionsCtx } from '$lib/context/subscriptionsContext';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { getSubscriptionsCtx } from '#lib/context/subscriptionsContext.js';
 
 	const push = useNotifications();
 	const subsCtx = getSubscriptionsCtx();
@@ -32,7 +32,7 @@
 				const auth = raw.keys?.auth || '';
 				const res = await savePushSubscription({ endpoint, p256dh: key, auth });
 				if (res.success) {
-					await invalidateAll(); // Refresh data to update hasPushEnabledForSession
+					await refreshAll(); // Refresh data to update hasPushEnabledForSession
 				} else {
 					alert('Failed to save push subscription to the server.');
 				}
@@ -55,10 +55,8 @@
 					<Button
 						variant="destructive"
 						type="button"
-						onclick={() => (showUnsubscribeConfirm = true)}
+						onclick={() => (showUnsubscribeConfirm = true)}>Disable Notifications</Button
 					>
-						Disable Notifications
-					</Button>
 				{:else}
 					<Button type="button" disabled={isSaving} onclick={handleNotificationActivation}>
 						{isSaving ? 'Enabling...' : 'Enable Notifications'}
@@ -103,7 +101,7 @@
 						if (!res.success) {
 							alert('Failed to disable notifications.');
 						} else {
-							await invalidateAll(); // Refresh data
+							await refreshAll(); // Refresh data
 						}
 					} catch (err) {
 						console.error('Failed to clear push subscriptions:', err);

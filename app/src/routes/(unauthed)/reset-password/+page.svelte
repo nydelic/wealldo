@@ -2,10 +2,10 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { requestReset } from './requestReset.remote';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import * as Field from '$lib/components/ui/field';
-	import * as Card from '$lib/components/ui/card';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 
 	const isSuccess = $derived(page.url.searchParams.get('success') === 'true');
 </script>
@@ -24,9 +24,9 @@
 				</p>
 			</Card.Content>
 			<Card.Footer>
-				<a class="w-full flex items-center justify-center" href={resolve('/login')}>
-					<Button variant="outline" class="w-full">Back to Login</Button>
-				</a>
+				<a class="w-full flex items-center justify-center" href={resolve('login')}
+					><Button variant="outline" class="w-full">Back to Login</Button></a
+				>
 			</Card.Footer>
 		{:else}
 			<form {...requestReset}>
@@ -49,7 +49,7 @@
 						<div class="text-sm text-muted-foreground text-center">
 							Remembered your password? <a
 								class="text-primary underline-offset-4 hover:underline"
-								href={resolve('/login')}>Login</a
+								href={resolve('login')}>Login</a
 							>
 						</div>
 					</Card.Footer>

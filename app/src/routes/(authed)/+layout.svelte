@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import type { LayoutProps } from './$types';
-	import SubscriptionsContext from '$lib/context/SubscriptionsContext.svelte';
-	import SupportDialog from '$lib/components/SupportDialog.svelte';
+	import SubscriptionsContext from '#lib/context/SubscriptionsContext.svelte';
+	import SupportDialog from '#lib/components/SupportDialog.svelte';
 
 	let { children, data }: LayoutProps = $props();
 

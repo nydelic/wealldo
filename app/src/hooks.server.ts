@@ -1,17 +1,18 @@
+import type { Handle } from '@sveltejs/kit/hooks';
+
 import {
 	generateAndPersistNewTokens,
 	setAuthCookies,
 	validateCookieToken
-} from '$lib/utils/auth.server';
-import { db } from '$lib/database/db.server';
+} from '#lib/utils/auth.server.js';
+import { db } from '#lib/database/db.server.js';
 import crypto from 'node:crypto';
 import {
 	AUTH_COOKIE_NAME,
 	AUTH_COOKIE_PATH,
 	REFRESH_COOKIE_NAME,
 	REFRESH_COOKIE_PATH
-} from '$lib/utils/auth.constants';
-import type { Handle } from '@sveltejs/kit';
+} from '#lib/utils/auth.constants.js';
 
 let refreshPromise: Promise<{ token: string; refreshToken: string } | null> | null = null;
 
@@ -59,6 +60,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 								'info',
 								'Refresh token found and valid, rotating token and logging in user...'
 							);
+
 							const user = await db
 								.selectFrom('user')
 								.selectAll()

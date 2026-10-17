@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 import { form } from '$app/server';
 import { invalid, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
@@ -29,6 +29,6 @@ export const confirmReset = form(
 			await trx.deleteFrom('password_reset').where('token', '=', token).execute();
 		});
 
-		redirect(303, resolve('/reset-password/confirm?success=true'));
+		redirect(303, resolve('reset-password/confirm?success=true'));
 	}
 );

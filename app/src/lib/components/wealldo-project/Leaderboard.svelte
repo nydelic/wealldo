@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { getLeaderboard } from '$shared/store/wealldo-project/aggregators/getLeaderboard';
 
-	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { BellOff, RefreshCw, Settings2, MoreVertical } from '@lucide/svelte';
 	import EditStatsDialog from './EditStatsDialog.svelte';
-	import { getNotifiableUsers } from '$lib/components/notifications/getNotifiableUsers.remote';
+	import { getNotifiableUsers } from '#lib/components/notifications/getNotifiableUsers.remote.js';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { emitChoreMove } from './chores';
-	import { Button } from '$lib/components/ui/button';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 
 	const storeCtx = getStoreCtx();
 	const entries = $derived(getLeaderboard(storeCtx.obfuscatedState()));

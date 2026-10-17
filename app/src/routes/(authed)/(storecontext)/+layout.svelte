@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getUserCtx } from '$lib/context/userContext';
+	import { getUserCtx } from '#lib/context/userContext.js';
 	import type { LayoutProps } from './$types';
-	import StoreContext from '$lib/components/wealldo-project/StoreContext.svelte';
+	import StoreContext from '#lib/components/wealldo-project/StoreContext.svelte';
 	import StoreNavigation from './StoreNavigation.svelte';
 
 	let { children, params }: LayoutProps = $props();

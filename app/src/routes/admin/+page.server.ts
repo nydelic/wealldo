@@ -3,5 +3,5 @@ import { resolve } from '$app/paths';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
-	redirect(307, resolve('/admin/login'));
+	redirect(307, resolve('admin/login'));
 };

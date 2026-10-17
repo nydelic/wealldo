@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
-	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import { Plus, Trash2, Edit2, Check } from '@lucide/svelte';
 
-	import { emitChoreMove } from '$lib/components/wealldo-project/chores';
+	import { emitChoreMove } from '#lib/components/wealldo-project/chores.js';
 
 	const storeCtx = getStoreCtx();
 	const storeState = $derived(storeCtx.obfuscatedState());

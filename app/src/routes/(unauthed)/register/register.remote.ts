@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import validator from 'validator';
 import PasswordValidator from 'password-validator';
 import { invalid, redirect } from '@sveltejs/kit';
-import { db } from '$lib/database/db.server';
+import { db } from '#lib/database/db.server.js';
 import { form } from '$app/server';
 import { z } from 'zod';
 import { resolve } from '$app/paths';
@@ -25,6 +25,7 @@ schema
 	.has()
 	.not()
 	.spaces(); // Should not have spaces
+
 // .is()
 // .not()
 // .oneOf(['Passw0rd', 'Password123']);
@@ -80,14 +81,9 @@ export const register = form(
 
 		await db
 			.insertInto('user')
-			.values({
-				username,
-				email: emailNormalized,
-				hash
-			})
+			.values({ username, email: emailNormalized, hash })
 			.onConflict((oc) => oc.column('id').doNothing())
 			.execute();
-
-		redirect(303, resolve('/login'));
+		redirect(303, resolve('login'));
 	}
 );

@@ -3,7 +3,7 @@
 		return new Date(date).toLocaleDateString();
 	}
 
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import {
 		getOverdueChores,
 		getTodayChores,
@@ -17,18 +17,18 @@
 	import { Bell, Check, MoreHorizontal, User } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
-	import * as Card from '$lib/components/ui/card';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import * as Select from '$lib/components/ui/select';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import type {
 		ChoreDefinition,
 		ScheduledChore
 	} from '$shared/store/wealldo-project/types/chore-definition';
-	import { Label } from '$lib/components/ui/label';
+	import { Label } from '#lib/components/ui/label/index.js';
 
 	const storeCtx = getStoreCtx();
 

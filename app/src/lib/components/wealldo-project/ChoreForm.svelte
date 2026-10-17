@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import type { Recurrence, RecurrenceKind } from '$shared/store/wealldo-project/types/recurrence';
 	import type { ChoreDefinition } from '$shared/store/wealldo-project/types/chore-definition';
 	import { emitChoreMove } from './chores';
 	import { X, Plus, Save } from '@lucide/svelte';
 
-	import * as Card from '$lib/components/ui/card';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import * as Field from '$lib/components/ui/field';
-	import * as Select from '$lib/components/ui/select';
-	import { Textarea } from '$lib/components/ui/textarea';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { z } from 'zod';
 
 	const commonFields = {

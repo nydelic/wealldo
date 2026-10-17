@@ -1,6 +1,6 @@
 import { form, getRequestEvent } from '$app/server';
-import { db } from '$lib/database/db.server';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { db } from '#lib/database/db.server.js';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { error } from '@sveltejs/kit';
 import { z } from 'zod';
 import crypto from 'crypto';
@@ -14,7 +14,7 @@ export const generateInvite = form(
 		const isLoggedIn = await validateCookieToken(cookies);
 
 		if (!isLoggedIn) {
-			error(401, { message: 'not-authenticated' });
+			error(401, 'not-authenticated');
 		}
 
 		// check if user is actually part of the store
@@ -25,7 +25,7 @@ export const generateInvite = form(
 			.executeTakeFirst();
 
 		if (!userStore) {
-			error(403, { message: 'forbidden' });
+			error(403, 'forbidden');
 		}
 
 		try {
@@ -44,7 +44,7 @@ export const generateInvite = form(
 			return { success: true, token };
 		} catch (err) {
 			console.error('Failed to generate invite', err);
-			error(500, { message: 'Failed to generate invite' });
+			error(500, 'Failed to generate invite');
 		}
 	}
 );

@@ -1,8 +1,8 @@
 import { getRequestEvent, query } from '$app/server';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { error } from '@sveltejs/kit';
 import jwt from 'jsonwebtoken';
-import { JWT_SECRET } from '$env/static/private';
+import { JWT_SECRET } from '$app/env/private';
 import { z } from 'zod';
 
 const SHORT_LIVED_TOKEN_EXPIRY_SECONDS = 15;

@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { PUBLIC_NUFS_SOCKET_URL } from '$env/static/public';
+	import { PUBLIC_NUFS_SOCKET_URL } from '$app/env/public';
 	import { onMount, type Snippet } from 'svelte';
 	import { setupContext } from '@nufs/client-svelte';
-	import { getStoreCtx, initStoreCtx } from '$lib/context/wealldo-project/storeContext';
+	import { getStoreCtx, initStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { resolve } from '$app/paths';
-	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import { cn } from '$lib/utils';
-	import { Spinner } from '$lib/components/ui/spinner';
-	import { getShortLivedToken } from '$lib/utils/token.remote';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+	import { cn } from '#lib/utils.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { getShortLivedToken } from '#lib/utils/token.remote.js';
 
 	let {
 		children,
@@ -40,9 +40,7 @@
 		try {
 			setupContext({
 				storeId: 'wealldo-project',
-				initialMeta: {
-					userId: userId
-				},
+				initialMeta: { userId },
 				storeCtx,
 				retryCount: 20,
 				serverOrigin: PUBLIC_NUFS_SOCKET_URL,

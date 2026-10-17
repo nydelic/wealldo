@@ -1,5 +1,5 @@
 import { getRequestEvent } from '$app/server';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 
 export async function load() {
 	const { cookies } = getRequestEvent();

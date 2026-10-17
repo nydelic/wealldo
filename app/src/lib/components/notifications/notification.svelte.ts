@@ -1,4 +1,4 @@
-import { urlBase64ToUint8Array } from '$lib/utils/urlBase64ToUint8Array';
+import { urlBase64ToUint8Array } from '#lib/utils/urlBase64ToUint8Array.js';
 
 export const ssr = false;
 

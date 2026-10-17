@@ -1,6 +1,6 @@
 import { form, getRequestEvent } from '$app/server';
-import { db } from '$lib/database/db.server';
-import { validateCookieToken } from '$lib/utils/auth.server';
+import { db } from '#lib/database/db.server.js';
+import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { error, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { generateStore } from '$shared/store/wealldo-project/generators/generateStore';
@@ -16,7 +16,7 @@ export const createStore = form(
 		const isLoggedIn = await validateCookieToken(cookies);
 
 		if (!isLoggedIn) {
-			error(401, { message: 'not-authenticated' });
+			error(401, 'not-authenticated');
 		}
 
 		const initialData = generateStore([{ userId: isLoggedIn.id }]);

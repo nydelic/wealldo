@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Leaderboard from '$lib/components/wealldo-project/Leaderboard.svelte';
-	import * as Card from '$lib/components/ui/card';
+	import Leaderboard from '#lib/components/wealldo-project/Leaderboard.svelte';
+	import * as Card from '#lib/components/ui/card/index.js';
 </script>
 
 <Card.Root>

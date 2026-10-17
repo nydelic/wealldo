@@ -2,10 +2,10 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { confirmReset } from './confirmReset.remote';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import * as Field from '$lib/components/ui/field';
-	import * as Card from '$lib/components/ui/card';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Field from '#lib/components/ui/field/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 
 	const token = $derived(page.url.searchParams.get('token'));
 	const isSuccess = $derived(page.url.searchParams.get('success') === 'true');
@@ -30,9 +30,9 @@
 				</p>
 			</Card.Content>
 			<Card.Footer>
-				<a class="w-full flex items-center justify-center" href={resolve('/reset-password')}>
-					<Button variant="outline" class="w-full">Request Reset Link</Button>
-				</a>
+				<a class="w-full flex items-center justify-center" href={resolve('reset-password')}
+					><Button variant="outline" class="w-full">Request Reset Link</Button></a
+				>
 			</Card.Footer>
 		{:else if isSuccess}
 			<Card.Content>
@@ -41,9 +41,9 @@
 				</p>
 			</Card.Content>
 			<Card.Footer>
-				<a class="w-full flex items-center justify-center" href={resolve('/login')}>
-					<Button variant="default" class="w-full">Login Now</Button>
-				</a>
+				<a class="w-full flex items-center justify-center" href={resolve('login')}
+					><Button variant="default" class="w-full">Login Now</Button></a
+				>
 			</Card.Footer>
 		{:else}
 			<form {...confirmReset}>
