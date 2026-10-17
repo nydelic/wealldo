@@ -9,7 +9,7 @@ export const getNotifiableUsers = query(z.object({ storeId: z.string() }), async
 	const isLoggedIn = await validateCookieToken(cookies);
 
 	if (!isLoggedIn) {
-		error(401, { message: 'unauthorized' });
+		error(401, 'unauthorized');
 	}
 
 	// Verify the logged in user is part of the requested store
@@ -21,7 +21,7 @@ export const getNotifiableUsers = query(z.object({ storeId: z.string() }), async
 		.executeTakeFirst();
 
 	if (!userStoreAccess) {
-		error(403, { message: 'forbidden' });
+		error(403, 'forbidden');
 	}
 
 	// Fetch all users in this store who have active push subscriptions

@@ -13,7 +13,7 @@ export const adminLogin = form(
 		const { cookies } = getRequestEvent();
 
 		if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
-			error(401, { message: 'Invalid password' });
+			error(401, 'Invalid password');
 		}
 
 		const token = jwt.sign({ admin: true }, JWT_SECRET, { expiresIn: '24h' });
@@ -26,6 +26,6 @@ export const adminLogin = form(
 			maxAge: 60 * 60 * 24
 		});
 
-		redirect(303, resolve('admin/dashboard'));
+		redirect(303, resolve('/admin/dashboard'));
 	}
 );

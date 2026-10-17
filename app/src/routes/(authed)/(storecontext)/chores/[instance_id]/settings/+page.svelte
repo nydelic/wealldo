@@ -97,11 +97,10 @@
 			<Card.Content>
 				<form {...updateProjectName}>
 					<Field.Group class="flex flex-row gap-3">
-						<input type="hidden" name="storeId" value={params.instance_id} />
+						<input {...updateProjectName.fields.storeId.as('hidden', params.instance_id)} />
 						<Field.Field class="flex-1">
 							<Input
-								type="text"
-								name="projectName"
+								{...updateProjectName.fields.projectName.as('text')}
 								bind:value={projectNameInput}
 								placeholder="New project name"
 								required
@@ -147,7 +146,7 @@
 
 				<form {...generateInvite} id="invite-form">
 					<Field.Group>
-						<input type="hidden" name="storeId" value={params.instance_id} />
+						<input {...generateInvite.fields.storeId.as('hidden', params.instance_id)} />
 						<Field.Field>
 							{#if data.inviteToken}
 								<Button

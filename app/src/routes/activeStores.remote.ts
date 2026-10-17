@@ -9,7 +9,7 @@ export const getActiveStores = query(z.object({}).optional(), async () => {
 	const isLoggedIn = await validateCookieToken(cookies);
 
 	if (!isLoggedIn) {
-		error(401, { message: 'not-authenticated' });
+		error(401, 'not-authenticated');
 	}
 
 	try {
@@ -28,6 +28,6 @@ export const getActiveStores = query(z.object({}).optional(), async () => {
 		return activeStores;
 	} catch (err) {
 		console.error(err);
-		error(400, { message: 'failed to fetch active stores' });
+		error(400, 'failed to fetch active stores');
 	}
 });

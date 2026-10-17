@@ -11,7 +11,7 @@ export const getSessions = query(async () => {
 	const isLoggedIn = await validateCookieToken(cookies);
 
 	if (!isLoggedIn) {
-		error(401, { message: 'not-authenticated' });
+		error(401, 'not-authenticated');
 	}
 
 	const refreshToken = cookies.get(REFRESH_COOKIE_NAME);
@@ -44,7 +44,7 @@ export const revokeSession = form(
 		const isLoggedIn = await validateCookieToken(cookies);
 
 		if (!isLoggedIn) {
-			error(401, { message: 'not-authenticated' });
+			error(401, 'not-authenticated');
 		}
 
 		await db

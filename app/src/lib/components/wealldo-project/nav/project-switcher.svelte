@@ -132,7 +132,7 @@
 					<KeyRound class="size-4 mr-2" /> Join via Invite
 				</DropdownMenu.Item>
 				<DropdownMenu.Separator />
-				<DropdownMenu.Item onSelect={() => goto(resolve('settings'))}
+				<DropdownMenu.Item onSelect={() => goto(resolve('/(authed)/settings'))}
 					><Settings class="size-4 mr-2" />Settings</DropdownMenu.Item
 				>
 			</DropdownMenu.Content>
@@ -149,7 +149,7 @@
 		<form {...createStore}>
 			<Field.Group class="flex flex-col gap-4">
 				<Field.Field>
-					<Input type="text" name="name" placeholder="Project Name" required />
+					<Input {...createStore.fields.name.as('text')} placeholder="Project Name" required />
 				</Field.Field>
 				<Dialog.Footer>
 					<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}

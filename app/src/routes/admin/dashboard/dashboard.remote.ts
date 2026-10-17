@@ -10,16 +10,16 @@ export const getAdminStats = query(async () => {
 	const adminToken = cookies.get('wealldo_admin_token');
 
 	if (!adminToken) {
-		error(401, { message: 'not-authenticated' });
+		error(401, 'not-authenticated');
 	}
 
 	try {
 		const decoded = jwt.verify(adminToken, JWT_SECRET) as { admin?: boolean };
 		if (!decoded.admin) {
-			error(401, { message: 'not-authenticated' });
+			error(401, 'not-authenticated');
 		}
 	} catch {
-		error(401, { message: 'not-authenticated' });
+		error(401, 'not-authenticated');
 	}
 
 	const usersCount = await db
@@ -41,5 +41,5 @@ export const adminLogout = form(async () => {
 	const { cookies } = getRequestEvent();
 
 	cookies.delete('wealldo_admin_token', { path: '/', secure: import.meta.env.DEV ? false : true });
-	redirect(303, resolve('admin/login'));
+	redirect(303, resolve('/admin/login'));
 });

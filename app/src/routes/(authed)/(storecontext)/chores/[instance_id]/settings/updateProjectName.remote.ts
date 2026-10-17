@@ -14,7 +14,7 @@ export const updateProjectName = form(
 		const isLoggedIn = await validateCookieToken(cookies);
 
 		if (!isLoggedIn) {
-			error(401, { message: 'not-authenticated' });
+			error(401, 'not-authenticated');
 		}
 
 		// check if user is actually part of the store
@@ -25,7 +25,7 @@ export const updateProjectName = form(
 			.executeTakeFirst();
 
 		if (!userStore) {
-			error(403, { message: 'forbidden' });
+			error(403, 'forbidden');
 		}
 
 		try {
@@ -40,7 +40,7 @@ export const updateProjectName = form(
 			return { success: true };
 		} catch (err) {
 			console.error('Failed to update project name', err);
-			error(500, { message: 'Failed to update project name' });
+			error(500, 'Failed to update project name');
 		}
 	}
 );

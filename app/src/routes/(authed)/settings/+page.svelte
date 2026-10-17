@@ -140,8 +140,9 @@
 											</div>
 										</div>
 										{#if !session.isCurrent}
-											<form {...revokeSession.for(session.id)} class="shrink-0">
-												<input type="hidden" name="sessionId" value={session.id} />
+											{@const sessionForm = revokeSession.for(session.id)}
+											<form {...sessionForm} class="shrink-0">
+												<input {...sessionForm.fields.sessionId.as('hidden', session.id)} />
 												<Button variant="destructive" size="sm" type="submit">
 													<Trash2 class="w-4 h-4 mr-2" />
 													Revoke

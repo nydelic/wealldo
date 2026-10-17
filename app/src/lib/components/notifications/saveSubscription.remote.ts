@@ -24,12 +24,12 @@ export const unsubscribePushSubscription = command(async () => {
 	const isLoggedIn = await validateCookieToken(cookies);
 
 	if (!isLoggedIn) {
-		error(401, { message: 'unauthorized' });
+		error(401, 'unauthorized');
 	}
 
 	const sessionId = await getSessionIdFromCookies(cookies);
 	if (!sessionId) {
-		error(400, { message: 'no-active-session' });
+		error(400, 'no-active-session');
 	}
 
 	try {
@@ -37,7 +37,7 @@ export const unsubscribePushSubscription = command(async () => {
 		return { success: true };
 	} catch (e) {
 		console.error('Failed to clear push subscription for session:', e);
-		error(500, { message: 'failed-to-clear-subscription' });
+		error(500, 'failed-to-clear-subscription');
 	}
 });
 
@@ -52,12 +52,12 @@ export const savePushSubscription = command(
 		const isLoggedIn = await validateCookieToken(cookies);
 
 		if (!isLoggedIn) {
-			error(401, { message: 'unauthorized' });
+			error(401, 'unauthorized');
 		}
 
 		const sessionId = await getSessionIdFromCookies(cookies);
 		if (!sessionId) {
-			error(400, { message: 'no-active-session' });
+			error(400, 'no-active-session');
 		}
 
 		const subscriptionString = JSON.stringify({
@@ -85,7 +85,7 @@ export const savePushSubscription = command(
 			return { success: true };
 		} catch (e) {
 			console.error('Failed to save push subscription via form remote action:', e);
-			error(500, { message: 'failed-to-save-subscription' });
+			error(500, 'failed-to-save-subscription');
 		}
 	}
 );

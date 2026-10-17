@@ -16,7 +16,7 @@ export const createStore = form(
 		const isLoggedIn = await validateCookieToken(cookies);
 
 		if (!isLoggedIn) {
-			error(401, { message: 'not-authenticated' });
+			error(401, 'not-authenticated');
 		}
 
 		const initialData = generateStore([{ userId: isLoggedIn.id }]);

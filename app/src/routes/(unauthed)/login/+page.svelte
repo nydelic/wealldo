@@ -36,9 +36,9 @@
 			<Card.Description>Enter your credentials to access your chores.</Card.Description>
 		</Card.Header>
 		<form {...login}>
-			<input type="hidden" name="pushEndpoint" value={pushEndpoint} />
-			<input type="hidden" name="pushP256dh" value={pushP256dh} />
-			<input type="hidden" name="pushAuth" value={pushAuth} />
+			<input {...login.fields.pushEndpoint.as('hidden', pushEndpoint)} />
+			<input {...login.fields.pushP256dh.as('hidden', pushP256dh)} />
+			<input {...login.fields.pushAuth.as('hidden', pushAuth)} />
 			<Field.Group>
 				<Card.Content class="space-y-4">
 					<Field.Field>
@@ -57,7 +57,7 @@
 						<div class="flex items-center">
 							<Field.Label for="password">Password</Field.Label>
 							<a
-								href={resolve('reset-password')}
+								href={resolve('/(unauthed)/reset-password')}
 								class="text-primary ml-auto underline-offset-4 hover:underline"
 							>
 								Forgot your password?
@@ -81,7 +81,7 @@
 					<div class="text-sm text-muted-foreground text-center">
 						Don't have an account? <a
 							class="text-primary underline-offset-4 hover:underline"
-							href={resolve('register')}>Register</a
+							href={resolve('/(unauthed)/register')}>Register</a
 						>
 					</div>
 

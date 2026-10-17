@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { useNotifications } from '#lib/components/notifications/notification.svelte.js';
 	import { PUBLIC_VAPID_KEY } from '$app/env/public';
 	import { savePushSubscription, unsubscribePushSubscription } from './saveSubscription.remote';
@@ -32,7 +32,7 @@
 				const auth = raw.keys?.auth || '';
 				const res = await savePushSubscription({ endpoint, p256dh: key, auth });
 				if (res.success) {
-					await invalidateAll(); // Refresh data to update hasPushEnabledForSession
+					await refreshAll(); // Refresh data to update hasPushEnabledForSession
 				} else {
 					alert('Failed to save push subscription to the server.');
 				}
@@ -101,7 +101,7 @@
 						if (!res.success) {
 							alert('Failed to disable notifications.');
 						} else {
-							await invalidateAll(); // Refresh data
+							await refreshAll(); // Refresh data
 						}
 					} catch (err) {
 						console.error('Failed to clear push subscriptions:', err);

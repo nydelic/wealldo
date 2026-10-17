@@ -100,7 +100,7 @@
 				<Button
 					variant="outline"
 					class="w-full max-w-37.5 text-muted-foreground"
-					onclick={() => goto(resolve('settings'))}
+					onclick={() => goto(resolve('/(authed)/settings'))}
 					><Settings class="w-4 h-4 mr-2" />Settings</Button
 				>
 			</div>
@@ -115,7 +115,7 @@
 				<form {...createStore}>
 					<Field.Group class="flex flex-col gap-4">
 						<Field.Field>
-							<Input type="text" name="name" placeholder="Project Name" required />
+							<Input {...createStore.fields.name.as('text')} placeholder="Project Name" required />
 						</Field.Field>
 						<Dialog.Footer>
 							<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}
