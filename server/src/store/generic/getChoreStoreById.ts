@@ -60,6 +60,17 @@ async function migrateWealldoProjectStore(
 		changed = true;
 	}
 
+	if (state.version === 3) {
+		console.log(`Migrating wealldo-project store "${id}" to version 4`);
+		for (const event of state.history || []) {
+			if (event.kind === 'completion' && event.dueAt === undefined) {
+				event.dueAt = null;
+			}
+		}
+		state.version = 4;
+		changed = true;
+	}
+
 	if (changed) {
 		// Write migrated data back to db
 		await db

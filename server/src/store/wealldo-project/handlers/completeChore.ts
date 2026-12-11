@@ -7,6 +7,7 @@ import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { sendNotification } from '$server/notifications/sendNotification';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
+import { getNextDueDate } from '$shared/store/wealldo-project/aggregators/getNextDueDate';
 import { syncChoreReminders } from '../sideEffects/syncChoreReminders';
 
 export const completeChore = createCommandHandler<
@@ -27,7 +28,8 @@ export const completeChore = createCommandHandler<
 		playerId: userPlayerId as string,
 		pointsAwarded: chore.points,
 		completedAt: Date.now(),
-		assigneeId: chore.kind === 'scheduled' ? chore.assignee : null
+		assigneeId: chore.kind === 'scheduled' ? chore.assignee : null,
+		dueAt: getNextDueDate(chore)
 	};
 
 	mut(mutCompleteChore, { completion });
