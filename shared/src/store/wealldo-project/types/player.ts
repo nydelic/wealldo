@@ -1,10 +1,12 @@
 /**
  * Manual baseline override for a player's completed overdue stats.
- * Completions at or after `fromHistoryIndex` continue accumulating on top of this baseline.
+ * Completions after `fromHistoryEventId` continue accumulating on top of this baseline.
  */
 export interface OverdueStatsOverride {
-	/** History array index from which subsequent completion events accumulate. */
-	fromHistoryIndex: number;
+	/** History event id pushed alongside this override; subsequent completions accumulate on top. */
+	fromHistoryEventId?: string;
+	/** @deprecated Legacy history array index fallback if `fromHistoryEventId` is absent. */
+	fromHistoryIndex?: number;
 	/** Baseline total overdue days for completed chores. */
 	totalOverdueDays: number;
 	/** Baseline count of tracked scheduled chores completed. */

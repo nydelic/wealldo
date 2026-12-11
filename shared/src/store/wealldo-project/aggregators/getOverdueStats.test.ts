@@ -333,28 +333,28 @@ describe('getPlayerOverdueStats', () => {
 		});
 	});
 
-	it('applies per-player overdueStatsOverride and accumulates subsequent completions on top', () => {
+	it('applies per-player overdueStatsOverride anchored by event id and accumulates subsequent completions', () => {
 		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
 		const state = createState({
 			playerOverrides: {
 				'player-1': {
-					fromHistoryIndex: 1,
+					fromHistoryEventId: 'stats-update-1',
 					totalOverdueDays: 1,
 					totalChores: 3,
 					lateCount: 1
 				}
 			},
 			history: [
-				// index 0: before override, replaced by override
+				// before override, replaced by override
 				makeCompletion('mistake-late', 'player-1', 'player-1', due, due + 9 * DAY_MS),
-				// index 1: stats-update pushed at override time
+				// anchor event pushed at override time
 				{
 					id: 'stats-update-1',
 					kind: 'stats-update',
 					playerId: 'player-1',
 					timestamp: due + 10 * DAY_MS
 				},
-				// index 2: new completion after override (2d late)
+				// new completion after override (2d late)
 				makeCompletion('after-edit', 'player-1', 'player-1', due + 11 * DAY_MS, due + 13 * DAY_MS)
 			]
 		});
@@ -373,18 +373,55 @@ describe('getPlayerOverdueStats', () => {
 		});
 	});
 
+	it('continues accumulating after pruned anchor event when no later reset exists', () => {
+		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
+		const state = createState({
+			playerOverrides: {
+				'player-1': {
+					fromHistoryEventId: 'pruned-stats-update-id',
+					totalOverdueDays: 2,
+					totalChores: 2,
+					lateCount: 1
+				}
+			},
+			history: [
+				// Only post-override completions remain after history pruning
+				makeCompletion('after-prune', 'player-1', 'player-1', due, due + 4 * DAY_MS)
+			]
+		});
+
+		const stats = getPlayerOverdueStats(state, now);
+		// Baseline (2d, 2 chores, 1 late) + surviving completion (4d, 1 chore, 1 late) = 6 / 3 = 2
+		expect(stats['player-1']).toEqual({
+			meanOverdueDays: 2,
+			totalOverdueDays: 6,
+			totalChores: 3,
+			lateCount: 2,
+			openOverdueCount: 0,
+			completedOverdueDays: 6,
+			completedChores: 3,
+			completedLateCount: 2
+		});
+	});
+
 	it('ignores stale overdueStatsOverride from before a later reset event', () => {
 		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
 		const state = createState({
 			playerOverrides: {
 				'player-1': {
-					fromHistoryIndex: 0,
+					fromHistoryEventId: 'stats-update-old',
 					totalOverdueDays: 5,
 					totalChores: 2,
 					lateCount: 1
 				}
 			},
 			history: [
+				{
+					id: 'stats-update-old',
+					kind: 'stats-update',
+					playerId: 'player-1',
+					timestamp: due + 1 * DAY_MS
+				},
 				{
 					id: 'overdue-reset-1',
 					kind: 'overdue-stats-reset',
@@ -397,6 +434,29 @@ describe('getPlayerOverdueStats', () => {
 		const stats = getPlayerOverdueStats(state, now);
 		expect(stats['player-1'].meanOverdueDays).toBeNull();
 		expect(stats['player-1'].totalChores).toBe(0);
+	});
+
+	it('supports legacy fromHistoryIndex fallback on overdueStatsOverride', () => {
+		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
+		const state = createState({
+			playerOverrides: {
+				'player-1': {
+					fromHistoryIndex: 1,
+					totalOverdueDays: 0,
+					totalChores: 2,
+					lateCount: 0
+				}
+			},
+			history: [
+				makeCompletion('before-legacy', 'player-1', 'player-1', due, due + 5 * DAY_MS),
+				makeCompletion('after-legacy', 'player-1', 'player-1', due + 6 * DAY_MS, due + 9 * DAY_MS)
+			]
+		});
+
+		const stats = getPlayerOverdueStats(state, now);
+		expect(stats['player-1'].totalOverdueDays).toBe(3);
+		expect(stats['player-1'].totalChores).toBe(3);
+		expect(stats['player-1'].meanOverdueDays).toBe(1);
 	});
 
 	it('does not count completed one-off chores as open overdue', () => {

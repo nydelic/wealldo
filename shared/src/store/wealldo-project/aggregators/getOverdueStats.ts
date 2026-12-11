@@ -72,11 +72,36 @@ export function getPlayerOverdueStats(
 
 	for (const [playerId, player] of Object.entries(storeState.player)) {
 		const override = player.overdueStatsOverride;
-		const useOverride = override !== undefined && override.fromHistoryIndex > lastResetIdx;
+		let useOverride = false;
+		let startIdx = lastResetIdx + 1;
 
-		const baseOverdueDays = useOverride ? override.totalOverdueDays : 0;
-		const baseChores = useOverride ? override.totalChores : 0;
-		const baseLate = useOverride ? override.lateCount : 0;
+		if (override !== undefined) {
+			if (override.fromHistoryEventId !== undefined) {
+				const anchorIdx = storeState.history.findIndex(
+					(event) => event.id === override.fromHistoryEventId
+				);
+				if (anchorIdx >= 0) {
+					if (anchorIdx > lastResetIdx) {
+						useOverride = true;
+						startIdx = anchorIdx + 1;
+					}
+				} else if (lastResetIdx === -1) {
+					// Anchor event was pruned from the front of history and no later reset exists.
+					useOverride = true;
+					startIdx = 0;
+				}
+			} else if (
+				override.fromHistoryIndex !== undefined &&
+				override.fromHistoryIndex > lastResetIdx
+			) {
+				useOverride = true;
+				startIdx = override.fromHistoryIndex;
+			}
+		}
+
+		const baseOverdueDays = useOverride && override ? override.totalOverdueDays : 0;
+		const baseChores = useOverride && override ? override.totalChores : 0;
+		const baseLate = useOverride && override ? override.lateCount : 0;
 
 		result[playerId] = {
 			meanOverdueDays: null,
@@ -89,7 +114,7 @@ export function getPlayerOverdueStats(
 			completedLateCount: baseLate
 		};
 
-		playerStartIdx[playerId] = useOverride ? override.fromHistoryIndex : lastResetIdx + 1;
+		playerStartIdx[playerId] = startIdx;
 	}
 
 	const scanStartIdx = Math.max(0, lastResetIdx + 1);
