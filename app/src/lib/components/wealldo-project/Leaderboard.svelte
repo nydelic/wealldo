@@ -59,6 +59,7 @@
 	}
 
 	let confirmReset = $state(false);
+	let confirmResetOverdue = $state(false);
 	let confirmRedistribute = $state(false);
 	let showEditStats = $state(false);
 
@@ -68,6 +69,14 @@
 			data: {}
 		});
 		confirmReset = false;
+	}
+
+	function resetOverdueStats() {
+		emitChoreMove(storeCtx, {
+			id: 'reset-overdue-stats',
+			data: {}
+		});
+		confirmResetOverdue = false;
 	}
 
 	function redistributeChores() {
@@ -93,6 +102,25 @@
 			<AlertDialog.Action
 				class="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
 				onclick={resetScores}>Reset Scores</AlertDialog.Action
+			>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<AlertDialog.Root open={confirmResetOverdue} onOpenChange={(o) => (confirmResetOverdue = o)}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Reset overdue stats?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Are you sure you want to reset completed overdue stats to 0 for everyone? Points and chore
+				completion counts will stay untouched.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel onclick={() => (confirmResetOverdue = false)}>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action
+				class="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+				onclick={resetOverdueStats}>Reset Overdue Stats</AlertDialog.Action
 			>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
@@ -139,6 +167,13 @@
 					Redistribute Chores
 				</DropdownMenu.Item>
 				<DropdownMenu.Separator />
+				<DropdownMenu.Item
+					onclick={() => (confirmResetOverdue = true)}
+					class="text-destructive focus:text-destructive"
+				>
+					<RefreshCw class="w-4 h-4 mr-2" />
+					Reset Overdue Stats
+				</DropdownMenu.Item>
 				<DropdownMenu.Item
 					onclick={() => (confirmReset = true)}
 					class="text-destructive focus:text-destructive"
