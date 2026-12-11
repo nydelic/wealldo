@@ -6,7 +6,7 @@ export const OVERDUE_GRACE_DAYS = 1;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Per-player overdue timeliness stats for the current score cycle. */
+/** Per-player overdue timeliness stats for the current cycle. */
 export interface PlayerOverdueStats {
 	/** Mean overdue days across tracked scheduled chores and live overdue chores, or `null` if none. */
 	meanOverdueDays: number | null;
@@ -18,6 +18,12 @@ export interface PlayerOverdueStats {
 	lateCount: number;
 	/** Number of currently open scheduled chores assigned to the player that are past grace. */
 	openOverdueCount: number;
+	/** Completed overdue days excluding live open overdue chores (used for manual stat editing). */
+	completedOverdueDays: number;
+	/** Completed tracked scheduled chore count excluding live open overdue chores. */
+	completedChores: number;
+	/** Completed late chore count excluding live open overdue chores. */
+	completedLateCount: number;
 }
 
 /**
@@ -43,55 +49,69 @@ export function getOverdueDays(
 }
 
 /**
- * Compute mean overdue days and counts per player for the current score cycle
- * (completions after the most recent `'scores-reset'` event plus live currently-overdue chores).
+ * Compute mean overdue days and counts per player for the current cycle
+ * (completions after the most recent `'scores-reset'` or `'overdue-stats-reset'` event,
+ * respecting any per-player manual `overdueStatsOverride`, plus live currently-overdue chores).
  */
 export function getPlayerOverdueStats(
 	storeState: StoreState,
 	now: number,
 	graceDays: number = OVERDUE_GRACE_DAYS
 ): Record<string, PlayerOverdueStats> {
-	const result: Record<string, PlayerOverdueStats> = {};
-	for (const playerId of Object.keys(storeState.player)) {
-		result[playerId] = {
-			meanOverdueDays: null,
-			totalOverdueDays: 0,
-			totalChores: 0,
-			lateCount: 0,
-			openOverdueCount: 0
-		};
-	}
-
 	let lastResetIdx = -1;
 	for (let i = storeState.history.length - 1; i >= 0; i--) {
-		if (storeState.history[i].kind === 'scores-reset') {
+		const kind = storeState.history[i].kind;
+		if (kind === 'scores-reset' || kind === 'overdue-stats-reset') {
 			lastResetIdx = i;
 			break;
 		}
 	}
 
-	const cycleEvents =
-		lastResetIdx >= 0 ? storeState.history.slice(lastResetIdx + 1) : storeState.history;
+	const result: Record<string, PlayerOverdueStats> = {};
+	const playerStartIdx: Record<string, number> = {};
 
-	for (const event of cycleEvents) {
+	for (const [playerId, player] of Object.entries(storeState.player)) {
+		const override = player.overdueStatsOverride;
+		const useOverride = override !== undefined && override.fromHistoryIndex > lastResetIdx;
+
+		const baseOverdueDays = useOverride ? override.totalOverdueDays : 0;
+		const baseChores = useOverride ? override.totalChores : 0;
+		const baseLate = useOverride ? override.lateCount : 0;
+
+		result[playerId] = {
+			meanOverdueDays: null,
+			totalOverdueDays: baseOverdueDays,
+			totalChores: baseChores,
+			lateCount: baseLate,
+			openOverdueCount: 0,
+			completedOverdueDays: baseOverdueDays,
+			completedChores: baseChores,
+			completedLateCount: baseLate
+		};
+
+		playerStartIdx[playerId] = useOverride ? override.fromHistoryIndex : lastResetIdx + 1;
+	}
+
+	const scanStartIdx = Math.max(0, lastResetIdx + 1);
+	for (let idx = scanStartIdx; idx < storeState.history.length; idx++) {
+		const event = storeState.history[idx];
 		if (event.kind !== 'completion') continue;
 		if (event.dueAt === null || event.assigneeId === null) continue;
 
 		const stats = result[event.assigneeId];
-		if (!stats) continue;
+		if (!stats || idx < playerStartIdx[event.assigneeId]) continue;
 
 		const overdueDays = getOverdueDays(event.dueAt, event.completedAt, graceDays);
 
-		if (event.playerId === event.assigneeId) {
+		if (event.playerId === event.assigneeId || overdueDays > 0) {
+			stats.completedChores += 1;
+			stats.completedOverdueDays += overdueDays;
 			stats.totalChores += 1;
 			stats.totalOverdueDays += overdueDays;
 			if (overdueDays > 0) {
+				stats.completedLateCount += 1;
 				stats.lateCount += 1;
 			}
-		} else if (overdueDays > 0) {
-			stats.totalChores += 1;
-			stats.totalOverdueDays += overdueDays;
-			stats.lateCount += 1;
 		}
 	}
 

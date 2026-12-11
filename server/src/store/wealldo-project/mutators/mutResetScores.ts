@@ -13,6 +13,7 @@ export const mutResetScores = createMutator<
 >(({ stateDraft }, { resetBy }) => {
 	for (const playerId in stateDraft.player) {
 		stateDraft.player[playerId].points = 0;
+		delete stateDraft.player[playerId].overdueStatsOverride;
 	}
 	for (const choreId in stateDraft.choreDefinitions) {
 		stateDraft.choreDefinitions[choreId].completionsByAssignee = {};

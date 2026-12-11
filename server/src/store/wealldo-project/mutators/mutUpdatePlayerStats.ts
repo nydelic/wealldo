@@ -25,6 +25,22 @@ export const mutUpdatePlayerStats = createMutator<WealldoStores, 'wealldo-projec
 			}
 		}
 
+		if (patch.overdueStats) {
+			const totalOverdueDays = Math.max(0, Math.round(patch.overdueStats.totalOverdueDays));
+			const totalChores = Math.max(0, Math.round(patch.overdueStats.totalChores));
+			const lateCount = Math.max(
+				0,
+				Math.min(totalChores, Math.round(patch.overdueStats.lateCount))
+			);
+			player.overdueStatsOverride = {
+				fromHistoryIndex: stateDraft.history.length,
+				totalOverdueDays,
+				totalChores,
+				lateCount
+			};
+			changed = true;
+		}
+
 		if (changed) {
 			stateDraft.history.push({
 				id: uuid(),
