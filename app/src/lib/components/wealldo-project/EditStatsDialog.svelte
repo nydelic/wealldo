@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -44,9 +45,27 @@
 	let edits = $state<EditsType>({});
 	let initialEdits = $state<EditsType>({});
 
-	// Initialize edits when dialog opens
+	function toNonNegativeInt(value: unknown): number {
+		const num = typeof value === 'number' ? value : Number(value);
+		if (!Number.isFinite(num)) return 0;
+		return Math.max(0, Math.round(num));
+	}
+
+	function sanitizeOverdueEdit(edit: OverdueEdit): OverdueEdit {
+		const totalChores = toNonNegativeInt(edit.totalChores);
+		const totalOverdueDays = totalChores === 0 ? 0 : toNonNegativeInt(edit.totalOverdueDays);
+		const lateCount =
+			totalOverdueDays === 0
+				? 0
+				: Math.max(1, Math.min(totalChores, toNonNegativeInt(edit.lateCount)));
+		return { totalOverdueDays, totalChores, lateCount };
+	}
+
+	// Initialize edits only when dialog opens (untracked so live sync updates do not wipe edits)
 	$effect(() => {
-		if (open) {
+		if (!open) return;
+
+		untrack(() => {
 			const overdueByPlayer = getPlayerOverdueStats(storeData, Date.now());
 			const newEdits: EditsType = {};
 			const snapshot: EditsType = {};
@@ -77,12 +96,13 @@
 			if (players.length > 0 && (!selectedPlayerId || !newEdits[selectedPlayerId])) {
 				selectedPlayerId = players[0].playerId;
 			}
-		}
+		});
 	});
 
 	function formatPreviewMean(edit: OverdueEdit): string {
-		if (edit.totalChores <= 0) return 'No completed chores tracked';
-		const mean = Math.max(0, edit.totalOverdueDays) / edit.totalChores;
+		const sanitized = sanitizeOverdueEdit(edit);
+		if (sanitized.totalChores <= 0) return 'No completed chores tracked';
+		const mean = sanitized.totalOverdueDays / sanitized.totalChores;
 		if (mean === 0) return 'Completed avg: On time';
 		if (mean < 0.1) return 'Completed avg: <0.1d late';
 		const rounded = Math.round(mean * 10) / 10;
@@ -112,15 +132,17 @@
 
 			let hasChanges = false;
 
-			if (edit.points !== orig.points) {
-				patch.points = edit.points;
+			const sanitizedPoints = toNonNegativeInt(edit.points);
+			if (sanitizedPoints !== orig.points) {
+				patch.points = sanitizedPoints;
 				hasChanges = true;
 			}
 
 			const changedCompletions: Record<string, number> = {};
 			for (const [choreId, count] of Object.entries(edit.choreCompletions)) {
-				if (count !== orig.choreCompletions[choreId]) {
-					changedCompletions[choreId] = count;
+				const sanitizedCount = toNonNegativeInt(count);
+				if (sanitizedCount !== orig.choreCompletions[choreId]) {
+					changedCompletions[choreId] = sanitizedCount;
 				}
 			}
 			if (Object.keys(changedCompletions).length > 0) {
@@ -128,12 +150,13 @@
 				hasChanges = true;
 			}
 
+			const sanitizedOverdue = sanitizeOverdueEdit(edit.overdueStats);
 			if (
-				edit.overdueStats.totalOverdueDays !== orig.overdueStats.totalOverdueDays ||
-				edit.overdueStats.totalChores !== orig.overdueStats.totalChores ||
-				edit.overdueStats.lateCount !== orig.overdueStats.lateCount
+				sanitizedOverdue.totalOverdueDays !== orig.overdueStats.totalOverdueDays ||
+				sanitizedOverdue.totalChores !== orig.overdueStats.totalChores ||
+				sanitizedOverdue.lateCount !== orig.overdueStats.lateCount
 			) {
-				patch.overdueStats = { ...edit.overdueStats };
+				patch.overdueStats = sanitizedOverdue;
 				hasChanges = true;
 			}
 
