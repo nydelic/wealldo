@@ -250,6 +250,11 @@
 			</Card.Content>
 		</Card.Root>
 	{/each}
+	{#if entries.length > 0}
+		<p class="text-xs text-muted-foreground text-center pt-1">
+			Overdue average ignores 1 day late and includes currently overdue chores.
+		</p>
+	{/if}
 </div>
 
 <EditStatsDialog bind:open={showEditStats} />
