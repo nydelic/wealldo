@@ -43,7 +43,7 @@
 				initialMeta: { userId },
 				storeCtx,
 				retryCount: 20,
-				serverOrigin: PUBLIC_NUFS_SOCKET_URL,
+				serverOrigin: PUBLIC_NUFS_SOCKET_URL || window.location.origin.replace(/^http/, 'ws'),
 				buildConnectionQuery: async () => {
 					// cache busting query param to ensure we get a fresh token each time we connect
 					const { token } = await getShortLivedToken(new Date().getTime());

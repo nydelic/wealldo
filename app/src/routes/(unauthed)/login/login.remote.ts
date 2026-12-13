@@ -17,7 +17,7 @@ export const login = form(
 		pushAuth: z.string().optional()
 	}),
 	async ({ usernameEmail, password, pushEndpoint, pushP256dh, pushAuth }, issue) => {
-		const { request, cookies } = getRequestEvent();
+		const { request, cookies, url } = getRequestEvent();
 		const isEmail = validator.isEmail(usernameEmail);
 
 		let foundUser;
@@ -51,7 +51,7 @@ export const login = form(
 			username: foundUser.username,
 			email: foundUser.email
 		});
-		setAuthCookies(cookies, token, refreshToken);
+		setAuthCookies(cookies, token, refreshToken, url.protocol === 'https:');
 
 		if (pushEndpoint && pushP256dh && pushAuth) {
 			const subscriptionString = JSON.stringify({

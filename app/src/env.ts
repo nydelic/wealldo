@@ -1,13 +1,28 @@
+import { building } from '$app/env';
 import { defineEnvVars } from '@sveltejs/kit/env';
 
+function requiredAtRuntime(name: string) {
+	return (input: string | undefined): string => {
+		if (input && input.length > 0) return input;
+		if (building) return '';
+		throw new Error(`${name} is required`);
+	};
+}
+
 export const variables = defineEnvVars({
-	JWT_SECRET: { static: true },
+	JWT_SECRET: { schema: requiredAtRuntime('JWT_SECRET') },
 	ADMIN_PASSWORD: { schema: (input) => input ?? '' },
-	PUBLIC_VAPID_KEY: { public: true, static: true },
-	SMTP_HOST: { static: true },
-	SMTP_PORT: { static: true },
-	SMTP_USER: { static: true },
-	SMTP_PASS: { static: true },
-	DATABASE_URL: { static: true },
-	PUBLIC_NUFS_SOCKET_URL: { public: true, static: true }
+	PUBLIC_VAPID_KEY: {
+		public: true,
+		schema: (input) => (input && input.length > 0 ? input : 'disabled')
+	},
+	SMTP_HOST: { schema: (input) => input ?? '' },
+	SMTP_PORT: { schema: (input) => input ?? '' },
+	SMTP_USER: { schema: (input) => input ?? '' },
+	SMTP_PASS: { schema: (input) => input ?? '' },
+	DATABASE_URL: { schema: requiredAtRuntime('DATABASE_URL') },
+	PUBLIC_NUFS_SOCKET_URL: {
+		public: true,
+		schema: (input) => input ?? ''
+	}
 });

@@ -1,0 +1,40 @@
+services:
+  wealldo:
+    image: ghcr.io/nydelic/wealldo:${WEALLDO_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wealldo}:${POSTGRES_PASSWORD:-wealldo}@db:5432/${POSTGRES_DB:-wealldo}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment or .env file}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ORIGIN: ${ORIGIN:-}
+      PUBLIC_NUFS_SOCKET_URL: ${PUBLIC_NUFS_SOCKET_URL:-}
+      PUBLIC_VAPID_KEY: ${PUBLIC_VAPID_KEY:-disabled}
+      VAPID_CONTACT_EMAIL: ${VAPID_CONTACT_EMAIL:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    volumes:
+      - wealldo-db-data:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wealldo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wealldo}
+      POSTGRES_DB: ${POSTGRES_DB:-wealldo}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wealldo} -d ${POSTGRES_DB:-wealldo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  wealldo-db-data:

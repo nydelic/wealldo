@@ -126,7 +126,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 				if (newTokens) {
 					// Ensure all concurrent requests get the updated cookies
-					setAuthCookies(cookies, newTokens.token, newTokens.refreshToken);
+					setAuthCookies(
+						cookies,
+						newTokens.token,
+						newTokens.refreshToken,
+						event.url.protocol === 'https:'
+					);
 				} else {
 					cookies.delete(REFRESH_COOKIE_NAME, { path: REFRESH_COOKIE_PATH });
 					cookies.delete(AUTH_COOKIE_NAME, { path: AUTH_COOKIE_PATH });

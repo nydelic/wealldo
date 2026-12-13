@@ -67,13 +67,18 @@ export async function generateAndPersistNewTokens(
 	return { sessionId: newSession.id, token, refreshToken };
 }
 
-export function setAuthCookies(cookies: Cookies, token: string, refreshToken: string) {
+export function setAuthCookies(
+	cookies: Cookies,
+	token: string,
+	refreshToken: string,
+	secure = !import.meta.env.DEV
+) {
 	cookies.set(AUTH_COOKIE_NAME, token, {
 		httpOnly: true,
 		path: AUTH_COOKIE_PATH,
 		sameSite: 'strict',
 		maxAge: AUTH_COOKIE_AGE_SECONDS,
-		secure: import.meta.env.DEV ? false : true // otherwise safari wont work in dev
+		secure
 	});
 
 	cookies.set(REFRESH_COOKIE_NAME, refreshToken, {
@@ -81,6 +86,6 @@ export function setAuthCookies(cookies: Cookies, token: string, refreshToken: st
 		path: REFRESH_COOKIE_PATH,
 		sameSite: 'strict',
 		maxAge: REFRESH_COOKIE_AGE_SECONDS,
-		secure: import.meta.env.DEV ? false : true // otherwise safari wont work in dev
+		secure
 	});
 }

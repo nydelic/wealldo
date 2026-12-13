@@ -1,3 +1,9 @@
 import { createDb } from '$shared/database/createDb';
+import { getServerEnv } from '$server/env';
 
-export const db = createDb(import.meta.env.VITE_DATABASE_URL);
+const { databaseUrl } = getServerEnv();
+if (!databaseUrl) {
+	throw new Error('DATABASE_URL or VITE_DATABASE_URL must be defined');
+}
+
+export const db = createDb(databaseUrl);

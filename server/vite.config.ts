@@ -7,6 +7,20 @@ export default defineConfig({
 			$shared: new URL('../shared/src/', import.meta.url).pathname
 		}
 	},
+	ssr: {
+		noExternal: ['zod']
+	},
+	build: {
+		ssr: true,
+		target: 'node24',
+		outDir: 'dist',
+		rolldownOptions: {
+			input: {
+				index: 'src/index.ts',
+				migrate: 'src/migrate.ts'
+			}
+		}
+	},
 	test: {
 		include: ['./src/**/*.{test,spec}.{js,ts}']
 	}

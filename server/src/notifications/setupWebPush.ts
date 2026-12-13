@@ -5,7 +5,7 @@ export function setupWebPush(
 	publicKey: string | undefined,
 	privateKey: string | undefined
 ) {
-	if (!contactEmail || !publicKey || !privateKey) {
+	if (!contactEmail || !publicKey || publicKey === 'disabled' || !privateKey) {
 		console.debug(
 			'One or more VAPID keys are not set, skipping web push registration. Required: contactEmail, publicKey, privateKey'
 		);

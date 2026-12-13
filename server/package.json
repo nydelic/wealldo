@@ -2,6 +2,7 @@
 	"name": "@wealldo/server",
 	"type": "module",
 	"scripts": {
+		"build": "vite build",
 		"start": "pnpm run db:migrate && vite-node src/index.ts",
 		"dev": "pnpx cross-env NODE_ENV=development NUFS_DEBUG=true vite-node --watch src/index.ts",
 		"db:migrate": "kysely migrate:latest --experimental-resolve-tsconfig-paths",
