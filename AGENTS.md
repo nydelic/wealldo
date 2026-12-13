@@ -44,7 +44,7 @@ When working with store components (validators, mutators, handlers, etc.), you *
 
 - **Keep Tests Updated**: Whenever you add new features or make changes to existing code, you MUST update or add the corresponding tests (Unit, E2E, etc.) to reflect those changes.
 - **Run Checks on Completion**: Once your code changes are done, you MUST run the lint, format, and typecheck commands to ensure the codebase remains clean.
-- **No `.env` Files Needed for Checks/Tests**: `pnpm check` and `pnpm test` fall back in-memory to `app/.env.example` defaults when `app/.env` is absent (e.g., fresh clones or git worktrees). Do not create untracked `.env` files just to run checks or unit tests.
+- **No `.env` Files Needed for Checks/Tests**: `pnpm check` works without `.env`, and `pnpm test` automatically loads `app/.env.test` via Vite's test mode (e.g., in fresh clones or git worktrees). Do not create untracked `.env` files just to run checks or unit tests.
 - **Auto-Resolved E2E Dependencies**: `pnpm test:e2e` resolves Postgres and Mailpit in priority order: explicit `process.env` > local `app/.env` > reachable `localhost:5433` / `localhost:1025` (local `docker compose up`) > reachable sibling containers `wealldo-db:5432` / `mailpit:1025` (sandboxes/CI). Do **not** run `docker compose up` if Postgres/Mailpit are already reachable.
 
 ```bash
