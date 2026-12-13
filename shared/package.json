@@ -2,7 +2,8 @@
 	"name": "@wealldo/shared",
 	"type": "module",
 	"scripts": {
-		"test": "vitest",
+		"test": "vitest run",
+		"test:watch": "vitest",
 		"check": "tsc -b",
 		"check:watch": "tsc -b --watch"
 	},

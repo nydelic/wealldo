@@ -1,10 +1,8 @@
 /// <reference types="node" />
-import fs from 'fs';
 import path from 'path';
 import { defineConfig } from '@playwright/test';
 import { fileURLToPath } from 'url';
-import { parseEnv } from 'node:util';
-import { readFileSync } from 'node:fs';
+import { buildChildEnv, readDotEnvFile, resolveE2eEnv, shouldOpenHtmlReport } from './tests/e2eEnv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,17 +14,12 @@ if (isRunningFromVSCode) {
 	);
 }
 
-const envPath = path.join(__dirname, '.env');
-if (fs.existsSync(envPath)) {
-	console.info('Loading environment variables from .env file for Playwright tests...');
-	const envContent = readFileSync(envPath, 'utf-8');
-	const parsed = parseEnv(envContent);
-
-	// Manually merge it into process.env
-	Object.assign(process.env, parsed);
-} else {
-	console.info('No .env file found. Relying on existing environment variables.');
-}
+const dotEnv = readDotEnvFile(path.join(__dirname, '.env'));
+const resolvedEnv = resolveE2eEnv({ baseEnv: process.env, dotEnv });
+console.info(
+	`Resolved E2E environment (db: ${resolvedEnv.detectedDbSource}, mailpit: ${resolvedEnv.detectedMailpitSource}).`
+);
+Object.assign(process.env, resolvedEnv.sharedEnv);
 
 const numWorkers = process.env.PLAYWRIGHT_WORKERS
 	? parseInt(process.env.PLAYWRIGHT_WORKERS, 10)
@@ -48,7 +41,8 @@ export default defineConfig({
 			command: 'pnpm run build && pnpm run preview --port 5173', // start on same port as dev server for both CI and local testing
 			port: 5173,
 			reuseExistingServer: true,
-			stdout: 'pipe'
+			stdout: 'pipe',
+			env: buildChildEnv(process.env, resolvedEnv.appEnv)
 		},
 		{
 			name: 'Server',
@@ -56,7 +50,8 @@ export default defineConfig({
 			port: 3033,
 			cwd: path.join(__dirname, '..', 'server'),
 			reuseExistingServer: true,
-			stdout: 'pipe'
+			stdout: 'pipe',
+			env: buildChildEnv(process.env, resolvedEnv.serverEnv)
 		}
 	],
 	testDir: 'tests',
@@ -80,5 +75,16 @@ export default defineConfig({
 			slowMo: isRunningFromVSCode ? 100 : 0 // slow down for debugging in VSCode
 		}
 	},
-	reporter: [['html', { open: !process.env.CI }]]
+	reporter: [
+		[
+			'html',
+			{
+				open: shouldOpenHtmlReport({
+					env: process.env,
+					isTTY: Boolean(process.stdout.isTTY),
+					platform: process.platform
+				})
+			}
+		]
+	]
 });
