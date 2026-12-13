@@ -195,3 +195,24 @@ export function resolveE2eEnv(options: ResolveE2eEnvOptions): ResolvedE2eEnv {
 		detectedMailpitSource
 	};
 }
+
+export interface HtmlReportOpenOptions {
+	env: Record<string, string | undefined>;
+	isTTY: boolean;
+	platform: NodeJS.Platform;
+}
+
+/**
+ * Determines whether Playwright should open the HTML report server after a run.
+ * Returns `'never'` in CI, non-TTY shells, and headless Linux environments (including agent PTYs).
+ */
+export function shouldOpenHtmlReport(options: HtmlReportOpenOptions): 'never' | 'on-failure' {
+	const { env, isTTY, platform } = options;
+	if (env.CI || !isTTY) {
+		return 'never';
+	}
+	if (platform === 'linux' && !env.DISPLAY && !env.WAYLAND_DISPLAY) {
+		return 'never';
+	}
+	return 'on-failure';
+}

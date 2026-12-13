@@ -2,7 +2,7 @@
 import path from 'path';
 import { defineConfig } from '@playwright/test';
 import { fileURLToPath } from 'url';
-import { buildChildEnv, readDotEnvFile, resolveE2eEnv } from './tests/e2eEnv';
+import { buildChildEnv, readDotEnvFile, resolveE2eEnv, shouldOpenHtmlReport } from './tests/e2eEnv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -75,5 +75,16 @@ export default defineConfig({
 			slowMo: isRunningFromVSCode ? 100 : 0 // slow down for debugging in VSCode
 		}
 	},
-	reporter: [['html', { open: process.env.CI || !process.stdout.isTTY ? 'never' : 'on-failure' }]]
+	reporter: [
+		[
+			'html',
+			{
+				open: shouldOpenHtmlReport({
+					env: process.env,
+					isTTY: Boolean(process.stdout.isTTY),
+					platform: process.platform
+				})
+			}
+		]
+	]
 });

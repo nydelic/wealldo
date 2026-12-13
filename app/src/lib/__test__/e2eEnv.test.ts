@@ -1,6 +1,12 @@
 import net from 'node:net';
 import { describe, expect, it, vi } from 'vitest';
-import { buildChildEnv, probeTcpPort, readDotEnvFile, resolveE2eEnv } from '../../../tests/e2eEnv';
+import {
+	buildChildEnv,
+	probeTcpPort,
+	readDotEnvFile,
+	resolveE2eEnv,
+	shouldOpenHtmlReport
+} from '../../../tests/e2eEnv';
 
 describe('e2eEnv', () => {
 	it('prefers explicit baseEnv (CI) over dotEnv and skips port probing', () => {
@@ -205,5 +211,57 @@ describe('e2eEnv', () => {
 		}
 
 		expect(probeTcpPort('127.0.0.1', address.port, 300)).toBe(false);
+	});
+
+	describe('shouldOpenHtmlReport', () => {
+		it('returns never when CI is set', () => {
+			expect(
+				shouldOpenHtmlReport({
+					env: { CI: 'true', DISPLAY: ':0' },
+					isTTY: true,
+					platform: 'linux'
+				})
+			).toBe('never');
+		});
+
+		it('returns never when stdout is not a TTY', () => {
+			expect(
+				shouldOpenHtmlReport({
+					env: { DISPLAY: ':0' },
+					isTTY: false,
+					platform: 'linux'
+				})
+			).toBe('never');
+		});
+
+		it('returns never on headless Linux without DISPLAY or WAYLAND_DISPLAY', () => {
+			expect(
+				shouldOpenHtmlReport({
+					env: {},
+					isTTY: true,
+					platform: 'linux'
+				})
+			).toBe('never');
+		});
+
+		it('returns on-failure on Linux TTY with DISPLAY', () => {
+			expect(
+				shouldOpenHtmlReport({
+					env: { DISPLAY: ':0' },
+					isTTY: true,
+					platform: 'linux'
+				})
+			).toBe('on-failure');
+		});
+
+		it('returns on-failure on macOS TTY without DISPLAY', () => {
+			expect(
+				shouldOpenHtmlReport({
+					env: {},
+					isTTY: true,
+					platform: 'darwin'
+				})
+			).toBe('on-failure');
+		});
 	});
 });
