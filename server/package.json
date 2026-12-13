@@ -13,7 +13,8 @@
 		"check": "tsc -b",
 		"check:watch": "tsc -b --watch",
 		"debug": "pnpx cross-env DEBUG=* npm run dev",
-		"test": "vitest"
+		"test": "vitest run",
+		"test:watch": "vitest"
 	},
 	"devDependencies": {
 		"@types/jsonwebtoken": "catalog:",
