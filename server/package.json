@@ -20,24 +20,18 @@
 	"dependencies": {
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
-		"@types/web-push": "^3.6.4",
-		"fastq": "^1.20.3",
-		"immer": "^11.1.21",
 		"jsonwebtoken": "catalog:",
 		"kysely": "catalog:",
-		"lodash": "catalog:",
-		"nodemailer": "^10.1.7",
 		"pg": "catalog:",
 		"uuid": "catalog:",
 		"web-push": "^3.6.7",
-		"ws": "^8.22.0"
+		"ws": "^8.23.2"
 	},
 	"devDependencies": {
 		"@types/jsonwebtoken": "catalog:",
-		"@types/lodash": "catalog:",
 		"@types/node": "catalog:",
-		"@types/nodemailer": "^8.0.2",
 		"@types/pg": "catalog:",
+		"@types/web-push": "^3.6.4",
 		"@types/ws": "^8.18.2",
 		"bcryptjs": "catalog:",
 		"kysely-codegen": "^0.20.0",

@@ -6,7 +6,10 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import * as InputOTP from '#lib/components/ui/input-otp/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { Layers, CirclePlus, KeyRound, Settings } from '@lucide/svelte';
+	import Layers from '@lucide/svelte/icons/layers';
+	import CirclePlus from '@lucide/svelte/icons/circle-plus';
+	import KeyRound from '@lucide/svelte/icons/key-round';
+	import Settings from '@lucide/svelte/icons/settings';
 	import { goto } from '$app/navigation';
 	import { getActiveStores } from '../../activeStores.remote';
 	import Redirector from '../../Redirector.svelte';

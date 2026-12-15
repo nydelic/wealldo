@@ -3,7 +3,9 @@
 	import type { Recurrence, RecurrenceKind } from '$shared/store/wealldo-project/types/recurrence';
 	import type { ChoreDefinition } from '$shared/store/wealldo-project/types/chore-definition';
 	import { emitChoreMove } from './chores';
-	import { X, Plus, Save } from '@lucide/svelte';
+	import X from '@lucide/svelte/icons/x';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Save from '@lucide/svelte/icons/save';
 
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';

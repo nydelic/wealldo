@@ -14,7 +14,10 @@
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { emitChoreMove } from './chores';
-	import { Bell, Check, MoreHorizontal, User } from '@lucide/svelte';
+	import Bell from '@lucide/svelte/icons/bell';
+	import Check from '@lucide/svelte/icons/check';
+	import MoreHorizontal from '@lucide/svelte/icons/ellipsis';
+	import User from '@lucide/svelte/icons/user';
 	import { onMount } from 'svelte';
 
 	import * as Card from '#lib/components/ui/card/index.js';

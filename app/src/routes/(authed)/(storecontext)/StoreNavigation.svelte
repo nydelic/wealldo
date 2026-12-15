@@ -8,19 +8,17 @@
 	import { getSubscriptionsCtx } from '#lib/context/subscriptionsContext.js';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
-	import {
-		Trophy,
-		History as HistoryIcon,
-		Settings,
-		SquareCheck,
-		StickyNote,
-		CircleDollarSign,
-		ShoppingCart,
-		ArrowLeftRight,
-		Download
-	} from '@lucide/svelte';
+	import Trophy from '@lucide/svelte/icons/trophy';
+	import HistoryIcon from '@lucide/svelte/icons/rotate-ccw-clock';
+	import Settings from '@lucide/svelte/icons/settings';
+	import SquareCheck from '@lucide/svelte/icons/square-check';
+	import StickyNote from '@lucide/svelte/icons/sticky-note';
+	import CircleDollarSign from '@lucide/svelte/icons/circle-dollar-sign';
+	import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import Download from '@lucide/svelte/icons/download';
 	import { useNotifications } from '#lib/components/notifications/notification.svelte.js';
-	import { BellRing } from '@lucide/svelte';
+	import BellRing from '@lucide/svelte/icons/bell-ring';
 	import Button, { buttonVariants } from '#lib/components/ui/button/button.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { cn } from '#lib/utils.js';

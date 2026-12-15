@@ -2,7 +2,7 @@
 	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { ArrowLeftRight } from '@lucide/svelte';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 
 	const storeCtx = getStoreCtx();
 
