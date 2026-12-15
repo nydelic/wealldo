@@ -4,7 +4,7 @@
 	"description": "",
 	"author": "Josias Ribi <contact@josias.me> (https://josias.me/)",
 	"type": "module",
-	"license": "UNLICENSED",
+	"license": "MIT",
 	"private": true,
 	"main": "index.js",
 	"scripts": {

@@ -4,6 +4,15 @@
 	import { cn } from '#lib/utils.js';
 	import { CheckCircle2, Home, CreditCard, ArrowRight, NotebookPen } from '@lucide/svelte';
 	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
+	import { PUBLIC_LEGAL_ADDRESS, PUBLIC_LEGAL_EMAIL, PUBLIC_LEGAL_ENTITY } from '$app/env/public';
+	import { hasImprintConfig } from '#lib/utils/publicConfig.js';
+
+	const legalEntity = PUBLIC_LEGAL_ENTITY.trim();
+	const showImprint = hasImprintConfig({
+		entity: legalEntity,
+		address: PUBLIC_LEGAL_ADDRESS,
+		email: PUBLIC_LEGAL_EMAIL
+	});
 </script>
 
 <div class="min-h-screen bg-background text-foreground flex flex-col font-sans">
@@ -285,9 +294,12 @@
 				<div>
 					<h3 class="font-semibold mb-4">Legal</h3>
 					<ul class="space-y-3 text-sm text-muted-foreground">
-						<li>
-							<a href={resolve('imprint')} class="hover:text-primary transition-colors">Imprint</a>
-						</li>
+						{#if showImprint}
+							<li>
+								<a href={resolve('imprint')} class="hover:text-primary transition-colors">Imprint</a
+								>
+							</li>
+						{/if}
 						<li>
 							<a href={resolve('privacy-policy')} class="hover:text-primary transition-colors"
 								>Privacy Policy</a
@@ -309,7 +321,11 @@
 			<div
 				class="border-t pt-8 flex flex-col md:flex-row items-center justify-between text-sm text-muted-foreground"
 			>
-				<p>Copyright © Nydelic KlG. All rights reserved.</p>
+				{#if legalEntity}
+					<p>Copyright © {legalEntity}.</p>
+				{:else}
+					<p>Open-source under the MIT License.</p>
+				{/if}
 				<p class="mt-4 md:mt-0 font-medium">Made with ❤️ in Switzerland</p>
 			</div>
 		</div>

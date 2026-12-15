@@ -1,5 +1,6 @@
 import { query, getRequestEvent } from '$app/server';
 import { db } from '#lib/database/db.server.js';
+import { isUserMemberOfStore } from '#lib/server/storeAccess.js';
 import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { error } from '@sveltejs/kit';
 import { z } from 'zod';
@@ -10,6 +11,11 @@ export const getSettings = query(z.object({ storeId: z.string() }), async ({ sto
 
 	if (!isLoggedIn) {
 		error(401, 'not-authenticated');
+	}
+
+	const isMember = await isUserMemberOfStore(db, isLoggedIn.id, storeId);
+	if (!isMember) {
+		error(403, 'forbidden');
 	}
 
 	const store = await db

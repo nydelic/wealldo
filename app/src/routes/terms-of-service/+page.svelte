@@ -1,3 +1,10 @@
+<script lang="ts">
+	import { PUBLIC_LEGAL_ENTITY, PUBLIC_LEGAL_JURISDICTION } from '$app/env/public';
+
+	const legalEntity = PUBLIC_LEGAL_ENTITY.trim();
+	const legalJurisdiction = PUBLIC_LEGAL_JURISDICTION.trim();
+</script>
+
 <svelte:head>
 	<title>Terms of Service | Wealldo</title>
 </svelte:head>
@@ -14,9 +21,9 @@
 
 	<h2 class="text-2xl font-bold mt-8 mb-4">2. Description of Service</h2>
 	<p class="text-muted-foreground mb-4">
-		Wealldo is a service created by Josias Ribi that helps users manage chores, expenses, and
-		related group activities. The service is provided "as is" and "as available", without any
-		warranties of any kind.
+		Wealldo is a service{legalEntity ? ` provided by ${legalEntity}` : ''} that helps users manage chores,
+		expenses, and related group activities. The service is provided "as is" and "as available", without
+		any warranties of any kind.
 	</p>
 
 	<h2 class="text-2xl font-bold mt-8 mb-4">3. User Responsibilities</h2>
@@ -28,9 +35,9 @@
 
 	<h2 class="text-2xl font-bold mt-8 mb-4">4. Limitation of Liability</h2>
 	<p class="text-muted-foreground mb-4">
-		Josias Ribi shall not be liable for any direct, indirect, incidental, special, or consequential
-		damages resulting from the use or inability to use the service, including data loss or service
-		interruptions.
+		{legalEntity || 'The operator of this Wealldo instance'} shall not be liable for any direct, indirect,
+		incidental, special, or consequential damages resulting from the use or inability to use the service,
+		including data loss or service interruptions.
 	</p>
 
 	<h2 class="text-2xl font-bold mt-8 mb-4">5. Modifications to Service</h2>
@@ -39,9 +46,11 @@
 		without notice.
 	</p>
 
-	<h2 class="text-2xl font-bold mt-8 mb-4">6. Governing Law</h2>
-	<p class="text-muted-foreground mb-4">
-		These terms shall be governed and construed in accordance with the laws of Switzerland, without
-		regard to its conflict of law provisions.
-	</p>
+	{#if legalJurisdiction}
+		<h2 class="text-2xl font-bold mt-8 mb-4">6. Governing Law</h2>
+		<p class="text-muted-foreground mb-4">
+			These terms shall be governed and construed in accordance with the laws of {legalJurisdiction},
+			without regard to its conflict of law provisions.
+		</p>
+	{/if}
 </div>
