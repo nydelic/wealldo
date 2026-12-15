@@ -239,9 +239,9 @@
 				{:else}
 					{#each Object.entries(completions).sort((a, b) => b[1] - a[1]) as [playerId, count] (playerId)}
 						<div class="flex items-center justify-between p-3 rounded-md bg-muted/30">
-							<span class="font-medium"
-								>{getPlayerDisplayName(playerId, storeCtx.obfuscatedState())}</span
-							>
+							<span class="font-medium">
+								{getPlayerDisplayName(playerId, storeCtx.obfuscatedState())}
+							</span>
 							<Badge variant="secondary">{count} {count === 1 ? 'time' : 'times'}</Badge>
 						</div>
 					{/each}
@@ -424,9 +424,9 @@
 							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
 						</Badge>
 					{/if}
-					<Badge variant={status === 'overdue' ? 'destructive' : 'secondary'}
-						>{chore.points} pts</Badge
-					>
+					<Badge variant={status === 'overdue' ? 'destructive' : 'secondary'}>
+						{chore.points} pts
+					</Badge>
 				</div>
 			</div>
 			<div class="flex items-center gap-2 shrink-0">
@@ -456,20 +456,26 @@
 						{#if isScheduled}
 							<DropdownMenu.Item
 								data-testid={`reassign-chore-${chore.id}`}
-								onclick={() => (reassignChoreId = chore.id)}>Reassign</DropdownMenu.Item
+								onclick={() => (reassignChoreId = chore.id)}
 							>
+								Reassign
+							</DropdownMenu.Item>
 							<DropdownMenu.Item
 								data-testid={`reschedule-chore-${chore.id}`}
 								onclick={() => {
 									rescheduleChoreId = chore.id;
 									rescheduleDate = new Date().toISOString().split('T')[0];
-								}}>Reschedule</DropdownMenu.Item
+								}}
 							>
+								Reschedule
+							</DropdownMenu.Item>
 						{/if}
 						<DropdownMenu.Item
 							data-testid={`stats-chore-${chore.id}`}
-							onclick={() => (statsChoreId = chore.id)}>View Stats</DropdownMenu.Item
+							onclick={() => (statsChoreId = chore.id)}
 						>
+							View Stats
+						</DropdownMenu.Item>
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>
 			</div>

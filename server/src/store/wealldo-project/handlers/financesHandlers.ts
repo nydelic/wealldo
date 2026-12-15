@@ -53,7 +53,12 @@ export const handleUpdateExpense = createCommandHandler<
 	validateCommand(isPlayerJoined(userPlayerId));
 	validateCommand(isExpenseExists(commandData.expenseId));
 
-	mut(mutUpdateExpense, { expenseId: commandData.expenseId, patch: commandData.patch, playerId: userPlayerId as string, historyEventId: uuid() });
+	mut(mutUpdateExpense, {
+		expenseId: commandData.expenseId,
+		patch: commandData.patch,
+		playerId: userPlayerId as string,
+		historyEventId: uuid()
+	});
 });
 
 export const handleDeleteExpense = createCommandHandler<
@@ -65,7 +70,11 @@ export const handleDeleteExpense = createCommandHandler<
 	validateCommand(isPlayerJoined(userPlayerId));
 	validateCommand(isExpenseExists(commandData.expenseId));
 
-	mut(mutDeleteExpense, { expenseId: commandData.expenseId, playerId: userPlayerId as string, historyEventId: uuid() });
+	mut(mutDeleteExpense, {
+		expenseId: commandData.expenseId,
+		playerId: userPlayerId as string,
+		historyEventId: uuid()
+	});
 });
 
 export const handleAddShoppingItem = createCommandHandler<
@@ -183,7 +192,13 @@ export const handleSettleUp = createCommandHandler<WealldoStores, 'wealldo-proje
 		const transactions = calculateSettlement(state.current);
 		const settlementId = uuid();
 
-		mut(mutSettleUp, { settlementId, transactions, date: Date.now(), playerId: userPlayerId as string, historyEventId: uuid() });
+		mut(mutSettleUp, {
+			settlementId,
+			transactions,
+			date: Date.now(),
+			playerId: userPlayerId as string,
+			historyEventId: uuid()
+		});
 
 		return { transactions };
 	}

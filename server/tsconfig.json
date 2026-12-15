@@ -1,18 +1,10 @@
 {
 	"compilerOptions": {
 		"paths": {
-			"$shared": [
-				"../shared/src"
-			],
-			"$shared/*": [
-				"../shared/src/*"
-			],
-			"$server": [
-				"./src"
-			],
-			"$server/*": [
-				"./src/*"
-			]
+			"$shared": ["../shared/src"],
+			"$shared/*": ["../shared/src/*"],
+			"$server": ["./src"],
+			"$server/*": ["./src/*"]
 		},
 		"allowJs": true,
 		"checkJs": true,
@@ -21,31 +13,18 @@
 		"skipLibCheck": true,
 		"sourceMap": true,
 		"strict": true,
-		"lib": [
-			"esnext",
-			"DOM",
-			"DOM.Iterable"
-		],
+		"lib": ["esnext", "DOM", "DOM.Iterable"],
 		"moduleResolution": "bundler",
 		"module": "esnext",
 		"esModuleInterop": true,
 		"verbatimModuleSyntax": true,
-		"target": "es6",
+		"target": "es2022",
 		"outDir": "./dist",
 		"noImplicitAny": true,
-		"types": [
-			"node",
-			"vite/client"
-		]
+		"types": ["node", "vite/client"]
 	},
-	"include": [
-		"./src/**/*.ts",
-		"./.config/**/*.ts"
-	],
-	"exclude": [
-		"../node_modules/**",
-		"./node_modules/**"
-	],
+	"include": ["./src/**/*.ts", "./.config/**/*.ts"],
+	"exclude": ["../node_modules/**", "./node_modules/**"],
 	"references": [
 		{
 			"path": "../shared"

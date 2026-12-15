@@ -68,7 +68,7 @@
 			fill="#000000"
 		/>
 	</svg>
-	<span style="font-family: 'Cookie', cursive; font-size: 24px; line-height: 1; padding-top: 2px;"
-		>Buy me a coffee</span
-	>
+	<span style="font-family: 'Cookie', cursive; font-size: 24px; line-height: 1; padding-top: 2px;">
+		Buy me a coffee
+	</span>
 </a>

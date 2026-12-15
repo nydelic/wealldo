@@ -6,7 +6,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${PORT:-3000}:3000"
+      - '${PORT:-3000}:3000'
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-wealldo}:${POSTGRES_PASSWORD:-wealldo}@db:5432/${POSTGRES_DB:-wealldo}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment or .env file}
@@ -40,7 +40,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wealldo}
       POSTGRES_DB: ${POSTGRES_DB:-wealldo}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wealldo} -d ${POSTGRES_DB:-wealldo}"]
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-wealldo} -d ${POSTGRES_DB:-wealldo}']
       interval: 5s
       timeout: 5s
       retries: 10

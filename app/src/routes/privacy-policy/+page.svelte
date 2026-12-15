@@ -64,8 +64,10 @@
 		{#if legalEmail}
 			To exercise these rights, please contact <a
 				href={`mailto:${legalEmail}`}
-				class="text-primary hover:underline">{legalEmail}</a
-			>.
+				class="text-primary hover:underline"
+			>
+				{legalEmail}
+			</a>.
 		{:else}
 			To exercise these rights, please contact the operator of this Wealldo instance.
 		{/if}

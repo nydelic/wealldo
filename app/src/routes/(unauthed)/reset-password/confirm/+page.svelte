@@ -30,9 +30,9 @@
 				</p>
 			</Card.Content>
 			<Card.Footer>
-				<a class="w-full flex items-center justify-center" href={resolve('reset-password')}
-					><Button variant="outline" class="w-full">Request Reset Link</Button></a
-				>
+				<a class="w-full flex items-center justify-center" href={resolve('reset-password')}>
+					<Button variant="outline" class="w-full">Request Reset Link</Button>
+				</a>
 			</Card.Footer>
 		{:else if isSuccess}
 			<Card.Content>
@@ -41,9 +41,9 @@
 				</p>
 			</Card.Content>
 			<Card.Footer>
-				<a class="w-full flex items-center justify-center" href={resolve('login')}
-					><Button variant="default" class="w-full">Login Now</Button></a
-				>
+				<a class="w-full flex items-center justify-center" href={resolve('login')}>
+					<Button variant="default" class="w-full">Login Now</Button>
+				</a>
 			</Card.Footer>
 		{:else}
 			<form {...confirmReset}>

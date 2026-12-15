@@ -7,17 +7,17 @@
 		"check": "tsc -b",
 		"check:watch": "tsc -b --watch"
 	},
-	"devDependencies": {
-		"@types/jsonwebtoken": "catalog:",
-		"@types/pg": "catalog:",
-		"typescript": "catalog:",
-		"vitest": "catalog:"
-	},
 	"dependencies": {
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"jsonwebtoken": "catalog:",
 		"kysely": "catalog:",
 		"pg": "catalog:",
 		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@types/jsonwebtoken": "catalog:",
+		"@types/pg": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	}
 }

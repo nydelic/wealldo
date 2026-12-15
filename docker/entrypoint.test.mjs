@@ -65,7 +65,10 @@ describe('configureOriginEnv & applyOriginHeaders', () => {
 	});
 
 	it('rejects non-HTTP(S) and invalid ORIGIN values', () => {
-		assert.throws(() => configureOriginEnv({ ORIGIN: 'ftp://example.com' }), /Only http:\/\/ and https:\/\//);
+		assert.throws(
+			() => configureOriginEnv({ ORIGIN: 'ftp://example.com' }),
+			/Only http:\/\/ and https:\/\//
+		);
 		assert.throws(() => configureOriginEnv({ ORIGIN: 'not-a-url' }), /Invalid ORIGIN/);
 	});
 

@@ -43,7 +43,7 @@ export const wealldoStoreControlMap: StoreDefinitions<WealldoStores> = {
 					.where('id', '=', storeId)
 					.execute();
 			},
-			createNewInstance: async (payload) => {
+			createNewInstance: async (_payload) => {
 				return {
 					success: false,
 					message: 'Store creation not via server please'

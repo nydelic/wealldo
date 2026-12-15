@@ -101,8 +101,9 @@
 					variant="outline"
 					class="w-full max-w-37.5 text-muted-foreground"
 					onclick={() => goto(resolve('/(authed)/settings'))}
-					><Settings class="w-4 h-4 mr-2" />Settings</Button
 				>
+					<Settings class="w-4 h-4 mr-2" />Settings
+				</Button>
 			</div>
 		</div>
 
@@ -118,9 +119,9 @@
 							<Input {...createStore.fields.name.as('text')} placeholder="Project Name" required />
 						</Field.Field>
 						<Dialog.Footer>
-							<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}
-								>Cancel</Button
-							>
+							<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}>
+								Cancel
+							</Button>
 
 							<Button type="submit">Create</Button>
 						</Dialog.Footer>

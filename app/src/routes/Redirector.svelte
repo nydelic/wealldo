@@ -6,7 +6,7 @@
 	let { href }: { href: string } = $props();
 
 	onMount(() => {
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		// oxlint-disable-next-line svelte/no-navigation-without-resolve
 		goto(href);
 	});
 </script>

@@ -105,8 +105,9 @@
 						Click the <strong>Install app</strong> icon (it looks like a screen with a down arrow).
 					</li>
 					<li>
-						Alternatively, open the browser menu (3 dots) and select <strong>Install Wealldo</strong
-						>.
+						Alternatively, open the browser menu (3 dots) and select <strong>
+							Install Wealldo
+						</strong>.
 					</li>
 				</ol>
 			</Tabs.Content>
@@ -122,8 +123,10 @@
 						onDismiss();
 					}
 				}}
-				class="block">Hide install instructions</Button
+				class="block"
 			>
+				Hide install instructions
+			</Button>
 			<Button variant="default" onclick={() => (open = false)} class="block">Close</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

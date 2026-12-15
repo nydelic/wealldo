@@ -6,21 +6,19 @@ interface MutResetScoresArgs {
 	resetBy: string;
 }
 
-export const mutResetScores = createMutator<
-	WealldoStores,
-	'wealldo-project',
-	MutResetScoresArgs
->(({ stateDraft }, { resetBy }) => {
-	for (const playerId in stateDraft.player) {
-		stateDraft.player[playerId].points = 0;
+export const mutResetScores = createMutator<WealldoStores, 'wealldo-project', MutResetScoresArgs>(
+	({ stateDraft }, { resetBy }) => {
+		for (const playerId in stateDraft.player) {
+			stateDraft.player[playerId].points = 0;
+		}
+		for (const choreId in stateDraft.choreDefinitions) {
+			stateDraft.choreDefinitions[choreId].completionsByAssignee = {};
+		}
+		stateDraft.history.push({
+			id: uuid(),
+			kind: 'scores-reset',
+			timestamp: Date.now(),
+			resetBy
+		});
 	}
-	for (const choreId in stateDraft.choreDefinitions) {
-		stateDraft.choreDefinitions[choreId].completionsByAssignee = {};
-	}
-	stateDraft.history.push({
-		id: uuid(),
-		kind: 'scores-reset',
-		timestamp: Date.now(),
-		resetBy
-	});
-});
+);

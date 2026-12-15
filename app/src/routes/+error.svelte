@@ -20,12 +20,16 @@
 		<Card.Footer class="flex flex-col gap-4">
 			<a
 				class={cn(buttonVariants({ variant: 'default', size: 'sm' }), 'w-full')}
-				href={resolve('/')}>Return to Homepage</a
+				href={resolve('/')}
 			>
+				Return to Homepage
+			</a>
 			<a
 				class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
-				href={resolve('login')}>Go to Login</a
+				href={resolve('login')}
 			>
+				Go to Login
+			</a>
 		</Card.Footer>
 	</Card.Root>
 </div>

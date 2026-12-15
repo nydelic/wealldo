@@ -1,12 +1,34 @@
 import { db } from '$server/database/db';
+import type { StoreState } from '$shared/store/wealldo-project/types/store-state';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import type { StoreInstance } from '@nufs/server';
+
+interface LegacyChore {
+	kind?: 'scheduled' | 'continuous';
+	completionsByAssignee?: Record<string, number>;
+	overriddenNextDueDate?: number | null;
+	schedulingStrategy?: 'balanced' | 'score_only' | 'fixed';
+}
+
+interface LegacyHistoryEvent {
+	kind?: string;
+	assigneeId?: string | null;
+}
+
+interface LegacyStoreState {
+	version?: number;
+	choreDefinitions: Record<string, LegacyChore>;
+	history?: LegacyHistoryEvent[];
+	corkboardNotes?: StoreState['corkboardNotes'];
+	corkboardLinks?: StoreState['corkboardLinks'];
+	finances?: Partial<StoreState['finances']>;
+}
 
 async function migrateWealldoProjectStore(
 	id: string,
 	store: StoreInstance<WealldoStores, 'wealldo-project'>
 ) {
-	const state = store.initial as any;
+	const state: LegacyStoreState = store.initial;
 	let changed = false;
 
 	if (state.version === undefined) {
@@ -64,7 +86,7 @@ async function migrateWealldoProjectStore(
 		// Write migrated data back to db
 		await db
 			.updateTable('wealldo-project')
-			.set({ data: store as any })
+			.set({ data: JSON.stringify(store) })
 			.where('id', '=', id)
 			.execute();
 	}
@@ -94,10 +116,7 @@ export async function getChoreStoreById(
 
 	const store = row.data as unknown as StoreInstance<WealldoStores, 'wealldo-project'>;
 
-	await migrateWealldoProjectStore(
-		id,
-		store as unknown as StoreInstance<WealldoStores, 'wealldo-project'>
-	);
+	await migrateWealldoProjectStore(id, store);
 
 	return store;
 }

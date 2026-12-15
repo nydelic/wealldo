@@ -4,10 +4,8 @@ import type { Completion } from '$shared/store/wealldo-project/types/completion'
 import { mutCompleteChore } from '../mutators/mutCompleteChore';
 import { isExistingChore } from '../validators/isExistingChore';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
-import { sendNotification } from '$server/notifications/sendNotification';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
-import { syncChoreReminders } from '../sideEffects/syncChoreReminders';
 
 export const completeChore = createCommandHandler<
 	WealldoStores,

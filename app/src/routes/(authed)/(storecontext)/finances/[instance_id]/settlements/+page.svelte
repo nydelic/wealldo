@@ -47,13 +47,13 @@
 							{#each settlement.transactions as tx (tx.fromPlayerId + tx.toPlayerId)}
 								<div class="flex items-center justify-between p-3 bg-muted/30 rounded-md">
 									<div class="flex items-center gap-2">
-										<span class="font-medium"
-											>{getPlayerDisplayName(tx.fromPlayerId, storeState)}</span
-										>
+										<span class="font-medium">
+											{getPlayerDisplayName(tx.fromPlayerId, storeState)}
+										</span>
 										<ArrowLeftRight class="w-4 h-4 text-muted-foreground" />
-										<span class="font-medium"
-											>{getPlayerDisplayName(tx.toPlayerId, storeState)}</span
-										>
+										<span class="font-medium">
+											{getPlayerDisplayName(tx.toPlayerId, storeState)}
+										</span>
 									</div>
 									<span class="font-bold text-green-600">{formatMoney(tx.amount)}</span>
 								</div>

@@ -8,19 +8,13 @@
 			"label": "npm: check - server",
 			"problemMatcher": {
 				"base": "$tsc",
-				"fileLocation": [
-					"relative",
-					"${workspaceFolder}/server"
-				]
+				"fileLocation": ["relative", "${workspaceFolder}/server"]
 			},
 			"group": {
 				"kind": "build",
 				"isDefault": true
 			},
-			"dependsOn": [
-				"npm: check - shared",
-				"npm: check - app"
-			]
+			"dependsOn": ["npm: check - shared", "npm: check - app"]
 		},
 		{
 			"type": "npm",
@@ -29,9 +23,7 @@
 			// https://github.com/sveltejs/language-tools/issues/1036#issuecomment-2719190844
 			"problemMatcher": {
 				"owner": "svelte-check",
-				"fileLocation": [
-					"absolute"
-				],
+				"fileLocation": ["absolute"],
 				"pattern": [
 					{
 						"regexp": "^(/[^:]+):(\\d+):(\\d+)\\s*$",
@@ -66,12 +58,9 @@
 			"path": "shared",
 			"problemMatcher": {
 				"base": "$tsc",
-				"fileLocation": [
-					"relative",
-					"${workspaceFolder}/shared"
-				]
+				"fileLocation": ["relative", "${workspaceFolder}/shared"]
 			},
-			"label": "npm: check - shared",
+			"label": "npm: check - shared"
 		}
 	]
 }

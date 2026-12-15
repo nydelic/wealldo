@@ -51,7 +51,8 @@ export function resolveServerEnv(
 		processEnv.JWT_SECRET,
 		viteEnv?.VITE_JWT_SECRET
 	);
-	const host = pickNonEmpty(processEnv.SERVER_HOST, processEnv.VITE_HOST, viteEnv?.VITE_HOST) ?? '0.0.0.0';
+	const host =
+		pickNonEmpty(processEnv.SERVER_HOST, processEnv.VITE_HOST, viteEnv?.VITE_HOST) ?? '0.0.0.0';
 	const rawPort =
 		pickNonEmpty(processEnv.SERVER_PORT, processEnv.VITE_PORT, viteEnv?.VITE_PORT) ?? '3033';
 

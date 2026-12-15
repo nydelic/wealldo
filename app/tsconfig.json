@@ -6,6 +6,12 @@
 		"strict": true,
 		"noImplicitAny": true
 	},
+	"contentMappers": [
+		{
+			"package": "@sveltejs/ts-content-mapper",
+			"include": ["src/**/*"]
+		}
+	],
 	"references": [
 		{
 			"path": "../shared"
