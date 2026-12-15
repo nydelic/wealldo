@@ -38,8 +38,8 @@ export const getAdminStats = query(async () => {
 });
 
 export const adminLogout = form(async () => {
-	const { cookies } = getRequestEvent();
+	const { cookies, url } = getRequestEvent();
 
-	cookies.delete('wealldo_admin_token', { path: '/', secure: import.meta.env.DEV ? false : true });
+	cookies.delete('wealldo_admin_token', { path: '/', secure: url.protocol === 'https:' });
 	redirect(303, resolve('/admin/login'));
 });

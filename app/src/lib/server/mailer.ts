@@ -1,23 +1,21 @@
 import nodemailer from 'nodemailer';
-import { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } from '$app/env/private';
+import { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } from '$app/env/private';
+import { resolveSmtpConfig } from './mailerConfig';
+
+const smtpConfig = resolveSmtpConfig({
+	host: SMTP_HOST,
+	port: SMTP_PORT,
+	user: SMTP_USER,
+	pass: SMTP_PASS,
+	from: SMTP_FROM
+});
 
 // Use Mailpit for testing, or environment variables in production
-export const transporter = nodemailer.createTransport({
-	host: SMTP_HOST || 'localhost',
-	port: Number(SMTP_PORT) || 1025,
-	...(SMTP_USER && SMTP_PASS
-		? {
-				auth: {
-					user: SMTP_USER,
-					pass: SMTP_PASS
-				}
-			}
-		: {})
-});
+export const transporter = nodemailer.createTransport(smtpConfig.transportOptions);
 
 export const sendPasswordResetEmail = async (email: string, resetLink: string) => {
 	const mailOptions = {
-		from: `"Wealldo" <${SMTP_USER || 'noreply@wealldo.local'}>`,
+		from: smtpConfig.fromAddress,
 		to: email,
 		subject: 'Password Reset Request',
 		text: `You requested a password reset. Click the following link to reset your password: ${resetLink}`,

@@ -10,7 +10,7 @@ export const adminLogin = form(
 		password: z.string().min(1, 'Password is required')
 	}),
 	async ({ password }) => {
-		const { cookies } = getRequestEvent();
+		const { cookies, url } = getRequestEvent();
 
 		if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
 			error(401, 'Invalid password');
@@ -22,7 +22,7 @@ export const adminLogin = form(
 			path: '/',
 			httpOnly: true,
 			sameSite: 'strict',
-			secure: import.meta.env.DEV ? false : true,
+			secure: url.protocol === 'https:',
 			maxAge: 60 * 60 * 24
 		});
 
