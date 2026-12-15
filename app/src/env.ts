@@ -20,6 +20,7 @@ export const variables = defineEnvVars({
 	SMTP_PORT: { schema: (input) => input ?? '' },
 	SMTP_USER: { schema: (input) => input ?? '' },
 	SMTP_PASS: { schema: (input) => input ?? '' },
+	SMTP_FROM: { schema: (input) => input ?? '' },
 	DATABASE_URL: { schema: requiredAtRuntime('DATABASE_URL') },
 	PUBLIC_NUFS_SOCKET_URL: {
 		public: true,

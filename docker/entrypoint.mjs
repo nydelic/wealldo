@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-function parsePort(raw, fallback) {
+export function parsePort(raw, fallback) {
 	if (!raw) return fallback;
 	const parsed = Number(raw);
 	if (!/^\d+$/.test(raw) || !Number.isSafeInteger(parsed) || parsed < 1 || parsed > 65535) {
@@ -16,20 +16,62 @@ function parsePort(raw, fallback) {
 	return parsed;
 }
 
-const host = process.env.HOST || '0.0.0.0';
-const port = parsePort(process.env.PORT, 3000);
-const serverHost = process.env.SERVER_HOST || '0.0.0.0';
-const serverPort = parsePort(process.env.SERVER_PORT, 3033);
+/**
+ * Normalizes `ORIGIN` and reverse-proxy header env vars before loading `@sveltejs/adapter-node`.
+ * Deletes empty `ORIGIN` values so adapter-node@6.0.1+ does not fail validation on `""`,
+ * and avoids enabling `HOST_HEADER` unless an explicit `ORIGIN` or `TRUST_PROXY=true` is set.
+ */
+export function configureOriginEnv(env = process.env) {
+	const rawOrigin = env.ORIGIN?.trim();
+	let parsedOrigin = null;
 
-if (process.env.PROTOCOL_HEADER === undefined) {
-	process.env.PROTOCOL_HEADER = 'x-forwarded-proto';
-}
-if (process.env.HOST_HEADER === undefined) {
-	process.env.HOST_HEADER = 'x-forwarded-host';
+	if (rawOrigin) {
+		try {
+			parsedOrigin = new URL(rawOrigin);
+		} catch (error) {
+			throw new Error(
+				`Invalid ORIGIN "${rawOrigin}". Expected a valid http:// or https:// URL.`,
+				{ cause: error }
+			);
+		}
+		if (parsedOrigin.protocol !== 'http:' && parsedOrigin.protocol !== 'https:') {
+			throw new Error(
+				`Invalid ORIGIN "${rawOrigin}". Only http:// and https:// protocols are supported.`
+			);
+		}
+		env.ORIGIN = parsedOrigin.origin;
+	} else {
+		delete env.ORIGIN;
+	}
+
+	const trustProxy = env.TRUST_PROXY === 'true';
+
+	if (env.PROTOCOL_HEADER === undefined) {
+		env.PROTOCOL_HEADER = 'x-forwarded-proto';
+	}
+	if ((parsedOrigin !== null || trustProxy) && env.HOST_HEADER === undefined) {
+		env.HOST_HEADER = 'x-forwarded-host';
+	}
+
+	return { parsedOrigin, trustProxy };
 }
 
-const rawOrigin = process.env.ORIGIN?.trim();
-const parsedOrigin = rawOrigin ? new URL(rawOrigin) : null;
+/**
+ * Enforces trusted forwarded headers per request before handing off to SvelteKit's handler.
+ */
+export function applyOriginHeaders(headers, { parsedOrigin, trustProxy }) {
+	if (parsedOrigin) {
+		headers['x-forwarded-proto'] = parsedOrigin.protocol.slice(0, -1);
+		headers['x-forwarded-host'] = parsedOrigin.host;
+	} else if (trustProxy) {
+		if (!headers['x-forwarded-proto']) {
+			headers['x-forwarded-proto'] = 'http';
+		}
+	} else {
+		headers['x-forwarded-proto'] = 'http';
+		delete headers['x-forwarded-host'];
+	}
+}
 
 function runMigrations() {
 	return new Promise((resolve, reject) => {
@@ -123,6 +165,12 @@ function waitForPort(targetHost, targetPort, child, timeoutMs = 15000) {
 }
 
 async function main() {
+	const host = process.env.HOST || '0.0.0.0';
+	const port = parsePort(process.env.PORT, 3000);
+	const serverHost = process.env.SERVER_HOST || '0.0.0.0';
+	const serverPort = parsePort(process.env.SERVER_PORT, 3033);
+	const originConfig = configureOriginEnv(process.env);
+
 	if (process.env.SKIP_MIGRATIONS !== 'true') {
 		await runMigrations();
 	}
@@ -207,13 +255,7 @@ async function main() {
 			return;
 		}
 
-		if (parsedOrigin) {
-			req.headers['x-forwarded-proto'] ??= parsedOrigin.protocol.slice(0, -1);
-			req.headers['x-forwarded-host'] ??= parsedOrigin.host;
-		} else if (!req.headers['x-forwarded-proto']) {
-			// Default plain HTTP when no reverse proxy terminates TLS so CSRF origin checks match http:// requests.
-			req.headers['x-forwarded-proto'] = 'http';
-		}
+		applyOriginHeaders(req.headers, originConfig);
 
 		handler(req, res, () => {
 			res.statusCode = 404;
@@ -273,7 +315,12 @@ async function main() {
 	});
 }
 
-main().catch((error) => {
-	console.error('[Entrypoint] Fatal startup error:', error);
-	process.exit(1);
-});
+const isMain =
+	process.argv[1] !== undefined &&
+	path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+	main().catch((error) => {
+		console.error('[Entrypoint] Fatal startup error:', error);
+		process.exit(1);
+	});
+}

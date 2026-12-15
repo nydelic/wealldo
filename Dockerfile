@@ -8,12 +8,13 @@ WORKDIR /app
 RUN npm install -g corepack@latest && corepack enable
 
 FROM base AS deps
+ARG TARGETARCH
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY app/package.json ./app/package.json
 COPY server/package.json ./server/package.json
 COPY shared/package.json ./shared/package.json
 COPY nufs-*.tgz ./
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir /pnpm/store
+RUN --mount=type=cache,id=pnpm-${TARGETARCH},target=/pnpm/store,sharing=locked pnpm install --frozen-lockfile --store-dir /pnpm/store
 
 FROM deps AS build
 COPY app ./app
@@ -22,18 +23,19 @@ COPY shared ./shared
 RUN pnpm --filter @wealldo/app prepare && pnpm --filter @wealldo/app build && pnpm --filter @wealldo/server build
 
 FROM base AS prod-deps
+ARG TARGETARCH
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY app/package.json ./app/package.json
 COPY server/package.json ./server/package.json
 COPY shared/package.json ./shared/package.json
 COPY nufs-*.tgz ./
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
+RUN --mount=type=cache,id=pnpm-${TARGETARCH},target=/pnpm/store,sharing=locked pnpm install --prod --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
 
 FROM node:24-slim AS runtime
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
-ENV SERVER_HOST=0.0.0.0
+ENV SERVER_HOST=127.0.0.1
 ENV SERVER_PORT=3033
 WORKDIR /app
 
@@ -52,7 +54,7 @@ COPY --from=build --chown=node:node /app/server/.config/migrations ./server/.con
 COPY --chown=node:node docker/entrypoint.mjs ./docker/entrypoint.mjs
 
 USER node
-EXPOSE 3000 3033
+EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
 	CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
