@@ -12,7 +12,6 @@ When working within specific subdirectories, you **MUST** read and follow their 
 ## SKILLS
 
 - [Store Type Explorer Skill](./.agents/skills/store-type-explorer/SKILL.md)
-- [Generators Skill](./.agents/skills/generators/SKILL.md)
 - [Handlers Skill](./.agents/skills/handlers/SKILL.md)
 - [Mutators Skill](./.agents/skills/mutators/SKILL.md)
 - [Validators Skill](./.agents/skills/validators/SKILL.md)
@@ -48,11 +47,12 @@ When working with store components (validators, mutators, handlers, etc.), you *
 - **Auto-Resolved E2E Dependencies**: `pnpm test:e2e` resolves Postgres and Mailpit in priority order: explicit `process.env` > local `app/.env` > reachable `localhost:5433` / `localhost:1025` (local `docker compose up`) > reachable sibling containers `wealldo-db:5432` / `mailpit:1025` (sandboxes/CI). Do **not** run `docker compose up` if Postgres/Mailpit are already reachable.
 
 ```bash
-pnpm test          # Unit tests (non-interactive; use `pnpm --filter <pkg> test:watch` for watch mode)
-pnpm test:e2e      # Playwright E2E tests (auto-discovers Postgres & Mailpit)
-pnpm check         # Typecheck
-pnpm lint          # Lint & format check
-pnpm format        # Auto-format
+pnpm test                              # Unit tests (non-interactive; use `pnpm --filter <pkg> test:watch` for watch mode)
+node --test docker/entrypoint.test.mjs # Docker entrypoint helper unit tests
+pnpm test:e2e                          # Playwright E2E tests (auto-discovers Postgres & Mailpit)
+pnpm check                             # Typecheck
+pnpm lint                              # Lint & format check
+pnpm format                            # Auto-format
 ```
 
 ---
@@ -67,16 +67,23 @@ pnpm format        # Auto-format
 
 ### UI
 
-- `app/src/lib/context/<store-id>/storeContext` (Initializes context via `@nufs/client-svelte`)
-- `app/src/routes/<store-id>/[specific-store-uid]/+page.svelte` (The main store interface)
+- `app/src/lib/context/<store-id>/storeContext.ts` (Initializes context via `@nufs/client-svelte`)
+- `app/src/lib/components/<store-id>/StoreContext.svelte` (Mounts the WebSocket store connection)
+- `app/src/routes/(authed)/(storecontext)/` (Authenticated household views such as `chores/` and `finances/`)
+
+### Docker & Runtime
+
+- Production ships as a unified container ([Dockerfile](./Dockerfile), [compose.prod.yaml](./compose.prod.yaml)) launched via [docker/entrypoint.mjs](./docker/entrypoint.mjs).
+- `docker/entrypoint.mjs` runs programmatic Kysely migrations (`server/dist/migrate.js`), starts the internal WebSocket server on `127.0.0.1:3033` (`SERVER_HOST`/`SERVER_PORT`), serves the SvelteKit Node app on `:3000`, exposes `/healthz`, and proxies WebSocket HTTP `upgrade` requests to `127.0.0.1:3033`.
+- Runtime env vars are defined in `app/src/env.ts` (`$app/env/public` & `$app/env/private`) and resolved in `server/src/env.ts` (supporting both unified production vars and `VITE_*` local `vite-node` dev vars).
 
 ---
 
 ## Naming Conventions
 
 - **Store IDs**: kebab-case (e.g., `'wealldo-project'`).
-- **Files**: camelCase for utilities (`playCard.ts`), PascalCase for Svelte components (`Card.svelte`).
-- **Functions**: action-prefixed camelCase (`createCommandHandler()`, `getCardStrength()`).
+- **Files**: camelCase for utilities (`completeChore.ts`), PascalCase for Svelte components (`ChoreBoard.svelte`).
+- **Functions**: action-prefixed camelCase (`createCommandHandler()`, `getNextDueDate()`).
 - **Types**: PascalCase (`StoreState`, `ObfuscatedStoreState`).
 
 ### Path Aliases
@@ -90,9 +97,8 @@ Use standard aliases:
 
 ## Adding a New Store Type
 
-1. Create a folder: `server/src/store/<new-store-type-id>/`.
-2. Define types/schemas in `shared/src/store/<new-store-type-id>/`.
-3. Register the store in `shared/src/store/generic-store.ts`.
-4. Implement the logic using generators, handlers, mutators, validators, and aggregators (refer to Skills).
-5. Wire them up in `server/src/store/handlersStores.ts`, `storeGenerationStores.ts`, etc.
-6. Create the frontend routes in `app/src/routes/<new-store-type-id>/`.
+1. Define types, aggregators, and generators in `shared/src/store/<new-store-type-id>/` (`types/`, `aggregators/`, `generators/`).
+2. Register the store type in `shared/src/store/wealldo-store-map.ts`.
+3. Implement backend logic in `server/src/store/<new-store-type-id>/` (`handlers/`, `mutators/`, `validators/`, `sideEffects/`, `handlers.ts`, `getObfuscatedStoreState.ts`, `metaBuilder.ts`) following the Skills.
+4. Wire it into `server/src/store/wealldo/wealldo-control-map.ts` (and `server/src/store/hooks.ts` if lifecycle hooks are needed).
+5. Create frontend store context in `app/src/lib/context/<new-store-type-id>/storeContext.ts` and routes under `app/src/routes/(authed)/(storecontext)/`.

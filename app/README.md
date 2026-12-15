@@ -1,15 +1,15 @@
 # Wealldo App
 
-The `app` folder is a [sveltekit](https://kit.svelte.dev/) application. It includes all the Front-End code as well as Back-End API endpoints.
+The `app` folder is a [SvelteKit](https://svelte.dev/docs/kit) application. It includes the frontend UI as well as authentication, remote functions, and API endpoints.
 
 ## Scripts
 
 ```bash
 # start the dev server
-npm run dev
+pnpm dev
 
 # or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm dev -- --open
 ```
 
 ## Building
@@ -17,7 +17,7 @@ npm run dev -- --open
 To create a production version of your app:
 
 ```bash
-npm run build
+pnpm build
 ```
 
-You can preview the production build with `npm run preview`.
+You can preview the production build with `pnpm preview`.

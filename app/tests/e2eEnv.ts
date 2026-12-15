@@ -182,9 +182,7 @@ export function resolveE2eEnv(options: ResolveE2eEnvOptions): ResolvedE2eEnv {
 		VITE_DATABASE_URL: nonEmpty(baseEnv.VITE_DATABASE_URL) ?? databaseUrl,
 		VITE_JWT_SECRET: nonEmpty(baseEnv.VITE_JWT_SECRET) ?? jwtSecret,
 		VITE_HOST: nonEmpty(baseEnv.VITE_HOST) ?? 'localhost',
-		VITE_PORT: nonEmpty(baseEnv.VITE_PORT) ?? '3033',
-		VITE_CORS_ORIGINS:
-			nonEmpty(baseEnv.VITE_CORS_ORIGINS) ?? 'http://localhost:5173,http://localhost:4173'
+		VITE_PORT: nonEmpty(baseEnv.VITE_PORT) ?? '3033'
 	};
 
 	return {

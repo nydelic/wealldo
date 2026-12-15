@@ -1,16 +1,19 @@
 # Wealldo Server
 
-The `server` folder is a [socket.io](https://socket.io/docs/v4/) server. It handles all communication with users, where real-time communication is required (matchmaking, store in progress, etc.)
+The `server` folder is a Node.js WebSocket (`ws`) server built on `@nufs/server`. It handles real-time household store synchronization, background chore reminder notifications, auth token cleanup, and database migrations.
 
 ## Scripts
 
 ```bash
-# start the server in production mode
-npm start
+# run migrations and start the server
+pnpm start
 
 # start the dev server
-npm run dev
+pnpm dev
 
-# or start the dev server in verbose mode
-npm run debug
+# start the dev server with verbose debug logs
+pnpm debug
+
+# run Kysely database migrations
+pnpm db:migrate
 ```

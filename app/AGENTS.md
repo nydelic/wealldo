@@ -4,7 +4,7 @@ The `app` directory contains the frontend for `wealldo`, built with Svelte 5 and
 
 ## Core Setup
 
-The application communicates with the backend via the `@nufs/client-svelte` package, which abstracts away the Socket.IO event handling, store synchronization, and networking.
+The application communicates with the backend via the `@nufs/client-svelte` package, which abstracts away the WebSocket (`ws`) event handling, store synchronization, and networking.
 
 ### Svelte MCP Tools
 
@@ -21,15 +21,15 @@ You are able to use the Svelte MCP server, where you have access to comprehensiv
 
 To interact with a store from the frontend:
 
-1. **Context Initialization**: The store's context is typically set up in `src/lib/context/<store-id>/storeContext`. This uses `@nufs/client-svelte` context utilities to expose a reactive store state.
-2. **Accessing State**: Components within the store route (e.g., `src/routes/<store-id>/[specific-store-uid]/+page.svelte`) can read the `obfuscatedState` safely.
-3. **Dispatching Commands**: Components should dispatch commands (actions) via the utilities provided by the store context, rather than emitting raw socket events.
+1. **Context Initialization**: The store's context is set up in `src/lib/context/wealldo-project/storeContext.ts` (`initStoreCtx`, `getStoreCtx`) using `@nufs/client-svelte`, and mounted via `src/lib/components/wealldo-project/StoreContext.svelte`.
+2. **Accessing State**: Components within authenticated store routes under `src/routes/(authed)/(storecontext)/` (e.g., `chores/`, `finances/`) read `obfuscatedState` safely from context.
+3. **Dispatching Commands**: Components dispatch commands (actions) via the utilities provided by the store context, rather than emitting raw WebSocket messages.
 
 ## Server Communication (Remote Functions Only)
 
-When creating endpoints for data fetching or form submissions, you **MUST** use the custom remote functions (`query` and `form` from `$app/server`) and place them in files ending with `.remote.ts` next to the route components.
+When creating endpoints for data fetching or form submissions, you **MUST** use the custom remote functions (`query` and `form` from `$app/server`) and place them in files ending with `.remote.ts` next to the route or feature components.
 
-**Do NOT use standard SvelteKit `+page.server.ts` or `+server.ts` for actions or data loading.**
+**Do NOT use `+page.server.ts` or `+server.ts` for data loading or form actions** — `+layout.server.ts` and `+page.server.ts` are reserved for auth/session redirect guards.
 
 **Examples of Remote Functions:**
 
@@ -64,3 +64,7 @@ export const createStore = form(z.object({ name: z.string().min(1) }), async ({ 
 	redirect(303, '/success');
 });
 ```
+
+## Runtime Environment Variables
+
+All public and private environment variables are declared in `src/env.ts` using `defineEnvVars` from `@sveltejs/kit/env`, and imported via `$app/env/public` or `$app/env/private` so Docker image builds remain environment-agnostic.

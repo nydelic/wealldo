@@ -1,3 +1,3 @@
 # Wealldo Shared
 
-The `shared` folder is simply a collection of utilites and type files, which can be used for both the `server` and the `app`.
+The `shared` folder is a collection of utilities, store types, generators, and aggregators shared by both the `server` and the `app`.

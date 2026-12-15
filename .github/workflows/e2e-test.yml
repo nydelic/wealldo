@@ -56,7 +56,6 @@ jobs:
           VITE_JWT_SECRET: ${{ env.JWT_SECRET }}
 
           VITE_PORT: 3033
-          VITE_CORS_ORIGINS: http://localhost:5173,http://localhost:4173
           # /app env vars
           DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
           JWT_SECRET: ${{ env.JWT_SECRET }}
