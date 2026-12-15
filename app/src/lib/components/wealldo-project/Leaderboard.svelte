@@ -66,8 +66,10 @@
 			<AlertDialog.Cancel onclick={() => (confirmReset = false)}>Cancel</AlertDialog.Cancel>
 			<AlertDialog.Action
 				class="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-				onclick={resetScores}>Reset Scores</AlertDialog.Action
+				onclick={resetScores}
 			>
+				Reset Scores
+			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>
@@ -86,8 +88,10 @@
 			<AlertDialog.Cancel onclick={() => (confirmRedistribute = false)}>Cancel</AlertDialog.Cancel>
 			<AlertDialog.Action
 				class="bg-primary hover:bg-primary/90 text-primary-foreground"
-				onclick={redistributeChores}>Redistribute</AlertDialog.Action
+				onclick={redistributeChores}
 			>
+				Redistribute
+			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

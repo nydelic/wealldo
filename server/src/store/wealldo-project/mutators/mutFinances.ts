@@ -15,26 +15,31 @@ export const mutAddExpense = createMutator<
 		playerId: string;
 		historyEventId: string;
 	}
->(({ stateDraft }, { expenseId, description, amount, payeeId, beneficiaryIds, date, playerId, historyEventId }) => {
-	if (!stateDraft.finances.expenses) stateDraft.finances.expenses = [];
-	stateDraft.finances.expenses.push({
-		id: expenseId,
-		description,
-		amount,
-		payeeId,
-		beneficiaryIds,
-		date
-	});
-	stateDraft.history.push({
-		id: historyEventId,
-		kind: 'expense-update',
-		action: 'add-expense',
-		expenseId,
-		expenseName: description,
-		playerId,
-		timestamp: date
-	});
-});
+>(
+	(
+		{ stateDraft },
+		{ expenseId, description, amount, payeeId, beneficiaryIds, date, playerId, historyEventId }
+	) => {
+		if (!stateDraft.finances.expenses) stateDraft.finances.expenses = [];
+		stateDraft.finances.expenses.push({
+			id: expenseId,
+			description,
+			amount,
+			payeeId,
+			beneficiaryIds,
+			date
+		});
+		stateDraft.history.push({
+			id: historyEventId,
+			kind: 'expense-update',
+			action: 'add-expense',
+			expenseId,
+			expenseName: description,
+			playerId,
+			timestamp: date
+		});
+	}
+);
 
 export const mutUpdateExpense = createMutator<
 	WealldoStores,
@@ -118,7 +123,7 @@ export const mutAddShoppingItem = createMutator<
 		addedById,
 		status: 'needed'
 	});
-	
+
 	stateDraft.history.push({
 		id: historyEventId,
 		kind: 'shopping-list-update',
@@ -161,7 +166,13 @@ export const mutDeleteShoppingItem = createMutator<
 export const mutSettleUp = createMutator<
 	WealldoStores,
 	'wealldo-project',
-	{ settlementId: string; transactions: SettlementTransaction[]; date: number; playerId: string; historyEventId: string }
+	{
+		settlementId: string;
+		transactions: SettlementTransaction[];
+		date: number;
+		playerId: string;
+		historyEventId: string;
+	}
 >(({ stateDraft }, { settlementId, transactions, date, playerId, historyEventId }) => {
 	if (!stateDraft.finances.settlements) stateDraft.finances.settlements = [];
 
@@ -203,11 +214,11 @@ export const mutAddPreviousShoppingItem = createMutator<
 	{ itemId: string; name: string }
 >(({ stateDraft }, { itemId, name }) => {
 	if (!stateDraft.finances.previousShoppingItems) stateDraft.finances.previousShoppingItems = [];
-	
+
 	const exists = stateDraft.finances.previousShoppingItems.find(
 		(i) => i.name.toLowerCase().trim() === name.toLowerCase().trim()
 	);
-	
+
 	if (!exists) {
 		stateDraft.finances.previousShoppingItems.push({ id: itemId, name });
 	}

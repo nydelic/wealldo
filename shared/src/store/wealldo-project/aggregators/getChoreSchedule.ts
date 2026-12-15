@@ -1,10 +1,6 @@
-import type {
-	ChoreDefinition
-} from '../types/chore-definition';
+import type { ChoreDefinition } from '../types/chore-definition';
 import type { StoreState } from '../types/store-state';
 import { getNextDueDate } from './getNextDueDate';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A chore paired with its computed next due date. */
 export interface ScheduledChore {
@@ -66,10 +62,7 @@ export function getTodayChores(storeState: StoreState, now: number): ScheduledCh
 /**
  * Chores that are due after today (upcoming), soonest first.
  */
-export function getUpcomingChores(
-	storeState: StoreState,
-	now: number
-): ScheduledChore[] {
+export function getUpcomingChores(storeState: StoreState, now: number): ScheduledChore[] {
 	const todayEnd = endOfDay(now);
 	return getChoreSchedule(storeState).filter((scheduled) => {
 		if (scheduled.dueAt === null || scheduled.dueAt <= todayEnd) return false;

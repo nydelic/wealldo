@@ -71,9 +71,9 @@
 								{@const activeStores = await getActiveStores()}
 								{@const currentStore =
 									activeStores.find((s) => s.storeId === currentStoreId) || activeStores[0]}
-								<span class={cn('font-semibold truncate', isMobile ? 'text-xl' : 'max-w-35')}
-									>{currentStore?.name || 'Chores'}</span
-								>
+								<span class={cn('font-semibold truncate', isMobile ? 'text-xl' : 'max-w-35')}>
+									{currentStore?.name || 'Chores'}
+								</span>
 								{#snippet pending()}
 									<div class="flex justify-center p-4">
 										<Spinner />
@@ -132,9 +132,9 @@
 					<KeyRound class="size-4 mr-2" /> Join via Invite
 				</DropdownMenu.Item>
 				<DropdownMenu.Separator />
-				<DropdownMenu.Item onSelect={() => goto(resolve('/(authed)/settings'))}
-					><Settings class="size-4 mr-2" />Settings</DropdownMenu.Item
-				>
+				<DropdownMenu.Item onSelect={() => goto(resolve('/(authed)/settings'))}>
+					<Settings class="size-4 mr-2" />Settings
+				</DropdownMenu.Item>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	</Sidebar.MenuItem>
@@ -152,9 +152,9 @@
 					<Input {...createStore.fields.name.as('text')} placeholder="Project Name" required />
 				</Field.Field>
 				<Dialog.Footer>
-					<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}
-						>Cancel</Button
-					>
+					<Button type="button" variant="outline" onclick={() => (showCreateDialog = false)}>
+						Cancel
+					</Button>
 
 					<Button type="submit" onclick={() => (showCreateDialog = false)}>Create</Button>
 				</Dialog.Footer>

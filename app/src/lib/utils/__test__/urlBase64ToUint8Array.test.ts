@@ -6,12 +6,12 @@ describe('urlBase64ToUint8Array', () => {
 		// Mock window.atob for Node environment
 		global.window = {
 			atob: (str: string) => Buffer.from(str, 'base64').toString('binary')
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			// oxlint-disable-next-line typescript/no-explicit-any
 		} as any;
 	});
 
 	afterAll(() => {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		// oxlint-disable-next-line typescript/no-explicit-any
 		delete (global as any).window;
 	});
 

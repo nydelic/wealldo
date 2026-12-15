@@ -148,8 +148,9 @@
 							</div>
 							<span
 								class="font-medium text-sm text-center line-clamp-2 max-w-20 leading-tight text-foreground"
-								>{link.title}</span
 							>
+								{link.title}
+							</span>
 						</a>
 						{#if editMode}
 							<div

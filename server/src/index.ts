@@ -38,7 +38,7 @@ startReminderWorker();
 startCleanupWorker();
 
 if (import.meta.env.DEV) {
-	registerViteHmrServerRestart(wss);
+	void registerViteHmrServerRestart(wss);
 }
 
 let shuttingDown = false;

@@ -29,10 +29,9 @@ export function configureOriginEnv(env = process.env) {
 		try {
 			parsedOrigin = new URL(rawOrigin);
 		} catch (error) {
-			throw new Error(
-				`Invalid ORIGIN "${rawOrigin}". Expected a valid http:// or https:// URL.`,
-				{ cause: error }
-			);
+			throw new Error(`Invalid ORIGIN "${rawOrigin}". Expected a valid http:// or https:// URL.`, {
+				cause: error
+			});
 		}
 		if (parsedOrigin.protocol !== 'http:' && parsedOrigin.protocol !== 'https:') {
 			throw new Error(
@@ -316,8 +315,7 @@ async function main() {
 }
 
 const isMain =
-	process.argv[1] !== undefined &&
-	path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+	process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
 	main().catch((error) => {
 		console.error('[Entrypoint] Fatal startup error:', error);

@@ -42,7 +42,7 @@ export const mutCompleteChore = createMutator<
 			const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
 			chore.assignee = nextAssignee.playerId;
 		}
-		
+
 		const referenceTime = Math.max(completion.completedAt, chore.anchorDate);
 		chore.anchorDate = advanceToNextOccurrence(chore.anchorDate, chore.recurrence, referenceTime);
 	}

@@ -8,7 +8,11 @@ on:
       - main
   workflow_dispatch:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -42,9 +46,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24.12.0
-          cache: "pnpm"
+          cache: 'pnpm'
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       # RUN TESTS
       - name: Run tests
@@ -65,8 +69,8 @@ jobs:
           PUBLIC_VAPID_KEY: disabled
           SMTP_HOST: mailpit
           SMTP_PORT: 1025
-          SMTP_USER: ""
-          SMTP_PASS: ""
+          SMTP_USER: ''
+          SMTP_PASS: ''
           MAILPIT_API_URL: http://mailpit:8025
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

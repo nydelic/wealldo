@@ -6,30 +6,27 @@ import { isExistingChore } from '../validators/isExistingChore';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 import { mutAnnoyPlayer } from '../mutators/mutAnnoyPlayer';
 
-export const annoyPlayer = createCommandHandler<
-	WealldoStores,
-	'wealldo-project',
-	'annoy-player'
->('annoy-player', async ({ validateCommand, commandData, mut, state, meta }) => {
-	const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
-	validateCommand(isPlayerJoined(userPlayerId));
-	validateCommand(isExistingChore(commandData.choreId));
+export const annoyPlayer = createCommandHandler<WealldoStores, 'wealldo-project', 'annoy-player'>(
+	'annoy-player',
+	async ({ validateCommand, commandData, mut, state, meta }) => {
+		const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
+		validateCommand(isPlayerJoined(userPlayerId));
+		validateCommand(isExistingChore(commandData.choreId));
 
-	const targetPlayerId = commandData.targetPlayerId;
-	const chore = state.current.choreDefinitions[commandData.choreId];
-	const targetPlayer = state.current.player[targetPlayerId];
+		const targetPlayerId = commandData.targetPlayerId;
+		const targetPlayer = state.current.player[targetPlayerId];
 
-	if (!targetPlayer) {
-		throw new Error('Target player not found in store.');
+		if (!targetPlayer) {
+			throw new Error('Target player not found in store.');
+		}
+
+		mut(mutAnnoyPlayer, {
+			id: uuid(),
+			kind: 'annoy',
+			actorPlayerId: userPlayerId as string,
+			targetPlayerId,
+			choreId: commandData.choreId,
+			timestamp: Date.now()
+		});
 	}
-
-	mut(mutAnnoyPlayer, {
-		id: uuid(),
-		kind: 'annoy',
-		actorPlayerId: userPlayerId as string,
-		targetPlayerId,
-		choreId: commandData.choreId,
-		timestamp: Date.now()
-	});
-
-});
+);

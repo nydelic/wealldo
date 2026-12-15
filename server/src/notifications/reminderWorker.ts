@@ -27,10 +27,7 @@ async function processReminders() {
 
 	// Cleanup old stale reminders
 	try {
-		await db
-			.deleteFrom('chore_reminder')
-			.where('trigger_at', '<', cutoffTime)
-			.execute();
+		await db.deleteFrom('chore_reminder').where('trigger_at', '<', cutoffTime).execute();
 	} catch (error) {
 		console.error('Failed to cleanup old chore reminders:', error);
 	}
@@ -64,7 +61,7 @@ async function processReminders() {
 			try {
 				const parsed = JSON.parse(reminder.message);
 				payload = { ...payload, ...parsed };
-			} catch (e) {
+			} catch {
 				payload.choreName = reminder.message;
 			}
 

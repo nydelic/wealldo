@@ -20,16 +20,18 @@
 						<Field.Label for="username">Username</Field.Label>
 						<Input id="username" {...register.fields.username.as('text')} autocomplete="username" />
 						{#each register.fields.username.issues() as issue, idx (idx)}
-							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
-							>
+							<Field.Description class="text-xs text-destructive">
+								{issue.message}
+							</Field.Description>
 						{/each}
 					</Field.Field>
 					<Field.Field>
 						<Field.Label for="email">Email</Field.Label>
 						<Input id="email" {...register.fields.email.as('email')} autocomplete="email" />
 						{#each register.fields.email.issues() as issue, idx (idx)}
-							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
-							>
+							<Field.Description class="text-xs text-destructive">
+								{issue.message}
+							</Field.Description>
 						{/each}
 					</Field.Field>
 					<Field.Field>
@@ -40,8 +42,9 @@
 							autocomplete="new-password"
 						/>
 						{#each register.fields.password.issues() as issue, idx (idx)}
-							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
-							>
+							<Field.Description class="text-xs text-destructive">
+								{issue.message}
+							</Field.Description>
 						{/each}
 					</Field.Field>
 				</Card.Content>
@@ -52,8 +55,10 @@
 					<div class="text-sm text-center text-muted-foreground">
 						Already have an account? <a
 							class="text-primary underline-offset-4 hover:underline"
-							href={resolve('login')}>Login</a
+							href={resolve('login')}
 						>
+							Login
+						</a>
 					</div>
 				</Card.Footer>
 			</Field.Group>

@@ -49,8 +49,9 @@
 							autocomplete="username"
 						/>
 						{#each login.fields.usernameEmail.issues() as issue, idx (idx)}
-							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
-							>
+							<Field.Description class="text-xs text-destructive">
+								{issue.message}
+							</Field.Description>
 						{/each}
 					</Field.Field>
 					<Field.Field>
@@ -69,8 +70,9 @@
 							autocomplete="current-password"
 						/>
 						{#each login.fields.password.issues() as issue, idx (idx)}
-							<Field.Description class="text-xs text-destructive">{issue.message}</Field.Description
-							>
+							<Field.Description class="text-xs text-destructive">
+								{issue.message}
+							</Field.Description>
 						{/each}
 					</Field.Field>
 				</Card.Content>
@@ -81,8 +83,10 @@
 					<div class="text-sm text-muted-foreground text-center">
 						Don't have an account? <a
 							class="text-primary underline-offset-4 hover:underline"
-							href={resolve('/(unauthed)/register')}>Register</a
+							href={resolve('/(unauthed)/register')}
 						>
+							Register
+						</a>
 					</div>
 
 					{#if import.meta.env.DEV}

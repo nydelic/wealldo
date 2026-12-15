@@ -24,9 +24,9 @@
 				</p>
 			</Card.Content>
 			<Card.Footer>
-				<a class="w-full flex items-center justify-center" href={resolve('login')}
-					><Button variant="outline" class="w-full">Back to Login</Button></a
-				>
+				<a class="w-full flex items-center justify-center" href={resolve('login')}>
+					<Button variant="outline" class="w-full">Back to Login</Button>
+				</a>
 			</Card.Footer>
 		{:else}
 			<form {...requestReset}>
@@ -49,8 +49,10 @@
 						<div class="text-sm text-muted-foreground text-center">
 							Remembered your password? <a
 								class="text-primary underline-offset-4 hover:underline"
-								href={resolve('login')}>Login</a
+								href={resolve('login')}
 							>
+								Login
+							</a>
 						</div>
 					</Card.Footer>
 				</Field.Group>

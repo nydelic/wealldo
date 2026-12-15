@@ -1,11 +1,12 @@
 {
 	"name": "@wealldo/root",
 	"version": "0.1.0",
+	"private": true,
 	"description": "",
+	"keywords": [],
+	"license": "MIT",
 	"author": "Josias Ribi <contact@josias.me> (https://josias.me/)",
 	"type": "module",
-	"license": "MIT",
-	"private": true,
 	"main": "index.js",
 	"scripts": {
 		"build": "pnpm --filter \"*\" build",
@@ -14,19 +15,27 @@
 		"dev:server": "pnpm --prefix server dev",
 		"dev:db": "docker compose up",
 		"dev": "FORCE_COLOR=1 pnpm run --stream /^dev:/",
-		"check": "pnpm --filter \"*\" check",
-		"lint": "pnpm --filter \"*\" lint",
-		"format": "pnpm --filter \"*\" format",
+		"check": "pnpm --filter @wealldo/shared check && pnpm --filter @wealldo/server check && pnpm --filter @wealldo/app check",
+		"lint": "pnpm run format:check && pnpm run lint:code",
+		"lint:code": "oxlint --type-aware server shared docker app/src app/tests && pnpm --filter @wealldo/app lint",
+		"format": "oxfmt",
+		"format:check": "oxfmt --check",
 		"test": "pnpm --filter \"*\" test",
 		"test:e2e": "pnpm --prefix app  test:e2e",
 		"test:e2e:report": "pnpm --prefix app  test:e2e:report",
 		"test:e2e:debug": "pnpm --prefix app  test:e2e:debug"
 	},
+	"devDependencies": {
+		"@rsvelte/cli": "^0.7.6",
+		"oxfmt": "^0.83.0",
+		"oxlint": "^1.98.0",
+		"oxlint-tsgolint": "^7.0.2009",
+		"typescript": "catalog:"
+	},
 	"engines": {
 		"node": ">=24.0.0",
-		"pnpm": ">=11.9.0",
-		"npm": ">=999.9.9"
+		"npm": ">=999.9.9",
+		"pnpm": ">=11.9.0"
 	},
-	"keywords": [],
 	"packageManager": "pnpm@12.14.0+sha512.c18ba6d87993d3d164cb5e8948f32b2c06ee854487e06cd8d86781342fb3e5bb4634367034711e86802baa9c37bea906ce1929ad08d70884c97d801df13389a6"
 }

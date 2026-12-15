@@ -17,21 +17,6 @@
 		"test": "vitest run",
 		"test:watch": "vitest"
 	},
-	"devDependencies": {
-		"@types/jsonwebtoken": "catalog:",
-		"@types/lodash": "catalog:",
-		"@types/node": "catalog:",
-		"@types/nodemailer": "^8.0.2",
-		"@types/pg": "catalog:",
-		"@types/ws": "^8.18.2",
-		"bcryptjs": "catalog:",
-		"kysely-codegen": "^0.20.0",
-		"kysely-ctl": "^0.22.0",
-		"typescript": "catalog:",
-		"vite": "catalog:",
-		"vite-node": "catalog:",
-		"vitest": "catalog:"
-	},
 	"dependencies": {
 		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
 		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
@@ -46,5 +31,20 @@
 		"uuid": "catalog:",
 		"web-push": "^3.6.7",
 		"ws": "^8.22.0"
+	},
+	"devDependencies": {
+		"@types/jsonwebtoken": "catalog:",
+		"@types/lodash": "catalog:",
+		"@types/node": "catalog:",
+		"@types/nodemailer": "^8.0.2",
+		"@types/pg": "catalog:",
+		"@types/ws": "^8.18.2",
+		"bcryptjs": "catalog:",
+		"kysely-codegen": "^0.20.0",
+		"kysely-ctl": "^0.22.0",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vite-node": "catalog:",
+		"vitest": "catalog:"
 	}
 }

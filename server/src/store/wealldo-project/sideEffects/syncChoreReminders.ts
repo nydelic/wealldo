@@ -49,7 +49,7 @@ export async function syncChoreReminders(
 		if (new Date(er.trigger_at).getTime() === dueAt) {
 			try {
 				existingPayload = JSON.parse(er.message);
-			} catch (e) {
+			} catch {
 				// Ignore if not JSON
 			}
 		}

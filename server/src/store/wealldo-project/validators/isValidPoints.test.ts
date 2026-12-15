@@ -7,7 +7,7 @@ describe('isValidPoints', () => {
 		expect.assertions(2);
 		const validator0 = isValidPoints(0);
 		const validator10 = isValidPoints(10);
-		
+
 		expect(() => validator0({} as any)).not.toThrow();
 		expect(() => validator10({} as any)).not.toThrow();
 	});

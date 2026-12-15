@@ -29,7 +29,7 @@ export const getSessions = query(async () => {
 
 	return sessions.map((s) => {
 		const isCurrent = s.token_hash === currentHash;
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
+		// oxlint-disable-next-line no-unused-vars
 		const { token_hash, ...rest } = s;
 		return { ...rest, isCurrent };
 	});

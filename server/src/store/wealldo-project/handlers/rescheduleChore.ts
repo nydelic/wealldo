@@ -6,14 +6,15 @@ import { isScheduledChore } from '../validators/isScheduledChore';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 
-export const rescheduleChore = createCommandHandler<WealldoStores, 'wealldo-project', 'reschedule-chore'>(
-	'reschedule-chore',
-	async ({ validateCommand, commandData, mut, meta, state }) => {
-		const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
-		validateCommand(isPlayerJoined(userPlayerId));
-		validateCommand(isExistingChore(commandData.choreId));
-		validateCommand(isScheduledChore(commandData.choreId));
+export const rescheduleChore = createCommandHandler<
+	WealldoStores,
+	'wealldo-project',
+	'reschedule-chore'
+>('reschedule-chore', async ({ validateCommand, commandData, mut, meta, state }) => {
+	const userPlayerId = getPlayerIdFromUser(meta.userId, state.current);
+	validateCommand(isPlayerJoined(userPlayerId));
+	validateCommand(isExistingChore(commandData.choreId));
+	validateCommand(isScheduledChore(commandData.choreId));
 
-		mut(mutRescheduleChore, { choreId: commandData.choreId, nextDueDate: commandData.nextDueDate });
-	}
-);
+	mut(mutRescheduleChore, { choreId: commandData.choreId, nextDueDate: commandData.nextDueDate });
+});

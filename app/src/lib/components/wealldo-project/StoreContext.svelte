@@ -26,6 +26,7 @@
 	let errorMessage = $state<string | null>(null);
 
 	let subscribedToInstanceId: string | null = null;
+	// oxlint-disable-next-line no-unused-vars -- upstream rsvelte bug #5498 on function-type params
 	let subscribeHandler: ((instanceId: string) => void) | null = null;
 
 	$effect(() => {
@@ -96,8 +97,10 @@
 		<p class="text-muted-foreground text-xs">{errorMessage}</p>
 		<a
 			href={resolve('/')}
-			class={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'mt-4')}>Go back to Home</a
+			class={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'mt-4')}
 		>
+			Go back to Home
+		</a>
 		<Button
 			type="button"
 			variant="outline"

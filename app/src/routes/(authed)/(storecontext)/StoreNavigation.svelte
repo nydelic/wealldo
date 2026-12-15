@@ -172,9 +172,9 @@
 								<item.icon
 									class="w-5 h-5 drop-shadow-[0_0_12px_rgba(251,191,36,1)] animate-pulse"
 								/>
-								<span class="font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
-									>{item.label}</span
-								>
+								<span class="font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]">
+									{item.label}
+								</span>
 							</button>
 						{/snippet}
 					</Sidebar.MenuButton>
@@ -322,9 +322,9 @@
 								<item.icon
 									class="w-5 h-5 drop-shadow-[0_0_12px_rgba(251,191,36,1)] animate-pulse"
 								/>
-								<span class="text-[0.65rem] font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
-									>{item.label}</span
-								>
+								<span class="text-[0.65rem] font-bold drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]">
+									{item.label}
+								</span>
 							</button>
 						{:else}
 							{@const href = resolve(item.path, { instance_id: instanceId })}

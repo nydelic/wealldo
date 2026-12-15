@@ -14,9 +14,9 @@
 		{#if errResult?.error}
 			<p>{errResult.error}</p>
 		{/if}
-		<a class={cn(buttonVariants({ variant: 'default', size: 'sm' }))} href={resolve('/')}
-			>Return to Homepage</a
-		>
+		<a class={cn(buttonVariants({ variant: 'default', size: 'sm' }))} href={resolve('/')}>
+			Return to Homepage
+		</a>
 	</div>
 
 	{#snippet pending()}

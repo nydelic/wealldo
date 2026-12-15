@@ -35,8 +35,9 @@
 		{#if legalEmail}
 			<h2 class="text-2xl font-bold mt-8 mb-4">Contact</h2>
 			<p class="text-muted-foreground mb-4">
-				Email: <a href={`mailto:${legalEmail}`} class="text-primary hover:underline">{legalEmail}</a
-				>
+				Email: <a href={`mailto:${legalEmail}`} class="text-primary hover:underline">
+					{legalEmail}
+				</a>
 			</p>
 		{/if}
 

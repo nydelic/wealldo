@@ -55,8 +55,10 @@
 					<Button
 						variant="destructive"
 						type="button"
-						onclick={() => (showUnsubscribeConfirm = true)}>Disable Notifications</Button
+						onclick={() => (showUnsubscribeConfirm = true)}
 					>
+						Disable Notifications
+					</Button>
 				{:else}
 					<Button type="button" disabled={isSaving} onclick={handleNotificationActivation}>
 						{isSaving ? 'Enabling...' : 'Enable Notifications'}
@@ -84,10 +86,10 @@
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Disable notifications?</AlertDialog.Title>
-			<AlertDialog.Description
-				>Are you sure you want to disable notifications on this device? You will no longer receive
-				reminders here.</AlertDialog.Description
-			>
+			<AlertDialog.Description>
+				Are you sure you want to disable notifications on this device? You will no longer receive
+				reminders here.
+			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
@@ -106,8 +108,10 @@
 					} catch (err) {
 						console.error('Failed to clear push subscriptions:', err);
 					}
-				}}>Disable</AlertDialog.Action
+				}}
 			>
+				Disable
+			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

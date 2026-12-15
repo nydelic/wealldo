@@ -126,48 +126,48 @@ All runtime settings are configured via environment variables (all optional exce
 
 ### Core & Reverse Proxy
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `DATABASE_URL` | *(set by compose)* | PostgreSQL connection string. |
-| `JWT_SECRET` | **Required** | Secret used to sign auth & WebSocket JWTs (e.g. `openssl rand -hex 32`). |
-| `WEALLDO_VERSION` | `latest` | Docker image tag used by `compose.prod.yaml` (e.g. `0.1.0`, `0.1`, `latest`). |
-| `PORT` | `3000` | Port for HTTP + WebSocket traffic. |
-| `ORIGIN` | *(empty)* | Public URL (e.g. `https://wealldo.example.com`). Strongly recommended behind HTTPS reverse proxies. |
-| `TRUST_PROXY` | `false` | Set `true` only if behind a trusted reverse proxy without a single fixed `ORIGIN`. |
-| `ADMIN_PASSWORD` | *(disabled)* | Password for `/admin/login`. Leave empty to disable the admin dashboard. |
-| `SKIP_MIGRATIONS` | `false` | Set `true` to skip automatic migrations on container startup. |
+| Variable          | Default            | Description                                                                                         |
+| ----------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`    | _(set by compose)_ | PostgreSQL connection string.                                                                       |
+| `JWT_SECRET`      | **Required**       | Secret used to sign auth & WebSocket JWTs (e.g. `openssl rand -hex 32`).                            |
+| `WEALLDO_VERSION` | `latest`           | Docker image tag used by `compose.prod.yaml` (e.g. `0.1.0`, `0.1`, `latest`).                       |
+| `PORT`            | `3000`             | Port for HTTP + WebSocket traffic.                                                                  |
+| `ORIGIN`          | _(empty)_          | Public URL (e.g. `https://wealldo.example.com`). Strongly recommended behind HTTPS reverse proxies. |
+| `TRUST_PROXY`     | `false`            | Set `true` only if behind a trusted reverse proxy without a single fixed `ORIGIN`.                  |
+| `ADMIN_PASSWORD`  | _(disabled)_       | Password for `/admin/login`. Leave empty to disable the admin dashboard.                            |
+| `SKIP_MIGRATIONS` | `false`            | Set `true` to skip automatic migrations on container startup.                                       |
 
 ### Email (Password Resets)
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `SMTP_HOST` | `localhost` | SMTP server hostname. |
-| `SMTP_PORT` | `1025` | SMTP port (`465` automatically enables implicit TLS). |
-| `SMTP_USER` | *(empty)* | SMTP username. |
-| `SMTP_PASS` | *(empty)* | SMTP password. |
-| `SMTP_FROM` | *(derived)* | Explicit `From` address (e.g. `noreply@example.com` or `"Wealldo" <noreply@example.com>`). |
+| Variable    | Default     | Description                                                                                |
+| ----------- | ----------- | ------------------------------------------------------------------------------------------ |
+| `SMTP_HOST` | `localhost` | SMTP server hostname.                                                                      |
+| `SMTP_PORT` | `1025`      | SMTP port (`465` automatically enables implicit TLS).                                      |
+| `SMTP_USER` | _(empty)_   | SMTP username.                                                                             |
+| `SMTP_PASS` | _(empty)_   | SMTP password.                                                                             |
+| `SMTP_FROM` | _(derived)_ | Explicit `From` address (e.g. `noreply@example.com` or `"Wealldo" <noreply@example.com>`). |
 
 ### Web Push Notifications
 
 Generate a VAPID keypair once via `pnpx web-push generate-vapid-keys`:
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PUBLIC_VAPID_KEY` | `disabled` | Public VAPID key (set to `disabled` to hide push prompts). |
-| `VAPID_PRIVATE_KEY` | *(empty)* | Private VAPID key. |
-| `VAPID_CONTACT_EMAIL` | *(empty)* | Contact email sent with push requests (e.g. `admin@example.com`). |
+| Variable              | Default    | Description                                                       |
+| --------------------- | ---------- | ----------------------------------------------------------------- |
+| `PUBLIC_VAPID_KEY`    | `disabled` | Public VAPID key (set to `disabled` to hide push prompts).        |
+| `VAPID_PRIVATE_KEY`   | _(empty)_  | Private VAPID key.                                                |
+| `VAPID_CONTACT_EMAIL` | _(empty)_  | Contact email sent with push requests (e.g. `admin@example.com`). |
 
 ### Optional Public Instance / Legal / Analytics
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PUBLIC_APP_URL` | *(request origin)* | Canonical base URL for Open Graph / Twitter meta tags. |
-| `PUBLIC_UMAMI_SCRIPT_URL` | *(disabled)* | Optional Umami analytics script URL. |
-| `PUBLIC_UMAMI_WEBSITE_ID` | *(disabled)* | Optional Umami website ID (both vars must be set to enable analytics). |
-| `PUBLIC_LEGAL_ENTITY` | *(empty)* | Operator/organization name shown on legal pages and footer. |
-| `PUBLIC_LEGAL_ADDRESS` | *(empty)* | Operator postal address for `/imprint` (supports `\n` for line breaks). |
-| `PUBLIC_LEGAL_EMAIL` | *(empty)* | Contact email for `/imprint` and `/privacy-policy`. |
-| `PUBLIC_LEGAL_JURISDICTION` | *(empty)* | Governing law jurisdiction for `/terms-of-service`. |
+| Variable                    | Default            | Description                                                             |
+| --------------------------- | ------------------ | ----------------------------------------------------------------------- |
+| `PUBLIC_APP_URL`            | _(request origin)_ | Canonical base URL for Open Graph / Twitter meta tags.                  |
+| `PUBLIC_UMAMI_SCRIPT_URL`   | _(disabled)_       | Optional Umami analytics script URL.                                    |
+| `PUBLIC_UMAMI_WEBSITE_ID`   | _(disabled)_       | Optional Umami website ID (both vars must be set to enable analytics).  |
+| `PUBLIC_LEGAL_ENTITY`       | _(empty)_          | Operator/organization name shown on legal pages and footer.             |
+| `PUBLIC_LEGAL_ADDRESS`      | _(empty)_          | Operator postal address for `/imprint` (supports `\n` for line breaks). |
+| `PUBLIC_LEGAL_EMAIL`        | _(empty)_          | Contact email for `/imprint` and `/privacy-policy`.                     |
+| `PUBLIC_LEGAL_JURISDICTION` | _(empty)_          | Governing law jurisdiction for `/terms-of-service`.                     |
 
 ---
 

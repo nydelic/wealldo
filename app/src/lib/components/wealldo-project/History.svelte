@@ -25,21 +25,18 @@
 							<div class="flex justify-between items-start gap-4">
 								<div class="flex flex-col gap-1">
 									<div>
-										<strong
-											>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
-										>
+										<strong>
+											{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}
+										</strong>
 										<span class="text-muted-foreground"> completed </span>
 										<strong>{event.choreName}</strong>
 									</div>
 									<div class="text-muted-foreground flex flex-wrap items-center gap-1">
 										{#if event.assigneeId !== null && event.playerId !== event.assigneeId}
 											<span>
-												for <strong
-													>{getPlayerDisplayName(
-														event.assigneeId,
-														storeCtx.obfuscatedState()
-													)}</strong
-												> &bull;
+												for <strong>
+													{getPlayerDisplayName(event.assigneeId, storeCtx.obfuscatedState())}
+												</strong> &bull;
 											</span>
 										{/if}
 										<span>{formatDate(event.completedAt)}</span>
@@ -54,24 +51,18 @@
 						<Card.Content>
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
 								<div>
-									<strong class="text-destructive"
-										>🚨 {getPlayerDisplayName(
-											event.actorPlayerId,
-											storeCtx.obfuscatedState()
-										)}</strong
-									>
+									<strong class="text-destructive">
+										🚨 {getPlayerDisplayName(event.actorPlayerId, storeCtx.obfuscatedState())}
+									</strong>
 									<span class="text-muted-foreground"> reminded </span>
-									<strong
-										>{getPlayerDisplayName(
-											event.targetPlayerId,
-											storeCtx.obfuscatedState()
-										)}</strong
-									>
+									<strong>
+										{getPlayerDisplayName(event.targetPlayerId, storeCtx.obfuscatedState())}
+									</strong>
 									<span class="text-muted-foreground"> to do their chore!</span>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -85,9 +76,9 @@
 									</strong>
 									<span class="text-muted-foreground"> reset the scores!</span>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -101,9 +92,9 @@
 									</strong>
 									<span class="text-muted-foreground"> redistributed all chores!</span>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -117,9 +108,9 @@
 									</strong>
 									<span class="text-muted-foreground"> manually updated player stats</span>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -128,8 +119,9 @@
 						<Card.Content>
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
 								<div>
-									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
-									>
+									<strong>
+										{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}
+									</strong>
 									<span class="text-muted-foreground">
 										{#if event.action === 'add-note' || event.action === 'update-note'}
 											updated a note
@@ -142,9 +134,9 @@
 										{/if}
 									</span>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -164,9 +156,9 @@
 										{/if}
 									</span>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -175,8 +167,9 @@
 						<Card.Content>
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
 								<div>
-									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
-									>
+									<strong>
+										{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}
+									</strong>
 									<span class="text-muted-foreground">
 										{#if event.action === 'add-expense'}
 											added an expense:
@@ -188,9 +181,9 @@
 									</span>
 									<strong>{event.expenseName}</strong>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -199,14 +192,15 @@
 						<Card.Content>
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
 								<div>
-									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
-									>
+									<strong>
+										{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}
+									</strong>
 									<span class="text-muted-foreground"> added a shopping item: </span>
 									<strong>{event.itemName}</strong>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -215,13 +209,14 @@
 						<Card.Content>
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
 								<div>
-									<strong>{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}</strong
-									>
+									<strong>
+										{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}
+									</strong>
 									<span class="text-muted-foreground"> settled up all expenses!</span>
 								</div>
-								<span class="text-muted-foreground whitespace-nowrap"
-									>{formatDate(event.timestamp)}</span
-								>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
 							</div>
 						</Card.Content>
 					</Card.Root>

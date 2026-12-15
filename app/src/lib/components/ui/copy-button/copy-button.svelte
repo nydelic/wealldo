@@ -10,6 +10,7 @@
 			text: string;
 			icon?: Snippet<[]>;
 			animationDuration?: number;
+			// oxlint-disable-next-line no-unused-vars -- upstream rsvelte bug #5498 on function-type params
 			onCopy?: (status: 'success' | 'failure' | undefined) => void;
 		}
 	>;
@@ -68,7 +69,7 @@
 	class={cn('flex items-center gap-2', className)}
 	type="button"
 	name="copy"
-	{...merged as /* eslint-disable-line @typescript-eslint/no-explicit-any */ any}
+	{...merged as /* oxlint-disable-line typescript/no-explicit-any */ any}
 >
 	{#if clipboard.status === 'success'}
 		<div in:scale={{ duration: animationDuration, start: 0.85 }}>
