@@ -25,5 +25,12 @@ export const variables = defineEnvVars({
 	PUBLIC_NUFS_SOCKET_URL: {
 		public: true,
 		schema: (input) => input ?? ''
-	}
+	},
+	PUBLIC_APP_URL: { public: true, schema: (input) => input ?? '' },
+	PUBLIC_UMAMI_SCRIPT_URL: { public: true, schema: (input) => input ?? '' },
+	PUBLIC_UMAMI_WEBSITE_ID: { public: true, schema: (input) => input ?? '' },
+	PUBLIC_LEGAL_ENTITY: { public: true, schema: (input) => input ?? '' },
+	PUBLIC_LEGAL_ADDRESS: { public: true, schema: (input) => input ?? '' },
+	PUBLIC_LEGAL_EMAIL: { public: true, schema: (input) => input ?? '' },
+	PUBLIC_LEGAL_JURISDICTION: { public: true, schema: (input) => input ?? '' }
 });
