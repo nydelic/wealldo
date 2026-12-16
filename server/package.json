@@ -13,7 +13,7 @@
 		"db:reset": "pnpm run db:rollback && pnpm run db:migrate && pnpm run db:seed",
 		"check": "tsc -b",
 		"check:watch": "tsc -b --watch",
-		"debug": "pnpx cross-env DEBUG=* npm run dev",
+		"debug": "pnpx cross-env DEBUG=* pnpm run dev",
 		"test": "vitest run",
 		"test:watch": "vitest"
 	},

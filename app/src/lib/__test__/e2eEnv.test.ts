@@ -148,8 +148,7 @@ describe('e2eEnv', () => {
 			VITE_DATABASE_URL: 'postgresql://wealldo:wealldo@localhost:5433/wealldo',
 			VITE_JWT_SECRET: 'e2e-test-jwt-secret',
 			VITE_HOST: 'localhost',
-			VITE_PORT: '3033',
-			VITE_CORS_ORIGINS: 'http://localhost:5173,http://localhost:4173'
+			VITE_PORT: '3033'
 		});
 		expect(result.serverEnv).not.toHaveProperty('VITE_VAPID_PUBLIC_KEY');
 		expect(result.serverEnv).not.toHaveProperty('VITE_VAPID_PRIVATE_KEY');
