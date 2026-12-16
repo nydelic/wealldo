@@ -1,3 +1,4 @@
+import path from 'node:path';
 import adapter from '@sveltejs/adapter-node';
 
 import { defineConfig } from 'vitest/config';
@@ -6,12 +7,16 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+	resolve: {
+		alias: {
+			$shared: path.resolve(import.meta.dirname, '../shared/src')
+		}
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({
 			compilerOptions: { experimental: { async: true } },
 			adapter: adapter(),
-			alias: { $shared: '../shared/src' },
 			experimental: { remoteFunctions: true }
 		})
 	],

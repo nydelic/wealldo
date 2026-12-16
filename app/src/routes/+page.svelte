@@ -2,7 +2,11 @@
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import { cn } from '#lib/utils.js';
-	import { CheckCircle2, Home, CreditCard, ArrowRight, NotebookPen } from '@lucide/svelte';
+	import CheckCircle2 from '@lucide/svelte/icons/circle-check';
+	import Home from '@lucide/svelte/icons/house';
+	import CreditCard from '@lucide/svelte/icons/credit-card';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
 	import { PUBLIC_LEGAL_ADDRESS, PUBLIC_LEGAL_EMAIL, PUBLIC_LEGAL_ENTITY } from '$app/env/public';
 	import { hasImprintConfig } from '#lib/utils/publicConfig.js';

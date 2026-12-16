@@ -7,7 +7,7 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { cn } from '#lib/utils.js';
-	import { ListTodo } from '@lucide/svelte';
+	import ListTodo from '@lucide/svelte/icons/list-todo';
 
 	const storeCtx = getStoreCtx();
 

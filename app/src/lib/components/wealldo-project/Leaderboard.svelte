@@ -6,7 +6,10 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Avatar from '#lib/components/ui/avatar/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { BellOff, RefreshCw, Settings2, MoreVertical } from '@lucide/svelte';
+	import BellOff from '@lucide/svelte/icons/bell-off';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+	import Settings2 from '@lucide/svelte/icons/settings-2';
+	import MoreVertical from '@lucide/svelte/icons/ellipsis-vertical';
 	import EditStatsDialog from './EditStatsDialog.svelte';
 	import { getNotifiableUsers } from '#lib/components/notifications/getNotifiableUsers.remote.js';
 	import { onMount } from 'svelte';

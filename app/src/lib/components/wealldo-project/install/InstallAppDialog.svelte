@@ -2,7 +2,12 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { onMount } from 'svelte';
-	import { Apple, Bot, Grid2x2, Smartphone, Share, SquarePlus } from '@lucide/svelte';
+	import Apple from '@lucide/svelte/icons/apple';
+	import Bot from '@lucide/svelte/icons/bot';
+	import Grid2x2 from '@lucide/svelte/icons/grid-2x2';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
+	import Share from '@lucide/svelte/icons/share';
+	import SquarePlus from '@lucide/svelte/icons/square-plus';
 	import Button from '#lib/components/ui/button/button.svelte';
 
 	let { open = $bindable(false), onDismiss }: { open: boolean; onDismiss: () => void } = $props();

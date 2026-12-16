@@ -4,7 +4,7 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
-	import { Heart } from '@lucide/svelte';
+	import Heart from '@lucide/svelte/icons/heart';
 
 	let open = $state(false);
 

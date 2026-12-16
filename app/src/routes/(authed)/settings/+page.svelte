@@ -5,7 +5,10 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
-	import { LogOut, Laptop, Smartphone, Trash2 } from '@lucide/svelte';
+	import LogOut from '@lucide/svelte/icons/log-out';
+	import Laptop from '@lucide/svelte/icons/laptop';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
+	import Trash2 from '@lucide/svelte/icons/trash';
 	import { logout } from '../../logout.remote';
 	import { getUserCtx } from '#lib/context/userContext.js';
 	import NotificationsToggle from '#lib/components/notifications/NotificationsToggle.svelte';

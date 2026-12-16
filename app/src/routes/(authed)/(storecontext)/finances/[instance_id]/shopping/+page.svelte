@@ -8,7 +8,9 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
-	import { ShoppingCart, Plus, Trash2 } from '@lucide/svelte';
+	import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Trash2 from '@lucide/svelte/icons/trash';
 	import { emitChoreMove } from '#lib/components/wealldo-project/chores.js';
 	import BeneficiarySelector from '../BeneficiarySelector.svelte';
 

@@ -9,14 +9,12 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
-	import {
-		CircleDollarSign,
-		Plus,
-		ArrowLeftRight,
-		Trash2,
-		Pencil,
-		ArrowRight
-	} from '@lucide/svelte';
+	import CircleDollarSign from '@lucide/svelte/icons/circle-dollar-sign';
+	import Plus from '@lucide/svelte/icons/plus';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import Trash2 from '@lucide/svelte/icons/trash';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { emitChoreMove } from '#lib/components/wealldo-project/chores.js';
 	import BeneficiarySelector from './BeneficiarySelector.svelte';
 	import type { Expense } from '$shared/store/wealldo-project/types/finances/expense';

@@ -6,7 +6,10 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
-	import { Plus, Trash2, Edit2, Check } from '@lucide/svelte';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Trash2 from '@lucide/svelte/icons/trash';
+	import Edit2 from '@lucide/svelte/icons/pen';
+	import Check from '@lucide/svelte/icons/check';
 
 	import { emitChoreMove } from '#lib/components/wealldo-project/chores.js';
 

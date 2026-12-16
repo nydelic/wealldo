@@ -6,7 +6,12 @@
 	import * as InputOTP from '#lib/components/ui/input-otp/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Check, ChevronsUpDown, LayoutDashboard, KeyRound, Plus, Settings } from '@lucide/svelte';
+	import Check from '@lucide/svelte/icons/check';
+	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
+	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
+	import KeyRound from '@lucide/svelte/icons/key-round';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Settings from '@lucide/svelte/icons/settings';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getActiveStores } from '../../../../routes/activeStores.remote';

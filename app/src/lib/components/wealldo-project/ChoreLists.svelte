@@ -8,7 +8,8 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
-	import { Trash2, Pencil } from '@lucide/svelte';
+	import Trash2 from '@lucide/svelte/icons/trash';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import ChoreForm from './ChoreForm.svelte';
 
 	const storeCtx = getStoreCtx();
