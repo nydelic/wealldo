@@ -15,7 +15,8 @@ export async function seed(db: Kysely<DB>): Promise<void> {
 			.insertInto('wealldo-project')
 			.values({
 				id: store.id,
-				data: JSON.stringify(generatedStore)
+				data: JSON.stringify(generatedStore),
+				...('name' in store ? { name: store.name } : {})
 			})
 			.execute();
 

@@ -6,6 +6,12 @@ const now = 1767090000000;
 const kitchenListId = 'list-kitchen';
 const bathroomListId = 'list-bathroom';
 
+function localNoon(referenceNow: number): number {
+	const d = new Date(referenceNow);
+	d.setHours(12, 0, 0, 0);
+	return d.getTime();
+}
+
 function toChoreDefinitions(chores: ChoreDefinition[]): StoreState['choreDefinitions'] {
 	const result: StoreState['choreDefinitions'] = {};
 	for (const chore of chores) {
@@ -149,3 +155,75 @@ export const FAIR_SCHEDULING_CHORES: StoreState['choreDefinitions'] = toChoreDef
 ]);
 
 export const STATS_CHORES: StoreState['choreDefinitions'] = toChoreDefinitions([STATS_CHORE]);
+
+/**
+ * Deterministic showcase chores relative to `referenceNow` so the demo board
+ * shows populated Overdue, Due today, and Upcoming sections with zero overlap
+ * with continuous chores added by `showcase.test.ts`.
+ */
+export function createShowcaseChores(
+	referenceNow: number = Date.now()
+): StoreState['choreDefinitions'] {
+	const noonToday = localNoon(referenceNow);
+	return toChoreDefinitions([
+		{
+			id: 'showcase-chore-bathroom',
+			listId: bathroomListId,
+			name: 'Clean the bathroom',
+			description: 'Scrub sink, mirror, toilet and shower',
+			points: 5,
+			kind: 'scheduled',
+			recurrence: { kind: 'weekly', interval: 1 },
+			anchorDate: noonToday - 2 * DAY_MS,
+			lastCompletedAt: null,
+			createdBy: 'player-1',
+			checklist: ['Scrub sink & mirror', 'Clean toilet', 'Rinse shower'],
+			assignee: 'player-2',
+			completionsByAssignee: {
+				'player-1': 3,
+				'player-2': 2
+			},
+			schedulingStrategy: 'balanced'
+		},
+		{
+			id: 'showcase-chore-dishes',
+			listId: kitchenListId,
+			name: 'Do the dishes',
+			description: 'Wash, dry and put away all dishes',
+			points: 2,
+			kind: 'scheduled',
+			recurrence: { kind: 'daily', interval: 1 },
+			anchorDate: noonToday,
+			lastCompletedAt: null,
+			createdBy: 'player-1',
+			checklist: ['Wash & rinse', 'Dry', 'Put away'],
+			assignee: 'player-1',
+			completionsByAssignee: {
+				'player-1': 5,
+				'player-2': 4
+			},
+			schedulingStrategy: 'balanced'
+		},
+		{
+			id: 'showcase-chore-vacuum',
+			listId: kitchenListId,
+			name: 'Vacuum living room',
+			description: 'Vacuum rug, sofa area, and hallway',
+			points: 4,
+			kind: 'scheduled',
+			recurrence: { kind: 'weekly', interval: 1 },
+			anchorDate: noonToday + 3 * DAY_MS,
+			lastCompletedAt: null,
+			createdBy: 'player-2',
+			checklist: ['Vacuum rug', 'Vacuum hallway'],
+			assignee: 'player-2',
+			completionsByAssignee: {
+				'player-1': 2,
+				'player-2': 2
+			},
+			schedulingStrategy: 'balanced'
+		}
+	]);
+}
+
+export const SHOWCASE_CHORES: StoreState['choreDefinitions'] = createShowcaseChores();
