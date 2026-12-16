@@ -123,10 +123,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel onclick={() => (confirmResetOverdue = false)}>Cancel</AlertDialog.Cancel>
-			<AlertDialog.Action
-				class="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-				onclick={resetOverdueStats}
-			>
+			<AlertDialog.Action variant="destructive" onclick={resetOverdueStats}>
 				Reset Overdue Stats
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
@@ -196,17 +193,17 @@
 	{#each entries as entry, index (entry.playerId)}
 		{@const stats = overdueStats[entry.playerId]}
 		<Card.Root class={index === 0 ? 'border-primary' : ''}>
-			<Card.Content class="flex items-center gap-4">
+			<Card.Content class="flex items-center gap-3 sm:gap-4">
 				<Avatar.Root>
 					<Avatar.Fallback class={index === 0 ? 'bg-primary text-primary-foreground' : ''}>
 						#{index + 1}
 					</Avatar.Fallback>
 				</Avatar.Root>
 				<div class="flex-1 min-w-0">
-					<div class="flex items-center gap-2">
+					<div class="flex items-center gap-1.5">
 						<p class="font-semibold truncate">{entry.player.displayName}</p>
 						{#if !loading && !notifiableUsers.includes(entry.player.user)}
-							<div title="Notifications disabled">
+							<div class="shrink-0" title="Notifications disabled">
 								<BellOff class="w-3 h-3 text-muted-foreground" />
 							</div>
 						{/if}
@@ -220,7 +217,7 @@
 							{stats.totalChores === 1 ? 'chore' : 'chores'} &middot; {stats.lateCount} late
 							{#if stats.openOverdueCount > 0}
 								&middot;
-								<span class="text-destructive font-medium">
+								<span class="text-destructive font-medium whitespace-nowrap">
 									{stats.openOverdueCount} overdue now
 								</span>
 							{/if}
@@ -229,7 +226,9 @@
 						{/if}
 					</p>
 				</div>
-				<div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+				<div
+					class="flex flex-col-reverse items-end gap-1 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-2 shrink-0"
+				>
 					{#if stats && stats.meanOverdueDays !== null}
 						{@const mean = stats.meanOverdueDays}
 						<Tooltip.Root>

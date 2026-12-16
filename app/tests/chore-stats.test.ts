@@ -1,5 +1,47 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
 import { UserPage } from './pages/UserPage';
+
+const SCREENSHOT_DIR = path.resolve('test-results/screenshots/overdue-stats');
+
+async function captureScreenshot(
+	page: Page,
+	testInfo: TestInfo,
+	name: string,
+	options: {
+		viewport?: { width: number; height: number };
+		colorScheme?: 'light' | 'dark';
+	} = {}
+) {
+	fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+	const previousViewport = page.viewportSize();
+	try {
+		if (options.viewport) {
+			await page.setViewportSize(options.viewport);
+		}
+		if (options.colorScheme) {
+			await page.emulateMedia({ colorScheme: options.colorScheme });
+		}
+		await page.waitForTimeout(250);
+
+		const noHorizontalOverflow = await page.evaluate(
+			() => document.documentElement.scrollWidth <= window.innerWidth
+		);
+		expect(noHorizontalOverflow, `Unexpected horizontal overflow on ${name}`).toBe(true);
+
+		const filePath = path.join(SCREENSHOT_DIR, `${name}.png`);
+		await page.screenshot({ path: filePath });
+		await testInfo.attach(name, { path: filePath, contentType: 'image/png' });
+	} finally {
+		if (options.colorScheme) {
+			await page.emulateMedia({ colorScheme: 'light' });
+		}
+		if (options.viewport && previousViewport) {
+			await page.setViewportSize(previousViewport);
+		}
+	}
+}
 
 function toLocalDateInput(offsetDays: number): string {
 	const d = new Date();
@@ -15,6 +57,10 @@ test.describe('Chore Stats UI', () => {
 
 	test.beforeEach(async ({ browser }) => {
 		const page = await browser.newPage();
+		await page.addInitScript(() => {
+			localStorage.setItem('notifications_banner_dismissed', '1');
+			localStorage.setItem('install_instructions_dismissed', '1');
+		});
 		userPage = new UserPage(page);
 		// Login as user1
 		await userPage.login('user1');
@@ -50,6 +96,7 @@ test.describe('Chore Stats UI', () => {
 	});
 
 	test('should track overdue days on board, history, and leaderboard', async () => {
+		const testInfo = test.info();
 		await userPage.gotoStore('storeChoreOverdueStats');
 		const page = userPage.page;
 
@@ -87,6 +134,11 @@ test.describe('Chore Stats UI', () => {
 			.filter({ hasText: 'Late Chore' });
 		await expect(overdueCard).toBeVisible();
 		await expect(overdueCard.locator('[data-testid^="overdue-badge-"]')).toHaveText('3d overdue');
+		await captureScreenshot(page, testInfo, '01-board-overdue-badge-light');
+		await captureScreenshot(page, testInfo, '01-board-overdue-badge-mobile-dark', {
+			viewport: { width: 390, height: 844 },
+			colorScheme: 'dark'
+		});
 
 		// 3. Before completing, Leaderboard already reflects live open overdue chore
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
@@ -99,6 +151,11 @@ test.describe('Chore Stats UI', () => {
 		await expect(page.getByTestId('overdue-summary-player-2')).toHaveText(
 			'No scheduled chores yet'
 		);
+		await captureScreenshot(page, testInfo, '02-leaderboard-live-overdue-light');
+		await captureScreenshot(page, testInfo, '02-leaderboard-live-overdue-mobile-dark', {
+			viewport: { width: 390, height: 844 },
+			colorScheme: 'dark'
+		});
 
 		// 4. Complete Late Chore and check History shows 3d late
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
@@ -113,6 +170,7 @@ test.describe('Chore Stats UI', () => {
 			.locator('[data-testid^="history-late-"]')
 			.first();
 		await expect(lateHistoryBadge).toHaveText('3d late');
+		await captureScreenshot(page, testInfo, '03-history-late-badge-light');
 
 		// Leaderboard still keeps 3d late mean, without "overdue now"
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
@@ -142,24 +200,46 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 1.5d late');
 		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('2 chores · 1 late');
+		await captureScreenshot(page, testInfo, '04-leaderboard-mixed-amber-mobile', {
+			viewport: { width: 390, height: 844 },
+			colorScheme: 'light'
+		});
 
 		// 6. Edit overdue stats manually (e.g. fix a forgotten completion) without touching points
 		await page.getByRole('button', { name: 'Open menu' }).click();
 		await page.getByRole('menuitem', { name: /Edit Stats/i }).click();
 		const editDialog = page.getByRole('dialog');
 		await expect(editDialog).toBeVisible();
+		await expect(editDialog).toContainText('Completed avg: 1.5d late');
+		await captureScreenshot(page, testInfo, '05-edit-stats-dialog-mobile-light', {
+			viewport: { width: 390, height: 844 },
+			colorScheme: 'light'
+		});
+		await captureScreenshot(page, testInfo, '05-edit-stats-dialog-dark', {
+			colorScheme: 'dark'
+		});
+
+		// Test Reset to 0 button updates preview immediately, then set back to 2 on-time chores
+		await editDialog.getByTestId('reset-player-overdue-player-1').click();
+		await expect(editDialog).toContainText('No completed chores tracked');
+
+		await editDialog.getByTestId('edit-overdue-chores-player-1').fill('2');
 		await editDialog.getByTestId('edit-overdue-days-player-1').fill('0');
 		await editDialog.getByTestId('edit-overdue-late-player-1').fill('0');
+		await expect(editDialog).toContainText('Completed avg: On time');
 		await editDialog.getByRole('button', { name: 'Save Changes' }).click();
 		await expect(editDialog).not.toBeVisible();
 
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('On time');
 		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('2 chores · 0 late');
 		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
+		await captureScreenshot(page, testInfo, '06-leaderboard-on-time-light');
 
 		// 7. Reset Overdue Stats clears overdue stats while preserving points
 		await page.getByRole('button', { name: 'Open menu' }).click();
 		await page.getByRole('menuitem', { name: /Reset Overdue Stats/i }).click();
+		await expect(page.getByRole('alertdialog')).toBeVisible();
+		await captureScreenshot(page, testInfo, '07-reset-overdue-dialog-light');
 		await page
 			.getByRole('alertdialog')
 			.getByRole('button', { name: 'Reset Overdue Stats' })
@@ -170,7 +250,13 @@ test.describe('Chore Stats UI', () => {
 		);
 		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
 
+		// Verify overdue-stats-reset appears in History
+		await page.getByRole('link', { name: 'History', exact: true }).click();
+		await expect(page.getByTestId('history-list')).toContainText('reset the overdue stats!');
+		await captureScreenshot(page, testInfo, '08-history-overdue-reset-light');
+
 		// 8. Reset Scores clears points as well
+		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await page.getByRole('button', { name: 'Open menu' }).click();
 		await page.getByRole('menuitem', { name: /Reset Scores/i }).click();
 		await page.getByRole('alertdialog').getByRole('button', { name: 'Reset Scores' }).click();

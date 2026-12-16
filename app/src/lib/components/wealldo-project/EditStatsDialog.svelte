@@ -218,7 +218,7 @@
 										Reset to 0
 									</Button>
 								</div>
-								<div class="grid grid-cols-3 gap-2">
+								<div class="grid grid-cols-3 items-end gap-2">
 									<div class="space-y-1">
 										<Label for={`overdue-days-${p.playerId}`} class="text-xs text-muted-foreground">
 											Overdue days
