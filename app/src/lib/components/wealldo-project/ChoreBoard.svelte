@@ -8,6 +8,10 @@
 		endOfDay
 	} from '$shared/store/wealldo-project/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
+	import {
+		getEligiblePlayerIds,
+		hasRestrictedAssigneePool
+	} from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { getNextDueDate } from '$shared/store/wealldo-project/aggregators/getNextDueDate';
 	import { getOverdueDays } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
@@ -28,6 +32,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import MoreHorizontal from '@lucide/svelte/icons/ellipsis';
 	import User from '@lucide/svelte/icons/user';
+	import Users from '@lucide/svelte/icons/users';
 	import { onMount } from 'svelte';
 
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -35,6 +40,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import type {
@@ -188,6 +194,22 @@
 	let reassignChoreId: string | null = $state(null);
 	let reassignAssigneeId: string = $state('');
 
+	const reassignChore = $derived(
+		reassignChoreId ? storeCtx.obfuscatedState().choreDefinitions[reassignChoreId] : null
+	);
+	const isReassignRestricted = $derived(
+		reassignChore ? hasRestrictedAssigneePool(storeCtx.obfuscatedState(), reassignChore) : false
+	);
+	const reassignablePlayers = $derived.by(() => {
+		if (reassignChore?.kind === 'scheduled' && reassignChore.schedulingStrategy !== 'fixed') {
+			const eligibleIds = new Set(
+				getEligiblePlayerIds(storeCtx.obfuscatedState(), reassignChore.assigneePool)
+			);
+			return players.filter((p) => eligibleIds.has(p.id));
+		}
+		return players;
+	});
+
 	let rescheduleChoreId: string | null = $state(null);
 	let rescheduleDate: string = $state('');
 
@@ -223,7 +245,11 @@
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Reassign Chore</Dialog.Title>
-			<Dialog.Description>Select a new assignee for this chore.</Dialog.Description>
+			<Dialog.Description>
+				{isReassignRestricted
+					? "Select a new assignee from this chore's pool."
+					: 'Select a new assignee for this chore.'}
+			</Dialog.Description>
 		</Dialog.Header>
 		<div class="grid gap-4 py-4">
 			<Label>Assignee</Label>
@@ -231,12 +257,13 @@
 				<Select.Trigger>
 					<span>
 						{reassignAssigneeId
-							? players.find((p) => p.id === reassignAssigneeId)?.displayName || 'Select a user'
+							? reassignablePlayers.find((p) => p.id === reassignAssigneeId)?.displayName ||
+								'Select a user'
 							: 'Select a user'}
 					</span>
 				</Select.Trigger>
 				<Select.Content>
-					{#each players as p (p.id)}
+					{#each reassignablePlayers as p (p.id)}
 						<Select.Item value={p.id}>{p.displayName}</Select.Item>
 					{/each}
 				</Select.Content>
@@ -244,7 +271,12 @@
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (reassignChoreId = null)}>Cancel</Button>
-			<Button onclick={() => reassignChoreId && handleReassign(reassignChoreId)}>Save</Button>
+			<Button
+				disabled={!reassignAssigneeId}
+				onclick={() => reassignChoreId && handleReassign(reassignChoreId)}
+			>
+				Save
+			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
@@ -571,6 +603,30 @@
 							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
 						</Badge>
 					{/if}
+					{#if chore.kind === 'scheduled' && hasRestrictedAssigneePool(storeCtx.obfuscatedState(), chore)}
+						{@const eligibleIds = getEligiblePlayerIds(
+							storeCtx.obfuscatedState(),
+							chore.assigneePool
+						)}
+						{@const poolNames = eligibleIds
+							.map((id) => getPlayerDisplayName(id, storeCtx.obfuscatedState()))
+							.join(', ')}
+						<Tooltip.Root>
+							<Tooltip.Trigger
+								type="button"
+								class="inline-flex cursor-default"
+								data-testid={`chore-pool-badge-${chore.id}`}
+							>
+								<Badge variant="outline" class="gap-1 text-muted-foreground">
+									<Users class="w-3 h-3" />
+									{eligibleIds.length}
+								</Badge>
+							</Tooltip.Trigger>
+							<Tooltip.Content>
+								<p>Rotation: {poolNames}</p>
+							</Tooltip.Content>
+						</Tooltip.Root>
+					{/if}
 					<Badge variant="secondary">
 						{chore.points} pts
 					</Badge>
@@ -603,7 +659,10 @@
 						{#if isScheduled}
 							<DropdownMenu.Item
 								data-testid={`reassign-chore-${chore.id}`}
-								onclick={() => (reassignChoreId = chore.id)}
+								onclick={() => {
+									reassignChoreId = chore.id;
+									reassignAssigneeId = '';
+								}}
 							>
 								Reassign
 							</DropdownMenu.Item>
