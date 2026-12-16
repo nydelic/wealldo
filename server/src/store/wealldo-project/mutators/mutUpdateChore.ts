@@ -88,7 +88,7 @@ export const mutUpdateChore = createMutator<WealldoStores, 'wealldo-project', Mu
 		const draftChore = stateDraft.choreDefinitions[choreId];
 		if (draftChore.kind === 'scheduled' && Object.keys(stateDraft.player).length > 0) {
 			if (draftChore.schedulingStrategy === 'fixed') {
-				if (!draftChore.assignee || !(draftChore.assignee in stateDraft.player)) {
+				if (!draftChore.assignee || !Object.hasOwn(stateDraft.player, draftChore.assignee)) {
 					draftChore.assignee = getNextAssigneeForChore(stateDraft, choreId).playerId;
 				}
 			} else {

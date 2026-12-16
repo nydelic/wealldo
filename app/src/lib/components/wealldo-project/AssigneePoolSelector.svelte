@@ -22,13 +22,14 @@
 	}: Props = $props();
 
 	const isSpecific = $derived(assigneePool !== null);
-	const selectedCount = $derived(assigneePool?.length ?? 0);
+	const validSelectedPlayers = $derived(
+		assigneePool === null ? [] : players.filter((p) => assigneePool?.includes(p.id))
+	);
+	const selectedCount = $derived(validSelectedPlayers.length);
 
-	const singleSelectedName = $derived.by(() => {
-		const singleId = assigneePool && assigneePool.length === 1 ? assigneePool[0] : null;
-		if (!singleId) return null;
-		return players.find((p) => p.id === singleId)?.displayName ?? 'this member';
-	});
+	const singleSelectedName = $derived(
+		validSelectedPlayers.length === 1 ? validSelectedPlayers[0].displayName : null
+	);
 
 	const currentAssigneeName = $derived(
 		currentAssigneeId
@@ -40,8 +41,8 @@
 		Boolean(
 			currentAssigneeId &&
 			assigneePool !== null &&
-			assigneePool.length > 0 &&
-			!assigneePool.includes(currentAssigneeId)
+			validSelectedPlayers.length > 0 &&
+			!validSelectedPlayers.some((p) => p.id === currentAssigneeId)
 		)
 	);
 

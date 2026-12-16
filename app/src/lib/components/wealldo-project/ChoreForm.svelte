@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import type { Recurrence, RecurrenceKind } from '$shared/store/wealldo-project/types/recurrence';
 	import type { ChoreDefinition } from '$shared/store/wealldo-project/types/chore-definition';
@@ -74,34 +75,46 @@
 	let schedulingStrategy = $state<'balanced' | 'score_only' | 'fixed'>('balanced');
 	let assigneeId = $state<string>('');
 	let assigneePool = $state<string[] | null>(null);
+	let initializedChoreId = $state<string | null>(null);
 
+	// Initialize edit fields once per chore id so live WebSocket updates do not overwrite unsaved edits
 	$effect(() => {
-		if (chore) {
-			name = chore.name;
-			description = chore.description;
-			checklist = chore.checklist ? [...chore.checklist] : [];
-			points = chore.points;
-			listId = chore.listId ?? '';
-			if (chore.kind === 'scheduled') {
-				recurrenceKind = chore.recurrence.kind;
+		const target = chore;
+		if (!target) {
+			initializedChoreId = null;
+			return;
+		}
+		if (target.id === initializedChoreId) return;
+
+		untrack(() => {
+			initializedChoreId = target.id;
+			name = target.name;
+			description = target.description;
+			checklist = target.checklist ? [...target.checklist] : [];
+			points = target.points;
+			listId = target.listId ?? '';
+			if (target.kind === 'scheduled') {
+				recurrenceKind = target.recurrence.kind;
 				interval =
-					chore.recurrence.kind !== 'none' && 'interval' in chore.recurrence
-						? chore.recurrence.interval
+					target.recurrence.kind !== 'none' && 'interval' in target.recurrence
+						? target.recurrence.interval
 						: 1;
-				schedulingStrategy = chore.schedulingStrategy;
-				assigneeId = chore.assignee || '';
-				assigneePool =
-					chore.schedulingStrategy !== 'fixed' &&
-					chore.assigneePool &&
-					chore.assigneePool.length > 0
-						? [...chore.assigneePool]
-						: null;
+				schedulingStrategy = target.schedulingStrategy;
+				assigneeId = target.assignee || '';
+				const playerMap = storeCtx.obfuscatedState().player;
+				const validInitialPool =
+					target.schedulingStrategy !== 'fixed' &&
+					target.assigneePool &&
+					target.assigneePool.length > 0
+						? target.assigneePool.filter((id) => Object.hasOwn(playerMap, id))
+						: [];
+				assigneePool = validInitialPool.length > 0 ? validInitialPool : null;
 			} else {
 				recurrenceKind = 'continuous';
 				interval = 1;
 				assigneePool = null;
 			}
-		}
+		});
 	});
 
 	const lists = $derived(Object.values(storeCtx.obfuscatedState().choreLists));
@@ -115,11 +128,17 @@
 		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
 	);
 
+	const validPlayerIds = $derived(new Set(players.map((p) => p.id)));
+	const validAssigneePool = $derived(
+		assigneePool === null ? null : assigneePool.filter((id) => validPlayerIds.has(id))
+	);
+
 	const isPoolInvalid = $derived(
 		recurrenceKind !== 'continuous' &&
 			schedulingStrategy !== 'fixed' &&
-			assigneePool !== null &&
-			assigneePool.length === 0
+			players.length > 1 &&
+			validAssigneePool !== null &&
+			validAssigneePool.length === 0
 	);
 	const isFixedAssigneeMissing = $derived(
 		recurrenceKind !== 'continuous' && schedulingStrategy === 'fixed' && !assigneeId
@@ -172,7 +191,10 @@
 					kind: 'scheduled',
 					recurrence: buildRecurrence(),
 					schedulingStrategy,
-					assigneePool: assigneePool && assigneePool.length > 0 ? [...assigneePool] : null
+					assigneePool:
+						players.length > 1 && validAssigneePool && validAssigneePool.length > 0
+							? [...validAssigneePool]
+							: null
 				};
 			}
 		}
