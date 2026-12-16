@@ -7,15 +7,16 @@ import {
 } from '#lib/utils/auth.constants.js';
 import { redirect } from '@sveltejs/kit';
 import { db } from '#lib/database/db.server.js';
-import crypto from 'node:crypto';
+import { hashRefreshToken, refreshRotationCoordinator } from '#lib/server/refreshRotation.js';
 
 export const logout = form(async () => {
 	const { cookies } = getRequestEvent();
 	const refreshToken = cookies.get(REFRESH_COOKIE_NAME);
 
 	if (refreshToken) {
-		const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+		const tokenHash = hashRefreshToken(refreshToken);
 		await db.deleteFrom('refresh_token').where('token_hash', '=', tokenHash).execute();
+		refreshRotationCoordinator.invalidateByTokenHash(tokenHash);
 	}
 
 	cookies.delete(AUTH_COOKIE_NAME, { path: AUTH_COOKIE_PATH });

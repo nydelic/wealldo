@@ -5,6 +5,7 @@ import { error } from '@sveltejs/kit';
 import { validateCookieToken } from '#lib/utils/auth.server.js';
 import crypto from 'node:crypto';
 import { REFRESH_COOKIE_NAME } from '#lib/utils/auth.constants.js';
+import { refreshRotationCoordinator } from '#lib/server/refreshRotation.js';
 
 export const getSessions = query(async () => {
 	const { cookies } = getRequestEvent();
@@ -52,5 +53,6 @@ export const revokeSession = form(
 			.where('id', '=', sessionId)
 			.where('user_id', '=', isLoggedIn.id)
 			.execute();
+		refreshRotationCoordinator.invalidateBySessionId(sessionId);
 	}
 );
