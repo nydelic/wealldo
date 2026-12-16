@@ -1,4 +1,3 @@
-import type { ObfuscatedStoreState } from '../types/obfuscated-store-state';
 import type { StoreState } from '../types/store-state';
 
 /**
@@ -6,7 +5,10 @@ import type { StoreState } from '../types/store-state';
  *
  * @throws If no player in the store maps to the provided user id.
  */
-function getPlayerIdFromUser(userId: string, storeState: StoreState | ObfuscatedStoreState): string | null {
+function getPlayerIdFromUser(
+	userId: string,
+	storeState: Pick<StoreState, 'player'>
+): string | null {
 	const foundPlayerId = Object.entries(storeState.player).find(
 		([, player]) => player.user === userId
 	)?.[0];

@@ -2,8 +2,9 @@ import { redirect } from '@sveltejs/kit';
 import { db } from '#lib/database/db.server.js';
 import crypto from 'node:crypto';
 import { REFRESH_COOKIE_NAME } from '#lib/utils/auth.constants.js';
+import type { LayoutServerLoad } from './$types';
 
-export async function load({ parent, cookies }) {
+export const load: LayoutServerLoad = async ({ parent, cookies }) => {
 	const parentData = await parent();
 	if (!parentData.user) {
 		throw redirect(302, '/login');
@@ -28,4 +29,4 @@ export async function load({ parent, cookies }) {
 	return {
 		hasPushEnabledForSession
 	};
-}
+};

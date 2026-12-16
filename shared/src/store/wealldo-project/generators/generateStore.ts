@@ -6,7 +6,7 @@ import type { StoreState } from '$shared/store/wealldo-project/types/store-state
  * Each user becomes a player with zero points. Chores, lists and completion
  * history start empty — flatmates populate them via store actions.
  */
-export function generateStore(users: { userId: string }[]): {
+export function generateStore(_users: { userId: string }[]): {
 	type: 'wealldo-project';
 	initial: StoreState;
 	events: [];

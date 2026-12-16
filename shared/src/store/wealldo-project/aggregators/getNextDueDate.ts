@@ -1,4 +1,4 @@
-import type { ChoreDefinition, ScheduledChore } from '../types/chore-definition';
+import type { ChoreDefinition } from '../types/chore-definition';
 import type { Recurrence } from '../types/recurrence';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

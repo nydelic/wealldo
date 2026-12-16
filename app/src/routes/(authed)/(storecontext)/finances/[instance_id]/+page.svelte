@@ -171,16 +171,16 @@
 					<div class="flex flex-col gap-1">
 						<h3 class="text-lg font-semibold leading-none tracking-tight">{expense.description}</h3>
 						<p class="text-sm text-muted-foreground">
-							<span class="font-medium text-foreground"
-								>{getPlayerDisplayName(expense.payeeId, storeState)}</span
-							>
+							<span class="font-medium text-foreground">
+								{getPlayerDisplayName(expense.payeeId, storeState)}
+							</span>
 							paid
 							{#if expense.beneficiaryIds && expense.beneficiaryIds.length > 0 && expense.beneficiaryIds.length < allPlayerIds.length}
-								for <span class="font-medium text-foreground"
-									>{expense.beneficiaryIds
+								for <span class="font-medium text-foreground">
+									{expense.beneficiaryIds
 										.map((id) => getPlayerDisplayName(id, storeState))
-										.join(', ')}</span
-								>
+										.join(', ')}
+								</span>
 							{/if}
 							on {new Date(expense.date).toLocaleDateString()}
 						</p>
@@ -246,9 +246,9 @@
 				bind:selectedBeneficiaries={newExpenseBeneficiaries}
 			/>
 			<Dialog.Footer>
-				<Button type="button" variant="outline" onclick={() => (showAddDialog = false)}
-					>Cancel</Button
-				>
+				<Button type="button" variant="outline" onclick={() => (showAddDialog = false)}>
+					Cancel
+				</Button>
 				<Button type="submit" disabled={newExpenseBeneficiaries.length === 0}>Add Expense</Button>
 			</Dialog.Footer>
 		</form>
@@ -259,9 +259,9 @@
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Settle Up</Dialog.Title>
-			<Dialog.Description
-				>Here is the simplest way to settle all active expenses.</Dialog.Description
-			>
+			<Dialog.Description>
+				Here is the simplest way to settle all active expenses.
+			</Dialog.Description>
 		</Dialog.Header>
 		<div class="py-4">
 			{#if settlementTransactions.length === 0}
@@ -282,9 +282,9 @@
 			{/if}
 		</div>
 		<Dialog.Footer>
-			<Button type="button" variant="outline" onclick={() => (showSettleDialog = false)}
-				>Cancel</Button
-			>
+			<Button type="button" variant="outline" onclick={() => (showSettleDialog = false)}>
+				Cancel
+			</Button>
 			<Button type="button" onclick={handleConfirmSettle}>Mark as Settled</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
@@ -320,9 +320,9 @@
 				bind:selectedBeneficiaries={editExpenseBeneficiaries}
 			/>
 			<Dialog.Footer>
-				<Button type="button" variant="outline" onclick={() => (showEditDialog = false)}
-					>Cancel</Button
-				>
+				<Button type="button" variant="outline" onclick={() => (showEditDialog = false)}>
+					Cancel
+				</Button>
 				<Button type="submit" disabled={editExpenseBeneficiaries.length === 0}>Save Changes</Button>
 			</Dialog.Footer>
 		</form>
@@ -341,8 +341,10 @@
 			<AlertDialog.Cancel onclick={() => (expenseToDeleteId = null)}>Cancel</AlertDialog.Cancel>
 			<AlertDialog.Action
 				class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-				onclick={handleDeleteExpense}>Delete</AlertDialog.Action
+				onclick={handleDeleteExpense}
 			>
+				Delete
+			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

@@ -1,12 +1,11 @@
 import type { HistoryEvent } from '../types/history';
-import type { ObfuscatedStoreState } from '../types/obfuscated-store-state';
 import type { StoreState } from '../types/store-state';
 
 /**
  * Returns the most recent history events, up to a specified limit.
  */
 export function getRecentHistory(
-	state: StoreState | ObfuscatedStoreState,
+	state: Pick<StoreState, 'history'>,
 	limit: number = 10
 ): HistoryEvent[] {
 	return [...state.history]

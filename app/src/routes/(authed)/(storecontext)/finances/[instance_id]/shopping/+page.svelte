@@ -245,9 +245,9 @@
 					Mark "{boughtItemName}" as Bought
 				{/if}
 			</Dialog.Title>
-			<Dialog.Description
-				>How much did it cost? This will create a new shared expense.</Dialog.Description
-			>
+			<Dialog.Description>
+				How much did it cost? This will create a new shared expense.
+			</Dialog.Description>
 		</Dialog.Header>
 		<form onsubmit={handleMarkBought} class="grid gap-4 py-4">
 			<div class="grid gap-2">
@@ -269,9 +269,9 @@
 				bind:selectedBeneficiaries={boughtBeneficiaries}
 			/>
 			<Dialog.Footer>
-				<Button type="button" variant="outline" onclick={() => (showBoughtDialog = false)}
-					>Cancel</Button
-				>
+				<Button type="button" variant="outline" onclick={() => (showBoughtDialog = false)}>
+					Cancel
+				</Button>
 				<Button type="submit" disabled={boughtBeneficiaries.length === 0}>
 					{#if isDirectExpense}
 						Add Expense
@@ -297,8 +297,10 @@
 			<AlertDialog.Cancel onclick={() => (showDeleteConfirm = false)}>Cancel</AlertDialog.Cancel>
 			<AlertDialog.Action
 				class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-				onclick={performDelete}>Delete</AlertDialog.Action
+				onclick={performDelete}
 			>
+				Delete
+			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

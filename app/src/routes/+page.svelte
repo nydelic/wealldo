@@ -25,8 +25,9 @@
 				<img src="/icon-512.png" alt="Wealldo Icon" class="w-8 h-8 rounded-md" />
 				<span
 					class="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-primary to-purple-600"
-					>Wealldo</span
 				>
+					Wealldo
+				</span>
 			</div>
 			<nav class="hidden md:flex items-center gap-6 text-sm font-medium">
 				<a href="#features" class="transition-colors hover:text-primary">Features</a>
@@ -34,9 +35,9 @@
 				<a href="#" class="transition-colors hover:text-primary">About</a>
 			</nav>
 			<div class="flex items-center gap-4">
-				<a href={resolve('login')} class="text-sm font-medium hover:text-primary transition-colors"
-					>Login</a
-				>
+				<a href={resolve('login')} class="text-sm font-medium hover:text-primary transition-colors">
+					Login
+				</a>
 
 				<a
 					href={resolve('register')}
@@ -66,8 +67,9 @@
 				>
 					Simplify organizing your home and live together in <span
 						class="text-transparent bg-clip-text bg-linear-to-r from-primary to-purple-500"
-						>harmony.</span
 					>
+						harmony.
+					</span>
 				</h1>
 				<p class="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
 					Your ultimate chore and expense management app. Organize, track, and simplify your
@@ -79,8 +81,10 @@
 							buttonVariants({ variant: 'default', size: 'lg' }),
 							'rounded-full px-8 h-14 text-lg shadow-lg shadow-primary/25'
 						)}
-						href={resolve('register')}>Start for free <ArrowRight class="ml-2 h-5 w-5" /></a
+						href={resolve('register')}
 					>
+						Start for free <ArrowRight class="ml-2 h-5 w-5" />
+					</a>
 				</div>
 
 				<!-- Hero App Showcase -->
@@ -268,8 +272,10 @@
 						buttonVariants({ variant: 'default', size: 'lg' }),
 						'rounded-full px-10 h-14 text-lg shadow-xl shadow-primary/20 mt-4'
 					)}
-					href={resolve('register')}>Create your household now</a
+					href={resolve('register')}
 				>
+					Create your household now
+				</a>
 			</div>
 		</section>
 	</main>
@@ -283,8 +289,9 @@
 						<img src="/icon-512.png" alt="Wealldo Icon" class="w-8 h-8 rounded-md" />
 						<span
 							class="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-primary to-purple-600"
-							>Wealldo</span
 						>
+							Wealldo
+						</span>
 					</div>
 					<p class="text-muted-foreground max-w-sm">
 						Your ultimate chore and expense management app. Organize, track, and simplify your
@@ -296,19 +303,20 @@
 					<ul class="space-y-3 text-sm text-muted-foreground">
 						{#if showImprint}
 							<li>
-								<a href={resolve('imprint')} class="hover:text-primary transition-colors">Imprint</a
-								>
+								<a href={resolve('imprint')} class="hover:text-primary transition-colors">
+									Imprint
+								</a>
 							</li>
 						{/if}
 						<li>
-							<a href={resolve('privacy-policy')} class="hover:text-primary transition-colors"
-								>Privacy Policy</a
-							>
+							<a href={resolve('privacy-policy')} class="hover:text-primary transition-colors">
+								Privacy Policy
+							</a>
 						</li>
 						<li>
-							<a href={resolve('terms-of-service')} class="hover:text-primary transition-colors"
-								>Terms of Service</a
-							>
+							<a href={resolve('terms-of-service')} class="hover:text-primary transition-colors">
+								Terms of Service
+							</a>
 						</li>
 					</ul>
 				</div>

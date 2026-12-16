@@ -7,10 +7,7 @@ function stopWsServer(wss: WebSocketServer) {
 export async function registerViteHmrServerRestart(wss: WebSocketServer) {
 	if (import.meta.hot) await import.meta.hot.data.stopping;
 	if (import.meta.hot) {
-		let reload = () => (
-			console.info('Performing an HMR reload...'),
-			stopWsServer(wss)
-		);
+		let reload = () => (console.info('Performing an HMR reload...'), stopWsServer(wss));
 		import.meta.hot.on('vite:beforeFullReload', () => {
 			const stopping = reload();
 			reload = () => Promise.resolve();

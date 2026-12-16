@@ -1,4 +1,3 @@
-import type { ObfuscatedStoreState } from '../types/obfuscated-store-state';
 import type { StoreState } from '../types/store-state';
 
 /**
@@ -6,7 +5,7 @@ import type { StoreState } from '../types/store-state';
  */
 export function getPlayerDisplayName(
 	playerId: string | null,
-	storeState: StoreState | ObfuscatedStoreState
+	storeState: Pick<StoreState, 'player'>
 ): string {
 	if (!playerId) return 'Unknown User';
 	const player = storeState.player[playerId];

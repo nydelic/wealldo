@@ -1,0 +1,28 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"useTabs": true,
+	"singleQuote": true,
+	"trailingComma": "none",
+	"printWidth": 100,
+	"svelte": true,
+	"overrides": [
+		{
+			"files": ["**/*.yml", "**/*.yaml"],
+			"options": {
+				"useTabs": false
+			}
+		}
+	],
+	"ignorePatterns": [
+		"pnpm-lock.yaml",
+		"CHANGELOG.md",
+		"*.tgz",
+		"**/dist/**",
+		"**/build/**",
+		"**/.svelte-kit/**",
+		"**/playwright-report/**",
+		"**/test-results/**",
+		"app/static/**",
+		"shared/src/database/db.d.ts"
+	]
+}

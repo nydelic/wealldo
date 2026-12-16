@@ -20,6 +20,7 @@
 		...restProps
 	}: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
 		open?: boolean;
+		// oxlint-disable-next-line no-unused-vars -- upstream rsvelte bug #5498 on function-type params
 		onOpenChange?: (open: boolean) => void;
 	} = $props();
 

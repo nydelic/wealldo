@@ -68,9 +68,9 @@
 			<Card.Header>
 				<Card.SectionTitle>Profile</Card.SectionTitle>
 				<Card.Title>Change Nickname</Card.Title>
-				<Card.Description
-					>Your current nickname is: <strong>{currentNickname}</strong></Card.Description
-				>
+				<Card.Description>
+					Your current nickname is: <strong>{currentNickname}</strong>
+				</Card.Description>
 			</Card.Header>
 			<Card.Content>
 				<form onsubmit={changeNickname}>
@@ -90,9 +90,9 @@
 			<Card.Header>
 				<Card.SectionTitle>Project</Card.SectionTitle>
 				<Card.Title>Change Project Name</Card.Title>
-				<Card.Description
-					>The current project name is: <strong>{data.projectName}</strong></Card.Description
-				>
+				<Card.Description>
+					The current project name is: <strong>{data.projectName}</strong>
+				</Card.Description>
 			</Card.Header>
 			<Card.Content>
 				<form {...updateProjectName}>
@@ -172,9 +172,9 @@
 			<Card.Header>
 				<Card.SectionTitle>Support</Card.SectionTitle>
 				<Card.Title>Support the Project</Card.Title>
-				<Card.Description
-					>If you like Wealldo, consider buying me a coffee to support the development!</Card.Description
-				>
+				<Card.Description>
+					If you like Wealldo, consider buying me a coffee to support the development!
+				</Card.Description>
 			</Card.Header>
 			<Card.Content>
 				<div class="flex">
@@ -187,14 +187,14 @@
 			<Card.Header>
 				<Card.SectionTitle class="text-destructive">Danger Zone</Card.SectionTitle>
 				<Card.Title>Leave Project</Card.Title>
-				<Card.Description
-					>You will be removed from the project and lose access to all chores.</Card.Description
-				>
+				<Card.Description>
+					You will be removed from the project and lose access to all chores.
+				</Card.Description>
 			</Card.Header>
 			<Card.Content>
-				<Button variant="destructive" onclick={() => (showLeaveConfirm = true)}
-					>Leave Project</Button
-				>
+				<Button variant="destructive" onclick={() => (showLeaveConfirm = true)}>
+					Leave Project
+				</Button>
 			</Card.Content>
 		</Card.Root>
 
@@ -202,10 +202,10 @@
 			<AlertDialog.Content>
 				<AlertDialog.Header>
 					<AlertDialog.Title>Leave Project?</AlertDialog.Title>
-					<AlertDialog.Description
-						>Are you sure you want to leave this project? You will lose access to all chores and
-						your data will remain in the project.</AlertDialog.Description
-					>
+					<AlertDialog.Description>
+						Are you sure you want to leave this project? You will lose access to all chores and your
+						data will remain in the project.
+					</AlertDialog.Description>
 				</AlertDialog.Header>
 				<AlertDialog.Footer>
 					<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
@@ -213,8 +213,10 @@
 						onclick={() => {
 							showLeaveConfirm = false;
 							leaveProject();
-						}}>Leave Project</AlertDialog.Action
+						}}
 					>
+						Leave Project
+					</AlertDialog.Action>
 				</AlertDialog.Footer>
 			</AlertDialog.Content>
 		</AlertDialog.Root>
@@ -223,10 +225,10 @@
 			<AlertDialog.Content>
 				<AlertDialog.Header>
 					<AlertDialog.Title>Regenerate Invite Link?</AlertDialog.Title>
-					<AlertDialog.Description
-						>This will invalidate the previous invite link. Anyone who hasn't already joined using
-						the old link will not be able to join until you share the new one.</AlertDialog.Description
-					>
+					<AlertDialog.Description>
+						This will invalidate the previous invite link. Anyone who hasn't already joined using
+						the old link will not be able to join until you share the new one.
+					</AlertDialog.Description>
 				</AlertDialog.Header>
 				<AlertDialog.Footer>
 					<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
@@ -235,8 +237,10 @@
 							showRegenerateConfirm = false;
 							const form = document.getElementById('invite-form') as HTMLFormElement;
 							if (form) form.requestSubmit();
-						}}>Regenerate</AlertDialog.Action
+						}}
 					>
+						Regenerate
+					</AlertDialog.Action>
 				</AlertDialog.Footer>
 			</AlertDialog.Content>
 		</AlertDialog.Root>
@@ -245,9 +249,9 @@
 			<AlertDialog.Content>
 				<AlertDialog.Header>
 					<AlertDialog.Title>Change Nickname?</AlertDialog.Title>
-					<AlertDialog.Description
-						>Are you sure you want to change your nickname to "{newNicknameToSubmit}"?</AlertDialog.Description
-					>
+					<AlertDialog.Description>
+						Are you sure you want to change your nickname to "{newNicknameToSubmit}"?
+					</AlertDialog.Description>
 				</AlertDialog.Header>
 				<AlertDialog.Footer>
 					<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
@@ -259,8 +263,10 @@
 								data: { nickname: newNicknameToSubmit }
 							});
 							nicknameInput = '';
-						}}>Change Nickname</AlertDialog.Action
+						}}
 					>
+						Change Nickname
+					</AlertDialog.Action>
 				</AlertDialog.Footer>
 			</AlertDialog.Content>
 		</AlertDialog.Root>

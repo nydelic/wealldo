@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
+import type { LayoutServerLoad } from './$types';
 
-export async function load({ parent }) {
+export const load: LayoutServerLoad = async ({ parent }) => {
 	const parentData = await parent();
 	if (parentData.user) {
 		throw redirect(302, '/app');
 	}
-}
+};

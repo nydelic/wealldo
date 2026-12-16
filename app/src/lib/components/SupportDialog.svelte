@@ -72,13 +72,15 @@
 			<Button
 				variant="ghost"
 				onclick={handleNeverShow}
-				class="sm:order-1 order-3 text-muted-foreground">Never show again</Button
+				class="sm:order-1 order-3 text-muted-foreground"
 			>
+				Never show again
+			</Button>
 
 			<div class="flex flex-col sm:flex-row gap-2 sm:order-2 order-1 w-full sm:w-auto">
-				<Button variant="outline" onclick={handleRemindLater} class="w-full sm:w-auto"
-					>Remind me later</Button
-				>
+				<Button variant="outline" onclick={handleRemindLater} class="w-full sm:w-auto">
+					Remind me later
+				</Button>
 			</div>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>

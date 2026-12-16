@@ -55,14 +55,17 @@ function makeChore(id: string, name: string, dueAt: number | null): ChoreDefinit
 }
 
 describe('getChoreSchedule aggregators', () => {
-	const DAY_MS = 24 * 60 * 60 * 1000;
 	// A fixed midday timestamp: 2026-10-17 12:00:00 local time
 	const fixedNow = new Date(2026, 9, 17, 12, 0, 0).getTime();
 	const todayStart = startOfDay(fixedNow);
 	const todayEnd = endOfDay(fixedNow);
 
 	const overdueChore = makeChore('c-overdue', 'Overdue Chore', todayStart - 1000); // 1 sec before today started
-	const todayMorningChore = makeChore('c-today-am', 'Today Morning', todayStart + 8 * 60 * 60 * 1000); // 8 AM today
+	const todayMorningChore = makeChore(
+		'c-today-am',
+		'Today Morning',
+		todayStart + 8 * 60 * 60 * 1000
+	); // 8 AM today
 	const todayAfternoonChore = makeChore('c-today-pm', 'Today PM', todayStart + 16 * 60 * 60 * 1000); // 4 PM today
 	const upcomingChore = makeChore('c-upcoming', 'Upcoming Tomorrow', todayEnd + 1000); // 1 sec into tomorrow
 	const continuousChore = makeChore('c-continuous', 'Continuous Chore', null);
@@ -103,9 +106,13 @@ describe('getChoreSchedule aggregators', () => {
 	});
 
 	it('continuous chores should not be in overdue, today, or upcoming', () => {
-		expect(getOverdueChores(state, fixedNow).some((s) => s.chore.id === 'c-continuous')).toBe(false);
+		expect(getOverdueChores(state, fixedNow).some((s) => s.chore.id === 'c-continuous')).toBe(
+			false
+		);
 		expect(getTodayChores(state, fixedNow).some((s) => s.chore.id === 'c-continuous')).toBe(false);
-		expect(getUpcomingChores(state, fixedNow).some((s) => s.chore.id === 'c-continuous')).toBe(false);
+		expect(getUpcomingChores(state, fixedNow).some((s) => s.chore.id === 'c-continuous')).toBe(
+			false
+		);
 	});
 
 	it('getChoreSchedule should place continuous (null dueAt) chores at the end', () => {

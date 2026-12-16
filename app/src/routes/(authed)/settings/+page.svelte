@@ -66,9 +66,9 @@
 		<Card.Root>
 			<Card.Header>
 				<Card.Title>Support the Project</Card.Title>
-				<Card.Description
-					>If you like Wealldo, consider buying me a coffee to support the development!</Card.Description
-				>
+				<Card.Description>
+					If you like Wealldo, consider buying me a coffee to support the development!
+				</Card.Description>
 			</Card.Header>
 			<Card.Content>
 				<div class="flex">
@@ -129,8 +129,9 @@
 													{#if session.isCurrent}
 														<span
 															class="text-[10px] uppercase font-bold tracking-wider bg-green-500/20 text-green-600 px-2 py-0.5 rounded-full"
-															>Current</span
 														>
+															Current
+														</span>
 													{/if}
 												</p>
 												<p class="text-xs text-muted-foreground">

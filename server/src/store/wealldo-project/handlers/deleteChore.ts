@@ -12,6 +12,5 @@ export const deleteChore = createCommandHandler<WealldoStores, 'wealldo-project'
 		validateCommand(isPlayerJoined(userPlayerId));
 		validateCommand(isExistingChore(commandData.choreId));
 		mut(mutRemoveChore, { choreId: commandData.choreId });
-
 	}
 );

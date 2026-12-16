@@ -101,8 +101,9 @@
 								<li class="flex items-center gap-2 group">
 									<div class="w-1.5 h-1.5 rounded-full bg-muted-foreground/30 shrink-0"></div>
 									<span class="text-foreground flex-1">{chore.name}</span>
-									<span class="text-muted-foreground/70 text-xs shrink-0">({chore.points} pts)</span
-									>
+									<span class="text-muted-foreground/70 text-xs shrink-0">
+										({chore.points} pts)
+									</span>
 									<div class="flex gap-1 items-center shrink-0">
 										<Button
 											variant="outline"
@@ -141,9 +142,9 @@
 		<AlertDialog.Content>
 			<AlertDialog.Header>
 				<AlertDialog.Title>Delete list?</AlertDialog.Title>
-				<AlertDialog.Description
-					>Are you sure you want to delete this list? Chores within it will become ungrouped.</AlertDialog.Description
-				>
+				<AlertDialog.Description>
+					Are you sure you want to delete this list? Chores within it will become ungrouped.
+				</AlertDialog.Description>
 			</AlertDialog.Header>
 			<AlertDialog.Footer>
 				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
@@ -151,8 +152,10 @@
 					onclick={() => {
 						if (deleteListId) deleteList(deleteListId);
 						deleteListId = null;
-					}}>Delete</AlertDialog.Action
+					}}
 				>
+					Delete
+				</AlertDialog.Action>
 			</AlertDialog.Footer>
 		</AlertDialog.Content>
 	</AlertDialog.Root>
@@ -166,9 +169,9 @@
 		<AlertDialog.Content>
 			<AlertDialog.Header>
 				<AlertDialog.Title>Delete chore?</AlertDialog.Title>
-				<AlertDialog.Description
-					>Are you sure you want to delete this chore? This action cannot be undone.</AlertDialog.Description
-				>
+				<AlertDialog.Description>
+					Are you sure you want to delete this chore? This action cannot be undone.
+				</AlertDialog.Description>
 			</AlertDialog.Header>
 			<AlertDialog.Footer>
 				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
@@ -176,8 +179,10 @@
 					onclick={() => {
 						if (deleteChoreId) deleteChore(deleteChoreId);
 						deleteChoreId = null;
-					}}>Delete</AlertDialog.Action
+					}}
 				>
+					Delete
+				</AlertDialog.Action>
 			</AlertDialog.Footer>
 		</AlertDialog.Content>
 	</AlertDialog.Root>

@@ -50,9 +50,9 @@ When working with store components (validators, mutators, handlers, etc.), you *
 pnpm test                              # Unit tests (non-interactive; use `pnpm --filter <pkg> test:watch` for watch mode)
 node --test docker/entrypoint.test.mjs # Docker entrypoint helper unit tests
 pnpm test:e2e                          # Playwright E2E tests (auto-discovers Postgres & Mailpit)
-pnpm check                             # Typecheck
-pnpm lint                              # Lint & format check
-pnpm format                            # Auto-format
+pnpm check                             # Typecheck with TypeScript 7.1 (`tsc -b` + `svelte-check` via `@sveltejs/ts-content-mapper`)
+pnpm lint                              # Format check (`oxfmt --check`) + type-aware lint (`oxlint --type-aware` + `@rsvelte/cli`)
+pnpm format                            # Auto-format with `oxfmt`
 ```
 
 ---
