@@ -59,7 +59,7 @@
 		const lateCount =
 			totalOverdueDays === 0
 				? 0
-				: Math.max(1, Math.min(totalChores, toNonNegativeInt(edit.lateCount)));
+				: Math.max(1, Math.min(totalChores, totalOverdueDays, toNonNegativeInt(edit.lateCount)));
 		return { totalOverdueDays, totalChores, lateCount };
 	}
 

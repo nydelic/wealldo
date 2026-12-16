@@ -102,10 +102,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel onclick={() => (confirmReset = false)}>Cancel</AlertDialog.Cancel>
-			<AlertDialog.Action
-				class="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-				onclick={resetScores}
-			>
+			<AlertDialog.Action variant="destructive" onclick={resetScores}>
 				Reset Scores
 			</AlertDialog.Action>
 		</AlertDialog.Footer>

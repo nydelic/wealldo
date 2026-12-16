@@ -123,7 +123,7 @@ export function getPlayerOverdueStats(
 		if (event.kind !== 'completion') continue;
 		if (event.dueAt == null || event.assigneeId == null) continue;
 
-		const stats = result[event.assigneeId];
+		const stats = Object.hasOwn(result, event.assigneeId) ? result[event.assigneeId] : undefined;
 		if (!stats || idx < playerStartIdx[event.assigneeId]) continue;
 
 		const overdueDays = getOverdueDays(event.dueAt, event.completedAt, graceDays);
@@ -145,7 +145,7 @@ export function getPlayerOverdueStats(
 		const overdueDays = getOverdueDays(dueAt, now, graceDays);
 		if (overdueDays <= 0) continue;
 
-		const stats = result[chore.assignee];
+		const stats = Object.hasOwn(result, chore.assignee) ? result[chore.assignee] : undefined;
 		if (!stats) continue;
 
 		stats.totalChores += 1;

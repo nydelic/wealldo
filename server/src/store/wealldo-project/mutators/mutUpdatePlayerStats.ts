@@ -13,6 +13,7 @@ export const mutUpdatePlayerStats = createMutator<
 	'wealldo-project',
 	StoreCommandMap['update-player-stats']['data'] & { actorId: string }
 >(({ stateDraft }, { playerId, patch, actorId }) => {
+	if (!Object.hasOwn(stateDraft.player, playerId)) return;
 	const player = stateDraft.player[playerId];
 	if (!player) return;
 
@@ -31,7 +32,9 @@ export const mutUpdatePlayerStats = createMutator<
 		for (const [choreId, completions] of Object.entries(patch.choreCompletions)) {
 			if (!Number.isFinite(completions)) continue;
 			const sanitizedCompletions = Math.max(0, Math.round(completions));
-			const chore = stateDraft.choreDefinitions[choreId];
+			const chore = Object.hasOwn(stateDraft.choreDefinitions, choreId)
+				? stateDraft.choreDefinitions[choreId]
+				: undefined;
 			if (chore && chore.completionsByAssignee[playerId] !== sanitizedCompletions) {
 				chore.completionsByAssignee[playerId] = sanitizedCompletions;
 				changed = true;
@@ -46,7 +49,10 @@ export const mutUpdatePlayerStats = createMutator<
 		const lateCount =
 			totalOverdueDays === 0
 				? 0
-				: Math.max(1, Math.min(totalChores, toNonNegativeInt(patch.overdueStats.lateCount)));
+				: Math.max(
+						1,
+						Math.min(totalChores, totalOverdueDays, toNonNegativeInt(patch.overdueStats.lateCount))
+					);
 
 		player.overdueStatsOverride = {
 			fromHistoryEventId: statsUpdateEventId,

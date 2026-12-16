@@ -128,5 +128,53 @@ describe('mutUpdatePlayerStats', () => {
 			totalChores: 2,
 			lateCount: 1
 		});
+
+		const draftLateExceedsDays = createDraftState();
+		mutUpdatePlayerStats({ stateDraft: draftLateExceedsDays } as any, {
+			playerId: 'player-1',
+			actorId: 'player-1',
+			patch: {
+				overdueStats: {
+					totalOverdueDays: 1,
+					totalChores: 5,
+					lateCount: 4
+				}
+			}
+		});
+		expect(draftLateExceedsDays.player['player-1'].overdueStatsOverride).toMatchObject({
+			totalOverdueDays: 1,
+			totalChores: 5,
+			lateCount: 1
+		});
+	});
+
+	it('ignores prototype property names safely for playerId and choreCompletions', () => {
+		const stateDraft = createDraftState();
+
+		mutUpdatePlayerStats({ stateDraft } as any, {
+			playerId: 'toString',
+			actorId: 'player-1',
+			patch: {
+				points: 99,
+				overdueStats: {
+					totalOverdueDays: 2,
+					totalChores: 2,
+					lateCount: 1
+				}
+			}
+		});
+		expect(stateDraft.history).toHaveLength(0);
+
+		mutUpdatePlayerStats({ stateDraft } as any, {
+			playerId: 'player-1',
+			actorId: 'player-1',
+			patch: {
+				choreCompletions: {
+					toString: 3,
+					constructor: 1
+				}
+			}
+		});
+		expect(stateDraft.history).toHaveLength(0);
 	});
 });

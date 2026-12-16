@@ -473,4 +473,20 @@ describe('getPlayerOverdueStats', () => {
 		expect(stats['player-1'].openOverdueCount).toBe(0);
 		expect(stats['player-1'].meanOverdueDays).toBeNull();
 	});
+
+	it('safely ignores prototype keys in completion assigneeId and open chore assignee', () => {
+		const due = new Date(2026, 9, 10, 9, 0, 0).getTime();
+		const state = createState({
+			chores: {
+				'proto-open': makeScheduledChore('proto-open', 'constructor', now - 3 * DAY_MS)
+			},
+			history: [makeCompletion('c-proto', 'player-1', 'toString', due, due + 3 * DAY_MS)]
+		});
+
+		const stats = getPlayerOverdueStats(state, now);
+		expect(stats['player-1'].totalChores).toBe(0);
+		expect(stats['player-1'].meanOverdueDays).toBeNull();
+		expect(Object.hasOwn(stats, 'toString')).toBe(false);
+		expect(Object.hasOwn(stats, 'constructor')).toBe(false);
+	});
 });
