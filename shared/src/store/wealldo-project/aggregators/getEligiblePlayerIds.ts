@@ -21,7 +21,7 @@ export function getEligiblePlayerIds(
 	const seen = new Set<string>();
 	const valid: string[] = [];
 	for (const playerId of assigneePool) {
-		if (playerId in storeState.player && !seen.has(playerId)) {
+		if (Object.hasOwn(storeState.player, playerId) && !seen.has(playerId)) {
 			seen.add(playerId);
 			valid.push(playerId);
 		}
@@ -41,5 +41,5 @@ export function hasRestrictedAssigneePool(storeState: StoreState, chore: ChoreDe
 	if (!chore.assigneePool || chore.assigneePool.length === 0) {
 		return false;
 	}
-	return chore.assigneePool.some((id) => id in storeState.player);
+	return chore.assigneePool.some((id) => Object.hasOwn(storeState.player, id));
 }

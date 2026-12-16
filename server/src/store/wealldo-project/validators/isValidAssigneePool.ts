@@ -16,7 +16,11 @@ export const isValidAssigneePool = (assigneePool: string[] | null | undefined) =
 			);
 		}
 		for (const playerId of assigneePool) {
-			if (!playerId || !stateDraft.player[playerId]) {
+			if (
+				typeof playerId !== 'string' ||
+				!playerId ||
+				!Object.hasOwn(stateDraft.player, playerId)
+			) {
 				throw new CommandValidationError(`Player "${playerId}" is not a member of this project.`);
 			}
 		}

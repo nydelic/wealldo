@@ -32,4 +32,11 @@ describe('isValidAssigneePool', () => {
 		);
 		expect(() => isValidAssigneePool([''])(context)).toThrowError(CommandValidationError);
 	});
+
+	it('throws CommandValidationError for Object.prototype property names', () => {
+		expect(() => isValidAssigneePool(['toString'])(context)).toThrowError(CommandValidationError);
+		expect(() => isValidAssigneePool(['constructor'])(context)).toThrowError(
+			CommandValidationError
+		);
+	});
 });

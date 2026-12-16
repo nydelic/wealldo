@@ -109,4 +109,58 @@ describe('mutLeaveProject with assigneePool', () => {
 			expect(fridge.assignee).toBe('p1');
 		}
 	});
+
+	it('reassigns constrained-pool orphaned chores before household-wide chores', () => {
+		const state = createState();
+		state.player.p1.points = 0;
+		state.player.p3.points = 0;
+		// Put household-wide chore before restricted-pool chore in insertion order
+		state.choreDefinitions = {
+			global1: {
+				id: 'global1',
+				kind: 'scheduled',
+				listId: null,
+				name: 'Global Task',
+				description: '',
+				checklist: null,
+				points: 10,
+				lastCompletedAt: null,
+				createdBy: 'p1',
+				completionsByAssignee: {},
+				recurrence: { kind: 'weekly', interval: 1 },
+				anchorDate: 1000,
+				assignee: 'p2',
+				schedulingStrategy: 'balanced',
+				assigneePool: null
+			},
+			fridge: {
+				id: 'fridge',
+				kind: 'scheduled',
+				listId: null,
+				name: 'Fridge',
+				description: '',
+				checklist: null,
+				points: 10,
+				lastCompletedAt: null,
+				createdBy: 'p1',
+				completionsByAssignee: {},
+				recurrence: { kind: 'weekly', interval: 1 },
+				anchorDate: 1000,
+				assignee: 'p2',
+				schedulingStrategy: 'balanced',
+				assigneePool: ['p1', 'p2']
+			}
+		};
+
+		mutLeaveProject({ stateDraft: state } as any, { playerId: 'p2' });
+
+		const fridge = state.choreDefinitions.fridge;
+		const global1 = state.choreDefinitions.global1;
+		if (fridge.kind === 'scheduled' && global1.kind === 'scheduled') {
+			expect(fridge.assigneePool).toEqual(['p1']);
+			expect(fridge.assignee).toBe('p1');
+			// Because fridge was assigned to p1 first (10 active pts), p3 gets global1
+			expect(global1.assignee).toBe('p3');
+		}
+	});
 });

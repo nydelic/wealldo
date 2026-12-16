@@ -52,6 +52,10 @@ describe('getEligiblePlayerIds', () => {
 	it('falls back to all current players when none of the pooled players remain', () => {
 		expect(getEligiblePlayerIds(state, ['departed-1', 'departed-2'])).toEqual(['p1', 'p2', 'p3']);
 	});
+
+	it('ignores Object.prototype property names in pool', () => {
+		expect(getEligiblePlayerIds(state, ['toString', 'constructor'])).toEqual(['p1', 'p2', 'p3']);
+	});
 });
 
 describe('hasRestrictedAssigneePool', () => {
@@ -98,5 +102,14 @@ describe('hasRestrictedAssigneePool', () => {
 			completionsByAssignee: {}
 		};
 		expect(hasRestrictedAssigneePool(state, continuousChore)).toBe(false);
+	});
+
+	it('returns false when pool only contains Object.prototype property names', () => {
+		expect(
+			hasRestrictedAssigneePool(
+				state,
+				makeScheduledChore({ assigneePool: ['toString', 'constructor'] })
+			)
+		).toBe(false);
 	});
 });
