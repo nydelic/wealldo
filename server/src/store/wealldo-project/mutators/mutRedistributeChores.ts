@@ -1,4 +1,5 @@
 import { createMutator } from '@nufs/server';
+import { getEligiblePlayerIds } from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 import { getNextAssigneeForChore } from '$shared/store/wealldo-project/aggregators/getNextAssigneeForChore';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import { v4 as uuid } from 'uuid';
@@ -19,10 +20,19 @@ export const mutRedistributeChores = createMutator<
 		}
 	}
 
+	// Assign most constrained pools first so household-wide chores balance around them
+	choresToRedistribute.sort(
+		(a, b) =>
+			getEligiblePlayerIds(stateDraft, a.assigneePool).length -
+			getEligiblePlayerIds(stateDraft, b.assigneePool).length
+	);
+
 	// Pass 2: Iteratively assign
-	for (const chore of choresToRedistribute) {
-		const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
-		chore.assignee = nextAssignee.playerId;
+	if (Object.keys(stateDraft.player).length > 0) {
+		for (const chore of choresToRedistribute) {
+			const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
+			chore.assignee = nextAssignee.playerId;
+		}
 	}
 
 	stateDraft.history.push({
