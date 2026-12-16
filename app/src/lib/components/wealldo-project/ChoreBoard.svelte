@@ -13,6 +13,7 @@
 	} from '$shared/store/wealldo-project/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
+	import { getRawDaysPastDue } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
 	import { emitChoreMove } from './chores';
 	import Bell from '@lucide/svelte/icons/bell';
 	import Check from '@lucide/svelte/icons/check';
@@ -35,8 +36,8 @@
 
 	const storeCtx = getStoreCtx();
 
-	// Re-evaluated whenever the biased state changes; `now` is captured per render.
-	const now = Date.now();
+	// Re-evaluated whenever the biased state changes; `now` refreshes when returning to the tab.
+	let now = $state(Date.now());
 	let showOnlyMine = $state(false);
 
 	onMount(() => {
@@ -44,6 +45,16 @@
 		if (stored !== null) {
 			showOnlyMine = stored === 'true';
 		}
+
+		const handleVisibilityChange = () => {
+			if (document.visibilityState === 'visible') {
+				now = Date.now();
+			}
+		};
+		document.addEventListener('visibilitychange', handleVisibilityChange);
+		return () => {
+			document.removeEventListener('visibilitychange', handleVisibilityChange);
+		};
 	});
 
 	function toggleShowOnlyMine() {
@@ -419,8 +430,11 @@
 						>
 							Due today
 						</Badge>
-					{:else if status === 'overdue'}
-						<Badge variant="destructive">Overdue</Badge>
+					{:else if status === 'overdue' && dueAt !== null}
+						{@const daysOverdue = getRawDaysPastDue(dueAt, now)}
+						<Badge variant="destructive" data-testid={`overdue-badge-${chore.id}`}>
+							{daysOverdue}d overdue
+						</Badge>
 					{/if}
 					{#if chore.kind === 'scheduled' && chore.assignee}
 						<Badge variant="outline">

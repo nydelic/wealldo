@@ -14,7 +14,7 @@ import type { PreviousShoppingItem } from './finances/previous-shopping-item';
  */
 export interface StoreState {
 	/** Store data format version for migrations. */
-	version: 3;
+	version: 4;
 	/** All chore definitions indexed by `choreId`. */
 	choreDefinitions: {
 		[ChoreId in string]: ChoreDefinition;

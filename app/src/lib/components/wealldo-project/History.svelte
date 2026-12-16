@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { getRecentHistory } from '$shared/store/wealldo-project/aggregators/getRecentHistory';
+	import { getOverdueDays } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
 	import { formatDate } from './chores';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 
@@ -20,6 +21,8 @@
 		<div data-testid="history-list" class="flex flex-col gap-3">
 			{#each historyEvents as event (event.id)}
 				{#if event.kind === 'completion'}
+					{@const overdueDays =
+						event.dueAt != null ? getOverdueDays(event.dueAt, event.completedAt) : 0}
 					<Card.Root size="sm">
 						<Card.Content>
 							<div class="flex justify-between items-start gap-4">
@@ -42,7 +45,14 @@
 										<span>{formatDate(event.completedAt)}</span>
 									</div>
 								</div>
-								<Badge variant="secondary" class="shrink-0">+{event.pointsAwarded} pts</Badge>
+								<div class="flex items-center gap-1.5 shrink-0">
+									{#if overdueDays > 0}
+										<Badge variant="destructive" data-testid={`history-late-${event.id}`}>
+											{overdueDays}d late
+										</Badge>
+									{/if}
+									<Badge variant="secondary">+{event.pointsAwarded} pts</Badge>
+								</div>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -75,6 +85,22 @@
 										{getPlayerDisplayName(event.resetBy, storeCtx.obfuscatedState())}
 									</strong>
 									<span class="text-muted-foreground"> reset the scores!</span>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp)}
+								</span>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{:else if event.kind === 'overdue-stats-reset'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong class="text-destructive">
+										{getPlayerDisplayName(event.resetBy, storeCtx.obfuscatedState())}
+									</strong>
+									<span class="text-muted-foreground"> reset the overdue stats!</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
 									{formatDate(event.timestamp)}

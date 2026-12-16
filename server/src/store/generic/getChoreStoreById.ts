@@ -13,6 +13,7 @@ interface LegacyChore {
 interface LegacyHistoryEvent {
 	kind?: string;
 	assigneeId?: string | null;
+	dueAt?: number | null;
 }
 
 interface LegacyStoreState {
@@ -79,6 +80,17 @@ async function migrateWealldoProjectStore(
 			}
 		}
 		state.version = 3;
+		changed = true;
+	}
+
+	if (state.version === 3) {
+		console.log(`Migrating wealldo-project store "${id}" to version 4`);
+		for (const event of state.history || []) {
+			if (event.kind === 'completion' && event.dueAt === undefined) {
+				event.dueAt = null;
+			}
+		}
+		state.version = 4;
 		changed = true;
 	}
 

@@ -16,7 +16,7 @@ export function generateStore(_users: { userId: string }[]): {
 	return {
 		type: 'wealldo-project',
 		initial: {
-			version: 3,
+			version: 4,
 			choreDefinitions: {},
 			choreLists: {},
 			history: [],

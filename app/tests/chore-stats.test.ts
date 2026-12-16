@@ -1,6 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { UserPage } from './pages/UserPage';
 
+function toLocalDateInput(offsetDays: number): string {
+	const d = new Date();
+	d.setDate(d.getDate() + offsetDays);
+	const yyyy = d.getFullYear();
+	const mm = String(d.getMonth() + 1).padStart(2, '0');
+	const dd = String(d.getDate()).padStart(2, '0');
+	return `${yyyy}-${mm}-${dd}`;
+}
+
 test.describe('Chore Stats UI', () => {
 	let userPage: UserPage;
 
@@ -38,5 +47,133 @@ test.describe('Chore Stats UI', () => {
 
 		await dialog.getByRole('button', { name: 'Close' }).first().click();
 		await expect(dialog).not.toBeVisible();
+	});
+
+	test('should track overdue days on board, history, and leaderboard', async () => {
+		await userPage.gotoStore('storeChoreOverdueStats');
+		const page = userPage.page;
+
+		// 1. Create a scheduled daily chore assigned to playwright_user_1
+		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
+		await page.getByTestId('chore-name').fill('Late Chore');
+		await page.getByTestId('chore-points').fill('5');
+		await page.getByTestId('chore-recurrence').click();
+		await page.getByRole('option', { name: 'Daily' }).click();
+		await page.getByTestId('chore-strategy').click();
+		await page.getByRole('option', { name: 'Fixed Assignee' }).click();
+		await page.getByTestId('chore-assignee').click();
+		await page.getByRole('option', { name: 'playwright_user_1' }).click();
+		await page.getByTestId('chore-submit').click();
+		await expect(page.getByText('Late Chore').first()).toBeVisible();
+
+		// 2. Reschedule Late Chore to 3 days ago so it is 3d overdue on the board
+		await page.getByRole('link', { name: 'Chores', exact: true }).click();
+		const lateCard = page
+			.locator('[data-testid^="chore-card-"]')
+			.filter({ hasText: 'Late Chore' })
+			.first();
+		await expect(lateCard).toBeVisible();
+		await lateCard.locator('[data-testid^="chore-menu-"]').click();
+		await page.getByRole('menuitem', { name: 'Reschedule' }).click();
+
+		const rescheduleDialog = page.getByRole('dialog');
+		await expect(rescheduleDialog).toBeVisible();
+		await rescheduleDialog.locator('input[type="date"]').fill(toLocalDateInput(-3));
+		await rescheduleDialog.getByRole('button', { name: 'Save' }).click();
+
+		const overdueCard = page
+			.getByTestId('overdue-list')
+			.locator('[data-testid^="chore-card-"]')
+			.filter({ hasText: 'Late Chore' });
+		await expect(overdueCard).toBeVisible();
+		await expect(overdueCard.locator('[data-testid^="overdue-badge-"]')).toHaveText('3d overdue');
+
+		// 3. Before completing, Leaderboard already reflects live open overdue chore
+		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
+		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 3d late');
+		await expect(page.getByTestId('overdue-summary-player-1')).toContainText(
+			'1 chore · 1 late · 1 overdue now'
+		);
+		await expect(page.getByTestId('overdue-stat-player-2')).toBeHidden();
+		await expect(page.getByTestId('overdue-summary-player-2')).toHaveText(
+			'No scheduled chores yet'
+		);
+
+		// 4. Complete Late Chore and check History shows 3d late
+		await page.getByRole('link', { name: 'Chores', exact: true }).click();
+		await page.getByLabel('Complete Late Chore').click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Yes, I did it' }).click();
+		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
+
+		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
+		await page.getByRole('link', { name: 'History', exact: true }).click();
+		const lateHistoryBadge = page
+			.getByTestId('history-list')
+			.locator('[data-testid^="history-late-"]')
+			.first();
+		await expect(lateHistoryBadge).toHaveText('3d late');
+
+		// Leaderboard still keeps 3d late mean, without "overdue now"
+		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 3d late');
+		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('1 chore · 1 late');
+
+		// 5. Create and complete an on-time chore -> mean drops to (3 + 0) / 2 = 1.5d
+		await page.getByRole('link', { name: 'Chores', exact: true }).click();
+		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
+		await page.getByTestId('chore-name').fill('On Time Chore');
+		await page.getByTestId('chore-points').fill('5');
+		await page.getByTestId('chore-recurrence').click();
+		await page.getByRole('option', { name: 'Daily' }).click();
+		await page.getByTestId('chore-strategy').click();
+		await page.getByRole('option', { name: 'Fixed Assignee' }).click();
+		await page.getByTestId('chore-assignee').click();
+		await page.getByRole('option', { name: 'playwright_user_1' }).click();
+		await page.getByTestId('chore-submit').click();
+		await expect(page.getByText('On Time Chore').first()).toBeVisible();
+
+		await page.getByRole('link', { name: 'Chores', exact: true }).click();
+		await page.getByLabel('Complete On Time Chore').click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Yes, I did it' }).click();
+		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
+
+		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
+		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 1.5d late');
+		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('2 chores · 1 late');
+
+		// 6. Edit overdue stats manually (e.g. fix a forgotten completion) without touching points
+		await page.getByRole('button', { name: 'Open menu' }).click();
+		await page.getByRole('menuitem', { name: /Edit Stats/i }).click();
+		const editDialog = page.getByRole('dialog');
+		await expect(editDialog).toBeVisible();
+		await editDialog.getByTestId('edit-overdue-days-player-1').fill('0');
+		await editDialog.getByTestId('edit-overdue-late-player-1').fill('0');
+		await editDialog.getByRole('button', { name: 'Save Changes' }).click();
+		await expect(editDialog).not.toBeVisible();
+
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('On time');
+		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('2 chores · 0 late');
+		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
+
+		// 7. Reset Overdue Stats clears overdue stats while preserving points
+		await page.getByRole('button', { name: 'Open menu' }).click();
+		await page.getByRole('menuitem', { name: /Reset Overdue Stats/i }).click();
+		await page
+			.getByRole('alertdialog')
+			.getByRole('button', { name: 'Reset Overdue Stats' })
+			.click();
+		await expect(page.getByTestId('overdue-stat-player-1')).toBeHidden();
+		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText(
+			'No scheduled chores yet'
+		);
+		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
+
+		// 8. Reset Scores clears points as well
+		await page.getByRole('button', { name: 'Open menu' }).click();
+		await page.getByRole('menuitem', { name: /Reset Scores/i }).click();
+		await page.getByRole('alertdialog').getByRole('button', { name: 'Reset Scores' }).click();
+		await expect(page.getByTestId('points-player-1')).toHaveText('0 pts');
 	});
 });

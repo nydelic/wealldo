@@ -141,13 +141,23 @@ export interface StoreCommandMap {
 		data: {};
 	};
 
-	/** Update a player's points and chore completion counts directly. */
+	/** Reset overdue stats for all players without affecting points or completion counts. */
+	'reset-overdue-stats': {
+		data: {};
+	};
+
+	/** Update a player's points, chore completion counts, and overdue stats directly. */
 	'update-player-stats': {
 		data: {
 			playerId: string;
 			patch: {
 				points?: number;
 				choreCompletions?: Record<string, number>;
+				overdueStats?: {
+					totalOverdueDays: number;
+					totalChores: number;
+					lateCount: number;
+				};
 			};
 		};
 	};

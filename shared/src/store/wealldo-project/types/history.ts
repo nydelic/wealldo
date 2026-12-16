@@ -5,6 +5,7 @@ export type HistoryEvent =
 	| JoinLeaveUpdateEvent
 	| AnnoyEvent
 	| ScoresResetEvent
+	| OverdueStatsResetEvent
 	| RedistributeChoresEvent
 	| StatsUpdateEvent
 	| CorkboardUpdateEvent
@@ -35,6 +36,13 @@ export interface AnnoyEvent {
 export interface ScoresResetEvent {
 	id: string;
 	kind: 'scores-reset';
+	resetBy: string;
+	timestamp: number;
+}
+
+export interface OverdueStatsResetEvent {
+	id: string;
+	kind: 'overdue-stats-reset';
 	resetBy: string;
 	timestamp: number;
 }
