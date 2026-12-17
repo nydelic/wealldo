@@ -211,7 +211,7 @@
 					>
 						{#if stats && stats.totalChores > 0}
 							{stats.totalChores}
-							{stats.totalChores === 1 ? 'chore' : 'chores'} &middot; {stats.lateCount} late
+							{stats.totalChores === 1 ? 'chore' : 'chores'}
 							{#if stats.openOverdueCount > 0}
 								&middot;
 								<span class="text-destructive font-medium whitespace-nowrap">
@@ -243,8 +243,8 @@
 								</Badge>
 							</Tooltip.Trigger>
 							<Tooltip.Content>
-								Average overdue days across scheduled chores since last reset (1 day late is
-								ignored; live overdue chores included).
+								Average overdue days across completed scheduled chores and currently overdue chores
+								since last reset.
 							</Tooltip.Content>
 						</Tooltip.Root>
 					{/if}
@@ -257,7 +257,7 @@
 	{/each}
 	{#if entries.length > 0}
 		<p class="text-xs text-muted-foreground text-center pt-1">
-			Overdue average ignores 1 day late and includes currently overdue chores.
+			Overdue average includes completed scheduled chores and currently overdue chores.
 		</p>
 	{/if}
 </div>

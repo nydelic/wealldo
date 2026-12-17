@@ -10,15 +10,18 @@ import {
 import type { StoreState } from '$shared/store/wealldo-project/types/store-state';
 import type { ChoreDefinition } from '../types/chore-definition';
 
-function createMockState(chores: Record<string, ChoreDefinition>): StoreState {
+function createMockState(chores: Record<string, ChoreDefinition>, timezone = 'UTC'): StoreState {
 	return {
+		version: 4,
+		timezone,
 		choreDefinitions: chores,
 		player: {},
 		choreLists: {},
-		finances: { expenses: [], settlements: [] },
-		recentHistory: [],
-		notes: {}
-	} as unknown as StoreState;
+		history: [],
+		corkboardNotes: {},
+		corkboardLinks: {},
+		finances: { expenses: [], shoppingList: [], settlements: [], previousShoppingItems: [] }
+	};
 }
 
 function makeChore(id: string, name: string, dueAt: number | null): ChoreDefinition {
@@ -55,10 +58,10 @@ function makeChore(id: string, name: string, dueAt: number | null): ChoreDefinit
 }
 
 describe('getChoreSchedule aggregators', () => {
-	// A fixed midday timestamp: 2026-10-17 12:00:00 local time
-	const fixedNow = new Date(2026, 9, 17, 12, 0, 0).getTime();
-	const todayStart = startOfDay(fixedNow);
-	const todayEnd = endOfDay(fixedNow);
+	// A fixed midday timestamp in UTC: 2026-10-17 12:00:00Z
+	const fixedNow = Date.UTC(2026, 9, 17, 12, 0, 0);
+	const todayStart = startOfDay(fixedNow, 'UTC');
+	const todayEnd = endOfDay(fixedNow, 'UTC');
 
 	const overdueChore = makeChore('c-overdue', 'Overdue Chore', todayStart - 1000); // 1 sec before today started
 	const todayMorningChore = makeChore(
@@ -120,5 +123,25 @@ describe('getChoreSchedule aggregators', () => {
 		const last = schedule[schedule.length - 1];
 		expect(last.chore.id).toBe('c-continuous');
 		expect(last.dueAt).toBeNull();
+	});
+
+	it('respects the household timezone when classifying today vs overdue chores', () => {
+		// 2026-06-10T22:30:00Z -> June 11 00:30 in Europe/Zurich (UTC+2), June 10 18:30 in America/New_York (UTC-4)
+		const now = Date.UTC(2026, 5, 10, 22, 30, 0);
+		// Chore due June 10 in Europe/Zurich starts at 2026-06-09T22:00:00Z (and due June 10 in New York starts at 2026-06-10T04:00:00Z)
+		const zurichDueJune10 = startOfDay(Date.UTC(2026, 5, 10, 12, 0, 0), 'Europe/Zurich');
+		const nyDueJune10 = startOfDay(Date.UTC(2026, 5, 10, 12, 0, 0), 'America/New_York');
+
+		const zurichState = createMockState(
+			{ c1: makeChore('c1', 'Zurich Chore', zurichDueJune10) },
+			'Europe/Zurich'
+		);
+		const nyState = createMockState(
+			{ c1: makeChore('c1', 'NY Chore', nyDueJune10) },
+			'America/New_York'
+		);
+
+		expect(getOverdueChores(zurichState, now).map((s) => s.chore.id)).toEqual(['c1']);
+		expect(getTodayChores(nyState, now).map((s) => s.chore.id)).toEqual(['c1']);
 	});
 });

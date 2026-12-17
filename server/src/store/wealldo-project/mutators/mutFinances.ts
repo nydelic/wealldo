@@ -20,7 +20,6 @@ export const mutAddExpense = createMutator<
 		{ stateDraft },
 		{ expenseId, description, amount, payeeId, beneficiaryIds, date, playerId, historyEventId }
 	) => {
-		if (!stateDraft.finances.expenses) stateDraft.finances.expenses = [];
 		stateDraft.finances.expenses.push({
 			id: expenseId,
 			description,
@@ -57,7 +56,6 @@ export const mutUpdateExpense = createMutator<
 		historyEventId: string;
 	}
 >(({ stateDraft }, { expenseId, patch, playerId, historyEventId }) => {
-	if (!stateDraft.finances.expenses) return;
 	const expense = stateDraft.finances.expenses.find((e) => e.id === expenseId);
 	if (!expense) return;
 
@@ -83,7 +81,6 @@ export const mutDeleteExpense = createMutator<
 	'wealldo-project',
 	{ expenseId: string; playerId: string; historyEventId: string }
 >(({ stateDraft }, { expenseId, playerId, historyEventId }) => {
-	if (!stateDraft.finances.expenses) return;
 	const expenseIndex = stateDraft.finances.expenses.findIndex((e) => e.id === expenseId);
 	if (expenseIndex === -1) return;
 
@@ -91,12 +88,10 @@ export const mutDeleteExpense = createMutator<
 	stateDraft.finances.expenses.splice(expenseIndex, 1);
 
 	// Unlink shopping list items
-	if (stateDraft.finances.shoppingList) {
-		for (const item of stateDraft.finances.shoppingList) {
-			if (item.linkedExpenseId === expenseId) {
-				item.linkedExpenseId = undefined;
-				item.status = 'needed'; // maybe they want it back? Yes, makes sense.
-			}
+	for (const item of stateDraft.finances.shoppingList) {
+		if (item.linkedExpenseId === expenseId) {
+			item.linkedExpenseId = undefined;
+			item.status = 'needed';
 		}
 	}
 
@@ -116,7 +111,6 @@ export const mutAddShoppingItem = createMutator<
 	'wealldo-project',
 	{ itemId: string; name: string; addedById: string; historyEventId: string }
 >(({ stateDraft }, { itemId, name, addedById, historyEventId }) => {
-	if (!stateDraft.finances.shoppingList) stateDraft.finances.shoppingList = [];
 	stateDraft.finances.shoppingList.push({
 		id: itemId,
 		name,
@@ -143,7 +137,6 @@ export const mutUpdateShoppingItem = createMutator<
 		patch: { name?: string; status?: 'needed' | 'bought'; linkedExpenseId?: string };
 	}
 >(({ stateDraft }, { itemId, patch }) => {
-	if (!stateDraft.finances.shoppingList) return;
 	const item = stateDraft.finances.shoppingList.find((i) => i.id === itemId);
 	if (!item) return;
 
@@ -157,7 +150,6 @@ export const mutDeleteShoppingItem = createMutator<
 	'wealldo-project',
 	{ itemId: string }
 >(({ stateDraft }, { itemId }) => {
-	if (!stateDraft.finances.shoppingList) return;
 	stateDraft.finances.shoppingList = stateDraft.finances.shoppingList.filter(
 		(i) => i.id !== itemId
 	);
@@ -174,8 +166,6 @@ export const mutSettleUp = createMutator<
 		historyEventId: string;
 	}
 >(({ stateDraft }, { settlementId, transactions, date, playerId, historyEventId }) => {
-	if (!stateDraft.finances.settlements) stateDraft.finances.settlements = [];
-
 	stateDraft.finances.settlements.push({
 		id: settlementId,
 		date,
@@ -183,20 +173,16 @@ export const mutSettleUp = createMutator<
 	});
 
 	// Mark all active expenses as settled
-	if (stateDraft.finances.expenses) {
-		for (const expense of stateDraft.finances.expenses) {
-			if (!expense.settlementId) {
-				expense.settlementId = settlementId;
-			}
+	for (const expense of stateDraft.finances.expenses) {
+		if (!expense.settlementId) {
+			expense.settlementId = settlementId;
 		}
 	}
 
 	// Remove bought shopping list items to clean up
-	if (stateDraft.finances.shoppingList) {
-		stateDraft.finances.shoppingList = stateDraft.finances.shoppingList.filter(
-			(i) => i.status !== 'bought'
-		);
-	}
+	stateDraft.finances.shoppingList = stateDraft.finances.shoppingList.filter(
+		(i) => i.status !== 'bought'
+	);
 
 	stateDraft.history.push({
 		id: historyEventId,
@@ -213,8 +199,6 @@ export const mutAddPreviousShoppingItem = createMutator<
 	'wealldo-project',
 	{ itemId: string; name: string }
 >(({ stateDraft }, { itemId, name }) => {
-	if (!stateDraft.finances.previousShoppingItems) stateDraft.finances.previousShoppingItems = [];
-
 	const exists = stateDraft.finances.previousShoppingItems.find(
 		(i) => i.name.toLowerCase().trim() === name.toLowerCase().trim()
 	);
@@ -229,7 +213,6 @@ export const mutDeletePreviousShoppingItem = createMutator<
 	'wealldo-project',
 	{ itemId: string }
 >(({ stateDraft }, { itemId }) => {
-	if (!stateDraft.finances.previousShoppingItems) return;
 	stateDraft.finances.previousShoppingItems = stateDraft.finances.previousShoppingItems.filter(
 		(i) => i.id !== itemId
 	);

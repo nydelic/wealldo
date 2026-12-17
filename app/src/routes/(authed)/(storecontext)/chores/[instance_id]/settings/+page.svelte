@@ -16,6 +16,8 @@
 	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
 	import BuyMeACoffeeButton from '#lib/components/BuyMeACoffeeButton.svelte';
 	import { getSettings } from './getSettings.remote';
+	import { getSupportedTimeZones, normalizeTimeZone } from '$shared/utils/timezone';
+	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
 	let { params }: PageProps = $props();
 
@@ -25,9 +27,37 @@
 		getPlayerIdFromUser(storeCtx.meta().userId, storeCtx.obfuscatedState())
 	);
 	let currentNickname = $derived(getPlayerDisplayName(userPlayerId, storeCtx.obfuscatedState()));
+	const currentTimezone = $derived(normalizeTimeZone(storeCtx.obfuscatedState().timezone));
 
 	let nicknameInput = $state('');
 	let projectNameInput = $state('');
+	let selectedTimezone = $state('UTC');
+	let browserTimezone = $state<string | null>(null);
+
+	onMount(() => {
+		browserTimezone = normalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+	});
+
+	$effect(() => {
+		selectedTimezone = currentTimezone;
+	});
+
+	const timezoneOptions = $derived.by(() => {
+		const supported = getSupportedTimeZones();
+		const extras = [currentTimezone, ...(browserTimezone ? [browserTimezone] : [])].filter(
+			(tz) => !supported.includes(tz)
+		);
+		return [...extras, ...supported];
+	});
+
+	function saveTimezone(event: SubmitEvent) {
+		event.preventDefault();
+		if (!selectedTimezone || selectedTimezone === currentTimezone) return;
+		emitChoreMove(storeCtx, {
+			id: 'update-timezone',
+			data: { timezone: selectedTimezone }
+		});
+	}
 
 	let showNicknameConfirm = $state(false);
 	let newNicknameToSubmit = $state('');
@@ -111,6 +141,55 @@
 						</Field.Field>
 					</Field.Group>
 				</form>
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.SectionTitle>Schedule</Card.SectionTitle>
+				<Card.Title>Household Timezone</Card.Title>
+				<Card.Description>
+					Determines end-of-day deadlines and overdue days for everyone in this household (currently
+					<strong>{currentTimezone}</strong>).
+				</Card.Description>
+			</Card.Header>
+			<Card.Content class="space-y-3">
+				<form onsubmit={saveTimezone}>
+					<Field.Group class="flex flex-col sm:flex-row gap-3">
+						<Field.Field class="flex-1 min-w-0">
+							<select
+								aria-label="Household Timezone"
+								data-testid="project-timezone-select"
+								bind:value={selectedTimezone}
+								class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+							>
+								{#each timezoneOptions as tz (tz)}
+									<option value={tz}>{tz}</option>
+								{/each}
+							</select>
+						</Field.Field>
+						<Field.Field class="flex-0">
+							<Button
+								type="submit"
+								data-testid="save-timezone-button"
+								disabled={selectedTimezone === currentTimezone}
+							>
+								Save Timezone
+							</Button>
+						</Field.Field>
+					</Field.Group>
+				</form>
+				{#if browserTimezone && browserTimezone !== currentTimezone}
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						class="h-7 px-2 text-xs text-muted-foreground"
+						onclick={() => (selectedTimezone = browserTimezone!)}
+					>
+						Use my timezone ({browserTimezone})
+					</Button>
+				{/if}
 			</Card.Content>
 		</Card.Root>
 

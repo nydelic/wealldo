@@ -75,6 +75,12 @@ export interface StoreCommandMap {
 	'complete-chore': {
 		data: {
 			choreId: string;
+			/**
+			 * When completing a scheduled chore assigned to someone else:
+			 * - `'assignee'` (default): completed on their behalf (overdue days count toward them)
+			 * - `'self'`: wrongly assigned; attribute completion & overdue days to acting player
+			 */
+			attribution?: 'assignee' | 'self';
 		};
 	};
 	/** Create a new chore list. */
@@ -154,11 +160,17 @@ export interface StoreCommandMap {
 				points?: number;
 				choreCompletions?: Record<string, number>;
 				overdueStats?: {
+					completedChores: number;
 					totalOverdueDays: number;
-					totalChores: number;
-					lateCount: number;
 				};
 			};
+		};
+	};
+
+	/** Update the household IANA timezone used for deadlines and overdue calculation. */
+	'update-timezone': {
+		data: {
+			timezone: string;
 		};
 	};
 

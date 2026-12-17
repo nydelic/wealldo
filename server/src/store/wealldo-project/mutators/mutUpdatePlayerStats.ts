@@ -18,7 +18,6 @@ export const mutUpdatePlayerStats = createMutator<
 	if (!player) return;
 
 	let changed = false;
-	const statsUpdateEventId = uuid();
 
 	if (patch.points !== undefined && Number.isFinite(patch.points)) {
 		const sanitizedPoints = Math.max(0, Math.round(patch.points));
@@ -43,29 +42,26 @@ export const mutUpdatePlayerStats = createMutator<
 	}
 
 	if (patch.overdueStats) {
-		const totalChores = toNonNegativeInt(patch.overdueStats.totalChores);
+		const completedChores = toNonNegativeInt(patch.overdueStats.completedChores);
 		const totalOverdueDays =
-			totalChores === 0 ? 0 : toNonNegativeInt(patch.overdueStats.totalOverdueDays);
-		const lateCount =
-			totalOverdueDays === 0
-				? 0
-				: Math.max(
-						1,
-						Math.min(totalChores, totalOverdueDays, toNonNegativeInt(patch.overdueStats.lateCount))
-					);
+			completedChores === 0 ? 0 : toNonNegativeInt(patch.overdueStats.totalOverdueDays);
 
-		player.overdueStatsOverride = {
-			fromHistoryEventId: statsUpdateEventId,
-			totalOverdueDays,
-			totalChores,
-			lateCount
-		};
-		changed = true;
+		const current = player.overdueStats;
+		if (
+			current.completedChores !== completedChores ||
+			current.totalOverdueDays !== totalOverdueDays
+		) {
+			player.overdueStats = {
+				completedChores,
+				totalOverdueDays
+			};
+			changed = true;
+		}
 	}
 
 	if (changed) {
 		stateDraft.history.push({
-			id: statsUpdateEventId,
+			id: uuid(),
 			kind: 'stats-update',
 			playerId: actorId,
 			timestamp: Date.now()

@@ -12,7 +12,7 @@ export const mutResetOverdueStats = createMutator<
 	MutResetOverdueStatsArgs
 >(({ stateDraft }, { resetBy }) => {
 	for (const playerId in stateDraft.player) {
-		delete stateDraft.player[playerId].overdueStatsOverride;
+		stateDraft.player[playerId].overdueStats = { completedChores: 0, totalOverdueDays: 0 };
 	}
 	stateDraft.history.push({
 		id: uuid(),

@@ -8,6 +8,7 @@ export type HistoryEvent =
 	| OverdueStatsResetEvent
 	| RedistributeChoresEvent
 	| StatsUpdateEvent
+	| TimezoneUpdateEvent
 	| CorkboardUpdateEvent
 	| ShoppingListUpdateEvent
 	| ExpenseUpdateEvent
@@ -58,6 +59,14 @@ export interface StatsUpdateEvent {
 	id: string;
 	kind: 'stats-update';
 	playerId: string;
+	timestamp: number;
+}
+
+export interface TimezoneUpdateEvent {
+	id: string;
+	kind: 'timezone-update';
+	playerId: string;
+	timezone: string;
 	timestamp: number;
 }
 

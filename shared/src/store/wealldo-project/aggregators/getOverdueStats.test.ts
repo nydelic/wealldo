@@ -1,45 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import {
-	OVERDUE_GRACE_DAYS,
-	getOverdueDays,
-	getPlayerOverdueStats,
-	getRawDaysPastDue
-} from './getOverdueStats';
-import type { ChoreDefinition } from '../types/chore-definition';
-import type { CompletionEvent, HistoryEvent } from '../types/history';
-import type { OverdueStatsOverride } from '../types/player';
+import { getOverdueDays, getPlayerOverdueStats } from './getOverdueStats';
+import { dateToStartOfDayMs, parseDateInputInTimeZone } from '../../../utils/timezone';
 import type { StoreState } from '../types/store-state';
+import type { ChoreDefinition } from '../types/chore-definition';
+import type { HistoryEvent } from '../types/history';
+import type { Player } from '../types/player';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function createState(options: {
-	players?: string[];
-	playerOverrides?: Record<string, OverdueStatsOverride>;
-	chores?: Record<string, ChoreDefinition>;
-	history?: HistoryEvent[];
-}): StoreState {
-	const players: StoreState['player'] = {};
-	for (const id of options.players ?? ['player-1', 'player-2']) {
-		players[id] = {
-			user: `user-${id}`,
-			displayName: `Name ${id}`,
-			points: 0,
-			...(options.playerOverrides?.[id]
-				? { overdueStatsOverride: options.playerOverrides[id] }
-				: {})
-		};
-	}
-
+function makePlayer(
+	id: string,
+	points = 0,
+	overdueStats: Player['overdueStats'] = { completedChores: 0, totalOverdueDays: 0 }
+): Record<string, Player> {
 	return {
-		version: 4,
-		choreDefinitions: options.chores ?? {},
-		choreLists: {},
-		history: options.history ?? [],
-		player: players,
-		finances: {
-			expenses: [],
-			shoppingList: [],
-			settlements: []
+		[id]: {
+			user: `user-${id}`,
+			displayName: id,
+			points,
+			overdueStats
 		}
 	};
 }
@@ -48,445 +25,170 @@ function makeScheduledChore(
 	id: string,
 	assignee: string,
 	anchorDate: number,
-	overrides: Partial<Extract<ChoreDefinition, { kind: 'scheduled' }>> = {}
+	opts: { isOneOffDone?: boolean } = {}
 ): ChoreDefinition {
 	return {
 		id,
-		listId: null,
-		name: `Chore ${id}`,
-		description: '',
-		checklist: null,
-		points: 5,
-		lastCompletedAt: null,
-		createdBy: 'player-1',
-		completionsByAssignee: {},
 		kind: 'scheduled',
-		recurrence: { kind: 'daily', interval: 1 },
+		listId: null,
+		name: id,
+		description: '',
+		points: 5,
+		recurrence: opts.isOneOffDone ? { kind: 'none' } : { kind: 'daily', interval: 1 },
 		anchorDate,
+		lastCompletedAt: opts.isOneOffDone ? anchorDate : null,
+		createdBy: assignee,
 		assignee,
-		schedulingStrategy: 'balanced',
-		...overrides
+		checklist: null,
+		completionsByAssignee: {},
+		schedulingStrategy: 'fixed'
 	};
 }
 
-function makeCompletion(
-	id: string,
-	playerId: string,
-	assigneeId: string | null,
-	dueAt: number | null,
-	completedAt: number
-): CompletionEvent {
+function makeState(options: {
+	timezone?: string;
+	players?: Record<string, Player>;
+	chores?: Record<string, ChoreDefinition>;
+	history?: HistoryEvent[];
+}): StoreState {
 	return {
-		id,
-		kind: 'completion',
-		choreId: 'chore-1',
-		choreName: 'Chore 1',
-		playerId,
-		assigneeId,
-		pointsAwarded: 5,
-		completedAt,
-		dueAt
+		version: 4,
+		timezone: options.timezone ?? 'UTC',
+		player: options.players ?? {},
+		choreDefinitions: options.chores ?? {},
+		choreLists: {},
+		history: options.history ?? [],
+		corkboardNotes: {},
+		corkboardLinks: {},
+		finances: {
+			expenses: [],
+			shoppingList: [],
+			settlements: [],
+			previousShoppingItems: []
+		}
 	};
 }
 
-describe('getRawDaysPastDue and getOverdueDays', () => {
-	const dueNoon = new Date(2026, 9, 10, 12, 0, 0).getTime();
-
-	it('returns 0 for early and same-day references', () => {
-		const dayBefore = new Date(2026, 9, 9, 23, 0, 0).getTime();
-		const sameDayEarly = new Date(2026, 9, 10, 0, 5, 0).getTime();
-		const sameDayLate = new Date(2026, 9, 10, 23, 59, 0).getTime();
-
-		expect(getRawDaysPastDue(dueNoon, dayBefore)).toBe(0);
-		expect(getRawDaysPastDue(dueNoon, sameDayEarly)).toBe(0);
-		expect(getRawDaysPastDue(dueNoon, sameDayLate)).toBe(0);
+describe('getOverdueDays (0 grace period, timezone-aware)', () => {
+	it('returns 0 on the same calendar day or before due date', () => {
+		const due = parseDateInputInTimeZone('2026-06-10', 'UTC')!;
+		expect(getOverdueDays(due, Date.UTC(2026, 5, 10, 23, 59, 0), 'UTC')).toBe(0);
+		expect(getOverdueDays(due, Date.UTC(2026, 5, 9, 12, 0, 0), 'UTC')).toBe(0);
 	});
 
-	it('returns exact calendar days past due for late references', () => {
-		const oneDayLate = new Date(2026, 9, 11, 0, 1, 0).getTime();
-		const fiveDaysLate = new Date(2026, 9, 15, 22, 0, 0).getTime();
-
-		expect(getRawDaysPastDue(dueNoon, oneDayLate)).toBe(1);
-		expect(getRawDaysPastDue(dueNoon, fiveDaysLate)).toBe(5);
+	it('counts 1 day past due with no grace period', () => {
+		const due = parseDateInputInTimeZone('2026-06-10', 'UTC')!;
+		expect(getOverdueDays(due, Date.UTC(2026, 5, 11, 0, 5, 0), 'UTC')).toBe(1);
+		expect(getOverdueDays(due, Date.UTC(2026, 5, 13, 18, 0, 0), 'UTC')).toBe(3);
 	});
 
-	it('handles DST spring-forward and fall-back transitions cleanly', () => {
-		// US DST 2026: March 8 (23h day) and Nov 1 (25h day)
-		const beforeSpringDst = new Date(2026, 2, 7, 12, 0, 0).getTime();
-		const afterSpringDst = new Date(2026, 2, 9, 12, 0, 0).getTime();
-		expect(getRawDaysPastDue(beforeSpringDst, afterSpringDst)).toBe(2);
+	it('respects the household timezone around midnight and DST transitions', () => {
+		const zurichDue = parseDateInputInTimeZone('2026-06-10', 'Europe/Zurich')!; // 2026-06-09T22:00:00Z
+		// June 10 at 23:00 in Zurich (21:00Z) is still due today -> 0d overdue
+		expect(getOverdueDays(zurichDue, Date.UTC(2026, 5, 10, 21, 0, 0), 'Europe/Zurich')).toBe(0);
+		// June 11 at 00:15 in Zurich (June 10 22:15Z) -> 1d overdue
+		expect(getOverdueDays(zurichDue, Date.UTC(2026, 5, 10, 22, 15, 0), 'Europe/Zurich')).toBe(1);
 
-		const beforeFallDst = new Date(2026, 9, 31, 12, 0, 0).getTime();
-		const afterFallDst = new Date(2026, 10, 2, 12, 0, 0).getTime();
-		expect(getRawDaysPastDue(beforeFallDst, afterFallDst)).toBe(2);
-	});
-
-	it('ignores <= 1 day late and preserves full day count for >= 2 days late', () => {
-		expect(OVERDUE_GRACE_DAYS).toBe(1);
-		expect(getOverdueDays(dueNoon, dueNoon)).toBe(0);
-		expect(getOverdueDays(dueNoon, dueNoon + 1 * DAY_MS)).toBe(0);
-		expect(getOverdueDays(dueNoon, dueNoon + 2 * DAY_MS)).toBe(2);
-		expect(getOverdueDays(dueNoon, dueNoon + 4 * DAY_MS)).toBe(4);
+		// DST spring-forward (23h day): March 29 -> March 30 in Zurich is still 1 calendar day
+		const springDue = dateToStartOfDayMs(2026, 3, 29, 'Europe/Zurich');
+		expect(getOverdueDays(springDue, Date.UTC(2026, 2, 30, 8, 0, 0), 'Europe/Zurich')).toBe(1);
 	});
 });
 
-describe('getPlayerOverdueStats', () => {
-	const now = new Date(2026, 9, 20, 12, 0, 0).getTime();
-
-	it('returns null mean and zeroes when a player has no tracked chores', () => {
-		const state = createState({});
-		const stats = getPlayerOverdueStats(state, now);
+describe('getPlayerOverdueStats (persisted counters + live overdue chores)', () => {
+	it('returns null mean and zeros when a player has no chores', () => {
+		const state = makeState({ players: makePlayer('player-1', 0) });
+		const stats = getPlayerOverdueStats(state, Date.UTC(2026, 5, 10, 12, 0, 0));
 
 		expect(stats['player-1']).toEqual({
 			meanOverdueDays: null,
 			totalOverdueDays: 0,
 			totalChores: 0,
-			lateCount: 0,
 			openOverdueCount: 0,
 			completedOverdueDays: 0,
-			completedChores: 0,
-			completedLateCount: 0
+			completedChores: 0
 		});
 	});
 
-	it('computes mean overdue days across on-time, grace-ignored, and late completions', () => {
-		const due = new Date(2026, 9, 10, 9, 0, 0).getTime();
-		const state = createState({
+	it('derives completed totals from player.overdueStats instead of scanning history', () => {
+		const state = makeState({
+			players: {
+				...makePlayer('player-1', 20, { completedChores: 4, totalOverdueDays: 6 }),
+				...makePlayer('player-2', 5, { completedChores: 2, totalOverdueDays: 0 })
+			},
+			// History contains stale/unrelated events that must NOT be replayed into stats
 			history: [
-				makeCompletion('c1', 'player-1', 'player-1', due, due), // 0d -> 0
-				makeCompletion('c2', 'player-1', 'player-1', due, due + 1 * DAY_MS), // 1d -> 0 (grace)
-				makeCompletion('c3', 'player-1', 'player-1', due, due + 2 * DAY_MS), // 2d -> 2
-				makeCompletion('c4', 'player-1', 'player-1', due, due + 4 * DAY_MS) // 4d -> 4
+				{
+					id: 'c-old',
+					kind: 'completion',
+					choreId: 'chore-1',
+					choreName: 'Old',
+					playerId: 'player-1',
+					assigneeId: 'player-1',
+					pointsAwarded: 5,
+					completedAt: Date.UTC(2026, 5, 1, 10, 0, 0),
+					overdueDays: 99
+				}
 			]
 		});
 
-		const stats = getPlayerOverdueStats(state, now);
+		const stats = getPlayerOverdueStats(state, Date.UTC(2026, 5, 10, 12, 0, 0));
 		expect(stats['player-1']).toEqual({
-			meanOverdueDays: 1.5, // (0 + 0 + 2 + 4) / 4
+			meanOverdueDays: 1.5,
 			totalOverdueDays: 6,
 			totalChores: 4,
-			lateCount: 2,
 			openOverdueCount: 0,
 			completedOverdueDays: 6,
-			completedChores: 4,
-			completedLateCount: 2
-		});
-	});
-
-	it('includes currently open overdue chores past grace live without persisting', () => {
-		const due = new Date(2026, 9, 10, 9, 0, 0).getTime();
-		const state = createState({
-			chores: {
-				'open-4d': makeScheduledChore('open-4d', 'player-1', now - 4 * DAY_MS),
-				'open-1d-grace': makeScheduledChore('open-1d-grace', 'player-1', now - 1 * DAY_MS)
-			},
-			history: [
-				makeCompletion('c1', 'player-1', 'player-1', due, due),
-				makeCompletion('c2', 'player-1', 'player-1', due, due),
-				makeCompletion('c3', 'player-1', 'player-1', due, due),
-				makeCompletion('c4', 'player-1', 'player-1', due, due)
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		// 4 on-time completions + 1 open chore 4d overdue = 4 / 5 = 0.8 (1d open chore ignored by grace)
-		expect(stats['player-1']).toEqual({
-			meanOverdueDays: 0.8,
-			totalOverdueDays: 4,
-			totalChores: 5,
-			lateCount: 1,
-			openOverdueCount: 1,
-			completedOverdueDays: 0,
-			completedChores: 4,
-			completedLateCount: 0
-		});
-	});
-
-	it('attributes rescued overdue chores to assigneeId and never penalizes the helper', () => {
-		const due = new Date(2026, 9, 10, 9, 0, 0).getTime();
-		const state = createState({
-			history: [
-				// player-2 rescued player-1's 3-day-overdue chore
-				makeCompletion('c1', 'player-2', 'player-1', due, due + 3 * DAY_MS),
-				// player-2 proactively covered player-1's on-time chore (ignored for both)
-				makeCompletion('c2', 'player-2', 'player-1', due, due)
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		expect(stats['player-1']).toEqual({
-			meanOverdueDays: 3,
-			totalOverdueDays: 3,
-			totalChores: 1,
-			lateCount: 1,
-			openOverdueCount: 0,
-			completedOverdueDays: 3,
-			completedChores: 1,
-			completedLateCount: 1
+			completedChores: 4
 		});
 		expect(stats['player-2']).toEqual({
-			meanOverdueDays: null,
-			totalOverdueDays: 0,
-			totalChores: 0,
-			lateCount: 0,
-			openOverdueCount: 0,
-			completedOverdueDays: 0,
-			completedChores: 0,
-			completedLateCount: 0
-		});
-	});
-
-	it('excludes continuous chores and legacy pre-v4 completions with null dueAt', () => {
-		const due = new Date(2026, 9, 10, 9, 0, 0).getTime();
-		const state = createState({
-			chores: {
-				cont: {
-					id: 'cont',
-					listId: null,
-					name: 'Continuous',
-					description: '',
-					checklist: null,
-					points: 2,
-					lastCompletedAt: null,
-					createdBy: 'player-1',
-					completionsByAssignee: {},
-					kind: 'continuous'
-				}
-			},
-			history: [
-				makeCompletion('c-legacy', 'player-1', 'player-1', null, due + 5 * DAY_MS),
-				makeCompletion('c-cont', 'player-1', null, null, due + 5 * DAY_MS),
-				makeCompletion('c-real', 'player-1', 'player-1', due, due)
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		expect(stats['player-1']).toEqual({
 			meanOverdueDays: 0,
 			totalOverdueDays: 0,
-			totalChores: 1,
-			lateCount: 0,
-			openOverdueCount: 0,
-			completedOverdueDays: 0,
-			completedChores: 1,
-			completedLateCount: 0
-		});
-	});
-
-	it('scopes historical completions to the current cycle since last scores-reset', () => {
-		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
-		const state = createState({
-			chores: {
-				'open-2d': makeScheduledChore('open-2d', 'player-1', now - 2 * DAY_MS)
-			},
-			history: [
-				makeCompletion('before-reset', 'player-1', 'player-1', due, due + 10 * DAY_MS),
-				{
-					id: 'reset-1',
-					kind: 'scores-reset',
-					resetBy: 'player-1',
-					timestamp: due + 11 * DAY_MS
-				},
-				makeCompletion('after-reset', 'player-1', 'player-1', due + 12 * DAY_MS, due + 12 * DAY_MS)
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		// 1 on-time completion after reset + 1 open 2d-overdue chore = 2 / 2 = 1
-		expect(stats['player-1']).toEqual({
-			meanOverdueDays: 1,
-			totalOverdueDays: 2,
 			totalChores: 2,
-			lateCount: 1,
-			openOverdueCount: 1,
-			completedOverdueDays: 0,
-			completedChores: 1,
-			completedLateCount: 0
-		});
-	});
-
-	it('resets historical overdue stats on overdue-stats-reset event without affecting later completions', () => {
-		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
-		const state = createState({
-			history: [
-				makeCompletion('before-reset', 'player-1', 'player-1', due, due + 6 * DAY_MS),
-				{
-					id: 'overdue-reset-1',
-					kind: 'overdue-stats-reset',
-					resetBy: 'player-1',
-					timestamp: due + 7 * DAY_MS
-				},
-				makeCompletion('after-reset', 'player-1', 'player-1', due + 8 * DAY_MS, due + 8 * DAY_MS)
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		expect(stats['player-1']).toEqual({
-			meanOverdueDays: 0,
-			totalOverdueDays: 0,
-			totalChores: 1,
-			lateCount: 0,
 			openOverdueCount: 0,
 			completedOverdueDays: 0,
-			completedChores: 1,
-			completedLateCount: 0
+			completedChores: 2
 		});
 	});
 
-	it('applies per-player overdueStatsOverride anchored by event id and accumulates subsequent completions', () => {
-		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
-		const state = createState({
-			playerOverrides: {
-				'player-1': {
-					fromHistoryEventId: 'stats-update-1',
-					totalOverdueDays: 1,
-					totalChores: 3,
-					lateCount: 1
-				}
-			},
-			history: [
-				// before override, replaced by override
-				makeCompletion('mistake-late', 'player-1', 'player-1', due, due + 9 * DAY_MS),
-				// anchor event pushed at override time
-				{
-					id: 'stats-update-1',
-					kind: 'stats-update',
-					playerId: 'player-1',
-					timestamp: due + 10 * DAY_MS
-				},
-				// new completion after override (2d late)
-				makeCompletion('after-edit', 'player-1', 'player-1', due + 11 * DAY_MS, due + 13 * DAY_MS)
-			]
-		});
+	it('combines persisted counters with live open overdue chores including 1d overdue', () => {
+		const due1dAgo = parseDateInputInTimeZone('2026-06-09', 'UTC')!;
+		const dueToday = parseDateInputInTimeZone('2026-06-10', 'UTC')!;
+		const doneOneOff = parseDateInputInTimeZone('2026-06-01', 'UTC')!;
 
-		const stats = getPlayerOverdueStats(state, now);
-		// Baseline (1d, 3 chores, 1 late) + new completion (2d, 1 chore, 1 late) = 3d / 4 chores = 0.75
-		expect(stats['player-1']).toEqual({
-			meanOverdueDays: 0.75,
-			totalOverdueDays: 3,
-			totalChores: 4,
-			lateCount: 2,
-			openOverdueCount: 0,
-			completedOverdueDays: 3,
-			completedChores: 4,
-			completedLateCount: 2
-		});
-	});
-
-	it('continues accumulating after pruned anchor event when no later reset exists', () => {
-		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
-		const state = createState({
-			playerOverrides: {
-				'player-1': {
-					fromHistoryEventId: 'pruned-stats-update-id',
-					totalOverdueDays: 2,
-					totalChores: 2,
-					lateCount: 1
-				}
-			},
-			history: [
-				// Only post-override completions remain after history pruning
-				makeCompletion('after-prune', 'player-1', 'player-1', due, due + 4 * DAY_MS)
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		// Baseline (2d, 2 chores, 1 late) + surviving completion (4d, 1 chore, 1 late) = 6 / 3 = 2
-		expect(stats['player-1']).toEqual({
-			meanOverdueDays: 2,
-			totalOverdueDays: 6,
-			totalChores: 3,
-			lateCount: 2,
-			openOverdueCount: 0,
-			completedOverdueDays: 6,
-			completedChores: 3,
-			completedLateCount: 2
-		});
-	});
-
-	it('ignores stale overdueStatsOverride from before a later reset event', () => {
-		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
-		const state = createState({
-			playerOverrides: {
-				'player-1': {
-					fromHistoryEventId: 'stats-update-old',
-					totalOverdueDays: 5,
-					totalChores: 2,
-					lateCount: 1
-				}
-			},
-			history: [
-				{
-					id: 'stats-update-old',
-					kind: 'stats-update',
-					playerId: 'player-1',
-					timestamp: due + 1 * DAY_MS
-				},
-				{
-					id: 'overdue-reset-1',
-					kind: 'overdue-stats-reset',
-					resetBy: 'player-1',
-					timestamp: due + 2 * DAY_MS
-				}
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		expect(stats['player-1'].meanOverdueDays).toBeNull();
-		expect(stats['player-1'].totalChores).toBe(0);
-	});
-
-	it('supports legacy fromHistoryIndex fallback on overdueStatsOverride', () => {
-		const due = new Date(2026, 9, 5, 9, 0, 0).getTime();
-		const state = createState({
-			playerOverrides: {
-				'player-1': {
-					fromHistoryIndex: 1,
-					totalOverdueDays: 0,
-					totalChores: 2,
-					lateCount: 0
-				}
-			},
-			history: [
-				makeCompletion('before-legacy', 'player-1', 'player-1', due, due + 5 * DAY_MS),
-				makeCompletion('after-legacy', 'player-1', 'player-1', due + 6 * DAY_MS, due + 9 * DAY_MS)
-			]
-		});
-
-		const stats = getPlayerOverdueStats(state, now);
-		expect(stats['player-1'].totalOverdueDays).toBe(3);
-		expect(stats['player-1'].totalChores).toBe(3);
-		expect(stats['player-1'].meanOverdueDays).toBe(1);
-	});
-
-	it('does not count completed one-off chores as open overdue', () => {
-		const state = createState({
+		const state = makeState({
+			players: makePlayer('player-1', 10, { completedChores: 1, totalOverdueDays: 3 }),
 			chores: {
-				'done-once': makeScheduledChore('done-once', 'player-1', now - 5 * DAY_MS, {
-					recurrence: { kind: 'none' },
-					lastCompletedAt: now - 5 * DAY_MS
+				'chore-overdue-1d': makeScheduledChore('chore-overdue-1d', 'player-1', due1dAgo),
+				'chore-today': makeScheduledChore('chore-today', 'player-1', dueToday),
+				'chore-done-oneoff': makeScheduledChore('chore-done-oneoff', 'player-1', doneOneOff, {
+					isOneOffDone: true
 				})
 			}
 		});
 
-		const stats = getPlayerOverdueStats(state, now);
-		expect(stats['player-1'].openOverdueCount).toBe(0);
-		expect(stats['player-1'].meanOverdueDays).toBeNull();
+		const stats = getPlayerOverdueStats(state, Date.UTC(2026, 5, 10, 15, 0, 0));
+		expect(stats['player-1']).toEqual({
+			meanOverdueDays: 2, // (3 + 1) / (1 + 1)
+			totalOverdueDays: 4,
+			totalChores: 2,
+			openOverdueCount: 1,
+			completedOverdueDays: 3,
+			completedChores: 1
+		});
 	});
 
-	it('safely ignores prototype keys in completion assigneeId and open chore assignee', () => {
-		const due = new Date(2026, 9, 10, 9, 0, 0).getTime();
-		const state = createState({
+	it('ignores chores assigned to unknown or prototype-key assignees cleanly', () => {
+		const due2dAgo = parseDateInputInTimeZone('2026-06-08', 'UTC')!;
+		const state = makeState({
+			players: makePlayer('player-1'),
 			chores: {
-				'proto-open': makeScheduledChore('proto-open', 'constructor', now - 3 * DAY_MS)
-			},
-			history: [makeCompletion('c-proto', 'player-1', 'toString', due, due + 3 * DAY_MS)]
+				proto: makeScheduledChore('proto', '__proto__', due2dAgo),
+				constructorKey: makeScheduledChore('constructorKey', 'constructor', due2dAgo)
+			}
 		});
 
-		const stats = getPlayerOverdueStats(state, now);
+		const stats = getPlayerOverdueStats(state, Date.UTC(2026, 5, 10, 12, 0, 0));
 		expect(stats['player-1'].totalChores).toBe(0);
-		expect(stats['player-1'].meanOverdueDays).toBeNull();
-		expect(Object.hasOwn(stats, 'toString')).toBe(false);
-		expect(Object.hasOwn(stats, 'constructor')).toBe(false);
 	});
 });

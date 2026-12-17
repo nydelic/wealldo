@@ -23,9 +23,7 @@
 
 	let storeState = $derived(storeCtx.obfuscatedState());
 	let expenses = $derived(
-		(storeState.finances?.expenses || [])
-			.filter((e) => !e.settlementId)
-			.sort((a, b) => b.date - a.date)
+		storeState.finances.expenses.filter((e) => !e.settlementId).sort((a, b) => b.date - a.date)
 	);
 
 	let userPlayerId = $derived(getPlayerIdFromUser(storeCtx.meta().userId, storeState));

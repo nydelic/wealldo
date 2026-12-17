@@ -7,7 +7,6 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { emitChoreMove } from './chores';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
-	import { getPlayerOverdueStats } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 
 	let {
@@ -27,9 +26,8 @@
 	let selectedPlayerId = $state<string>('');
 
 	interface OverdueEdit {
+		completedChores: number;
 		totalOverdueDays: number;
-		totalChores: number;
-		lateCount: number;
 	}
 
 	type EditsType = Record<
@@ -54,13 +52,9 @@
 	}
 
 	function sanitizeOverdueEdit(edit: OverdueEdit): OverdueEdit {
-		const totalChores = toNonNegativeInt(edit.totalChores);
-		const totalOverdueDays = totalChores === 0 ? 0 : toNonNegativeInt(edit.totalOverdueDays);
-		const lateCount =
-			totalOverdueDays === 0
-				? 0
-				: Math.max(1, Math.min(totalChores, totalOverdueDays, toNonNegativeInt(edit.lateCount)));
-		return { totalOverdueDays, totalChores, lateCount };
+		const completedChores = toNonNegativeInt(edit.completedChores);
+		const totalOverdueDays = completedChores === 0 ? 0 : toNonNegativeInt(edit.totalOverdueDays);
+		return { completedChores, totalOverdueDays };
 	}
 
 	// Initialize edits only when dialog opens (untracked so live sync updates do not wipe edits)
@@ -68,15 +62,12 @@
 		if (!open) return;
 
 		untrack(() => {
-			const overdueByPlayer = getPlayerOverdueStats(storeData, Date.now());
 			const newEdits: EditsType = {};
 			const snapshot: EditsType = {};
 			for (const p of players) {
-				const overdue = overdueByPlayer[p.playerId];
 				const overdueStats: OverdueEdit = {
-					totalOverdueDays: overdue?.completedOverdueDays ?? 0,
-					totalChores: overdue?.completedChores ?? 0,
-					lateCount: overdue?.completedLateCount ?? 0
+					completedChores: toNonNegativeInt(p.overdueStats.completedChores),
+					totalOverdueDays: toNonNegativeInt(p.overdueStats.totalOverdueDays)
 				};
 				const choreCompletions: Record<string, number> = {};
 				for (const c of chores) {
@@ -103,8 +94,8 @@
 
 	function formatPreviewMean(edit: OverdueEdit): string {
 		const sanitized = sanitizeOverdueEdit(edit);
-		if (sanitized.totalChores <= 0) return 'No completed chores tracked';
-		const mean = sanitized.totalOverdueDays / sanitized.totalChores;
+		if (sanitized.completedChores <= 0) return 'No completed chores tracked';
+		const mean = sanitized.totalOverdueDays / sanitized.completedChores;
 		if (mean === 0) return 'Completed avg: On time';
 		if (mean < 0.1) return 'Completed avg: <0.1d late';
 		const rounded = Math.round(mean * 10) / 10;
@@ -115,9 +106,8 @@
 	function resetPlayerOverdue(playerId: string) {
 		if (!edits[playerId]) return;
 		edits[playerId].overdueStats = {
-			totalOverdueDays: 0,
-			totalChores: 0,
-			lateCount: 0
+			completedChores: 0,
+			totalOverdueDays: 0
 		};
 	}
 
@@ -131,32 +121,31 @@
 				choreCompletions?: Record<string, number>;
 				overdueStats?: OverdueEdit;
 			} = {};
-
 			let hasChanges = false;
 
-			const sanitizedPoints = toNonNegativeInt(edit.points);
-			if (sanitizedPoints !== orig.points) {
-				patch.points = sanitizedPoints;
+			if (edit.points !== orig.points) {
+				patch.points = edit.points;
 				hasChanges = true;
 			}
 
-			const changedCompletions: Record<string, number> = {};
+			const changedChores: Record<string, number> = {};
+			let choresChanged = false;
 			for (const [choreId, count] of Object.entries(edit.choreCompletions)) {
-				const sanitizedCount = toNonNegativeInt(count);
-				if (sanitizedCount !== orig.choreCompletions[choreId]) {
-					changedCompletions[choreId] = sanitizedCount;
+				if (count !== orig.choreCompletions[choreId]) {
+					changedChores[choreId] = count;
+					choresChanged = true;
 				}
 			}
-			if (Object.keys(changedCompletions).length > 0) {
-				patch.choreCompletions = changedCompletions;
+
+			if (choresChanged) {
+				patch.choreCompletions = changedChores;
 				hasChanges = true;
 			}
 
 			const sanitizedOverdue = sanitizeOverdueEdit(edit.overdueStats);
 			if (
 				sanitizedOverdue.totalOverdueDays !== orig.overdueStats.totalOverdueDays ||
-				sanitizedOverdue.totalChores !== orig.overdueStats.totalChores ||
-				sanitizedOverdue.lateCount !== orig.overdueStats.lateCount
+				sanitizedOverdue.completedChores !== orig.overdueStats.completedChores
 			) {
 				patch.overdueStats = sanitizedOverdue;
 				hasChanges = true;
@@ -218,7 +207,23 @@
 										Reset to 0
 									</Button>
 								</div>
-								<div class="grid grid-cols-3 items-end gap-2">
+								<div class="grid grid-cols-2 items-end gap-2">
+									<div class="space-y-1">
+										<Label
+											for={`overdue-chores-${p.playerId}`}
+											class="text-xs text-muted-foreground"
+										>
+											Completed chores
+										</Label>
+										<Input
+											id={`overdue-chores-${p.playerId}`}
+											data-testid={`edit-overdue-chores-${p.playerId}`}
+											type="number"
+											bind:value={edits[p.playerId].overdueStats.completedChores}
+											class="h-8"
+											min="0"
+										/>
+									</div>
 									<div class="space-y-1">
 										<Label for={`overdue-days-${p.playerId}`} class="text-xs text-muted-foreground">
 											Overdue days
@@ -230,36 +235,6 @@
 											bind:value={edits[p.playerId].overdueStats.totalOverdueDays}
 											class="h-8"
 											min="0"
-										/>
-									</div>
-									<div class="space-y-1">
-										<Label
-											for={`overdue-chores-${p.playerId}`}
-											class="text-xs text-muted-foreground"
-										>
-											Tracked chores
-										</Label>
-										<Input
-											id={`overdue-chores-${p.playerId}`}
-											data-testid={`edit-overdue-chores-${p.playerId}`}
-											type="number"
-											bind:value={edits[p.playerId].overdueStats.totalChores}
-											class="h-8"
-											min="0"
-										/>
-									</div>
-									<div class="space-y-1">
-										<Label for={`overdue-late-${p.playerId}`} class="text-xs text-muted-foreground">
-											Late chores
-										</Label>
-										<Input
-											id={`overdue-late-${p.playerId}`}
-											data-testid={`edit-overdue-late-${p.playerId}`}
-											type="number"
-											bind:value={edits[p.playerId].overdueStats.lateCount}
-											class="h-8"
-											min="0"
-											max={edits[p.playerId].overdueStats.totalChores}
 										/>
 									</div>
 								</div>

@@ -4,14 +4,16 @@ import { validateCookieToken } from '#lib/utils/auth.server.js';
 import { error, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { generateStore } from '$shared/store/wealldo-project/generators/generateStore';
+import { normalizeTimeZone } from '$shared/utils/timezone';
 import { getActiveStores } from './activeStores.remote';
 import { resolve } from '$app/paths';
 
 export const createStore = form(
 	z.object({
-		name: z.string().min(1, 'Name is required').max(100, 'Name is too long')
+		name: z.string().min(1, 'Name is required').max(100, 'Name is too long'),
+		timezone: z.string().optional()
 	}),
-	async ({ name }) => {
+	async ({ name, timezone }) => {
 		const { cookies } = getRequestEvent();
 		const isLoggedIn = await validateCookieToken(cookies);
 
@@ -19,7 +21,9 @@ export const createStore = form(
 			error(401, 'not-authenticated');
 		}
 
-		const initialData = generateStore([{ userId: isLoggedIn.id }]);
+		const initialData = generateStore([{ userId: isLoggedIn.id }], {
+			timezone: normalizeTimeZone(timezone)
+		});
 
 		const newStore = await db
 			.insertInto('wealldo-project')

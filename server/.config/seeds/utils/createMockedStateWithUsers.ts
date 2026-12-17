@@ -24,7 +24,8 @@ export function createMockedStateWithUsers(store: (typeof TEST_STORES)[keyof typ
 		generatedStore.initial.player[playerId] = {
 			user: user.id,
 			displayName: user.username,
-			points: playerPoints
+			points: playerPoints,
+			overdueStats: { completedChores: 0, totalOverdueDays: 0 }
 		};
 	});
 

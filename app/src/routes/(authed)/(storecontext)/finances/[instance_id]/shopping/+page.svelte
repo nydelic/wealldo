@@ -17,10 +17,8 @@
 	const storeCtx = getStoreCtx();
 
 	let storeState = $derived(storeCtx.obfuscatedState());
-	let items = $derived(
-		(storeState.finances?.shoppingList || []).filter((i) => i.status === 'needed')
-	);
-	let previousItems = $derived(storeState.finances?.previousShoppingItems || []);
+	let items = $derived(storeState.finances.shoppingList.filter((i) => i.status === 'needed'));
+	let previousItems = $derived(storeState.finances.previousShoppingItems);
 
 	let userPlayerId = $derived(getPlayerIdFromUser(storeCtx.meta().userId, storeState));
 	let allPlayerIds = $derived(Object.keys(storeState.player));

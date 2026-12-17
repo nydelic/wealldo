@@ -19,7 +19,8 @@ export const mutJoinProject = createMutator<WealldoStores, 'wealldo-project', Mu
 			stateDraft.player[playerId] = {
 				user: userId,
 				displayName: nickname,
-				points: 0
+				points: 0,
+				overdueStats: { completedChores: 0, totalOverdueDays: 0 }
 			};
 		}
 		stateDraft.history.push({

@@ -84,7 +84,7 @@
 					chore.recurrence.kind !== 'none' && 'interval' in chore.recurrence
 						? chore.recurrence.interval
 						: 1;
-				schedulingStrategy = chore.schedulingStrategy || 'balanced';
+				schedulingStrategy = chore.schedulingStrategy;
 				assigneeId = chore.assignee || '';
 			} else {
 				recurrenceKind = 'continuous';

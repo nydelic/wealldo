@@ -5,26 +5,31 @@ import type { StoreState } from '$shared/store/wealldo-project/types/store-state
 function createDraftState(): StoreState {
 	return {
 		version: 4,
+		timezone: 'UTC',
 		choreDefinitions: {},
 		choreLists: {},
 		history: [],
+		corkboardNotes: {},
+		corkboardLinks: {},
 		player: {
 			'player-1': {
 				user: 'user-1',
 				displayName: 'Alex',
-				points: 10
+				points: 10,
+				overdueStats: { completedChores: 0, totalOverdueDays: 0 }
 			}
 		},
 		finances: {
 			expenses: [],
 			shoppingList: [],
-			settlements: []
+			settlements: [],
+			previousShoppingItems: []
 		}
 	};
 }
 
 describe('mutUpdatePlayerStats', () => {
-	it('anchors overdueStatsOverride to the pushed stats-update event id', () => {
+	it('updates player.overdueStats directly and pushes a stats-update history event', () => {
 		const stateDraft = createDraftState();
 
 		mutUpdatePlayerStats({ stateDraft } as any, {
@@ -32,26 +37,43 @@ describe('mutUpdatePlayerStats', () => {
 			actorId: 'player-1',
 			patch: {
 				overdueStats: {
-					totalOverdueDays: 4,
-					totalChores: 3,
-					lateCount: 2
+					completedChores: 3,
+					totalOverdueDays: 4
 				}
 			}
 		});
 
+		expect(stateDraft.player['player-1'].overdueStats).toEqual({
+			completedChores: 3,
+			totalOverdueDays: 4
+		});
 		expect(stateDraft.history).toHaveLength(1);
-		const event = stateDraft.history[0];
-		expect(event.kind).toBe('stats-update');
-		expect(stateDraft.player['player-1'].overdueStatsOverride).toEqual({
-			fromHistoryEventId: event.id,
-			totalOverdueDays: 4,
-			totalChores: 3,
-			lateCount: 2
+		expect(stateDraft.history[0]).toMatchObject({
+			kind: 'stats-update',
+			playerId: 'player-1'
 		});
 	});
 
-	it('sanitizes NaN and negative numbers safely', () => {
+	it('is a no-op when overdueStats matches the current counters', () => {
 		const stateDraft = createDraftState();
+
+		mutUpdatePlayerStats({ stateDraft } as any, {
+			playerId: 'player-1',
+			actorId: 'player-1',
+			patch: {
+				overdueStats: {
+					completedChores: 0,
+					totalOverdueDays: 0
+				}
+			}
+		});
+
+		expect(stateDraft.history).toHaveLength(0);
+	});
+
+	it('sanitizes NaN and negative numbers safely and zeroes overdue days when completedChores is 0', () => {
+		const stateDraft = createDraftState();
+		stateDraft.player['player-1'].overdueStats = { completedChores: 2, totalOverdueDays: 5 };
 
 		mutUpdatePlayerStats({ stateDraft } as any, {
 			playerId: 'player-1',
@@ -59,93 +81,18 @@ describe('mutUpdatePlayerStats', () => {
 			patch: {
 				points: Number.NaN,
 				overdueStats: {
-					totalOverdueDays: Number.NaN,
-					totalChores: -3,
-					lateCount: Number.POSITIVE_INFINITY
+					completedChores: -3,
+					totalOverdueDays: 5
 				}
 			}
 		});
 
 		expect(stateDraft.player['player-1'].points).toBe(10);
-		expect(stateDraft.player['player-1'].overdueStatsOverride).toMatchObject({
-			totalOverdueDays: 0,
-			totalChores: 0,
-			lateCount: 0
+		expect(stateDraft.player['player-1'].overdueStats).toEqual({
+			completedChores: 0,
+			totalOverdueDays: 0
 		});
-	});
-
-	it('clamps contradictory overdue stat combinations', () => {
-		const draftZeroChores = createDraftState();
-		mutUpdatePlayerStats({ stateDraft: draftZeroChores } as any, {
-			playerId: 'player-1',
-			actorId: 'player-1',
-			patch: {
-				overdueStats: {
-					totalOverdueDays: 5,
-					totalChores: 0,
-					lateCount: 2
-				}
-			}
-		});
-		expect(draftZeroChores.player['player-1'].overdueStatsOverride).toMatchObject({
-			totalOverdueDays: 0,
-			totalChores: 0,
-			lateCount: 0
-		});
-
-		const draftZeroDays = createDraftState();
-		mutUpdatePlayerStats({ stateDraft: draftZeroDays } as any, {
-			playerId: 'player-1',
-			actorId: 'player-1',
-			patch: {
-				overdueStats: {
-					totalOverdueDays: 0,
-					totalChores: 3,
-					lateCount: 2
-				}
-			}
-		});
-		expect(draftZeroDays.player['player-1'].overdueStatsOverride).toMatchObject({
-			totalOverdueDays: 0,
-			totalChores: 3,
-			lateCount: 0
-		});
-
-		const draftPositiveDaysZeroLate = createDraftState();
-		mutUpdatePlayerStats({ stateDraft: draftPositiveDaysZeroLate } as any, {
-			playerId: 'player-1',
-			actorId: 'player-1',
-			patch: {
-				overdueStats: {
-					totalOverdueDays: 4,
-					totalChores: 2,
-					lateCount: 0
-				}
-			}
-		});
-		expect(draftPositiveDaysZeroLate.player['player-1'].overdueStatsOverride).toMatchObject({
-			totalOverdueDays: 4,
-			totalChores: 2,
-			lateCount: 1
-		});
-
-		const draftLateExceedsDays = createDraftState();
-		mutUpdatePlayerStats({ stateDraft: draftLateExceedsDays } as any, {
-			playerId: 'player-1',
-			actorId: 'player-1',
-			patch: {
-				overdueStats: {
-					totalOverdueDays: 1,
-					totalChores: 5,
-					lateCount: 4
-				}
-			}
-		});
-		expect(draftLateExceedsDays.player['player-1'].overdueStatsOverride).toMatchObject({
-			totalOverdueDays: 1,
-			totalChores: 5,
-			lateCount: 1
-		});
+		expect(stateDraft.history).toHaveLength(1);
 	});
 
 	it('ignores prototype property names safely for playerId and choreCompletions', () => {
@@ -157,9 +104,8 @@ describe('mutUpdatePlayerStats', () => {
 			patch: {
 				points: 99,
 				overdueStats: {
-					totalOverdueDays: 2,
-					totalChores: 2,
-					lateCount: 1
+					completedChores: 2,
+					totalOverdueDays: 2
 				}
 			}
 		});

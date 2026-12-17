@@ -16,8 +16,8 @@
 	const storeCtx = getStoreCtx();
 	const storeState = $derived(storeCtx.obfuscatedState());
 
-	let notes = $derived(Object.values(storeState.corkboardNotes || {}));
-	let links = $derived(Object.values(storeState.corkboardLinks || {}));
+	let notes = $derived(Object.values(storeState.corkboardNotes));
+	let links = $derived(Object.values(storeState.corkboardLinks));
 
 	let editMode = $state(false);
 

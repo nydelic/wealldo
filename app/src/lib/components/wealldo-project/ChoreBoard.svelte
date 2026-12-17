@@ -1,8 +1,4 @@
 <script lang="ts">
-	function formatDate(date: string | number | Date) {
-		return new Date(date).toLocaleDateString();
-	}
-
 	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import {
 		getOverdueChores,
@@ -13,8 +9,20 @@
 	} from '$shared/store/wealldo-project/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
-	import { getRawDaysPastDue } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
+	import { getNextDueDate } from '$shared/store/wealldo-project/aggregators/getNextDueDate';
+	import { getOverdueDays } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
+	import {
+		formatDateInputInTimeZone,
+		normalizeTimeZone,
+		parseDateInputInTimeZone
+	} from '$shared/utils/timezone';
 	import { emitChoreMove } from './chores';
+
+	function formatBoardDate(epochMs: number, timeZone: string): string {
+		return new Date(epochMs).toLocaleDateString(undefined, {
+			timeZone: normalizeTimeZone(timeZone)
+		});
+	}
 	import Bell from '@lucide/svelte/icons/bell';
 	import Check from '@lucide/svelte/icons/check';
 	import MoreHorizontal from '@lucide/svelte/icons/ellipsis';
@@ -35,6 +43,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 
 	const storeCtx = getStoreCtx();
+	const projectTimeZone = $derived(normalizeTimeZone(storeCtx.obfuscatedState().timezone));
 
 	// Re-evaluated whenever the biased state changes; `now` refreshes when returning to the tab.
 	let now = $state(Date.now());
@@ -92,8 +101,8 @@
 		dueAt: number | null
 	): 'overdue' | 'today' | 'upcoming' | 'continuous' {
 		if (!isScheduled || dueAt === null) return 'continuous';
-		if (dueAt < startOfDay(now)) return 'overdue';
-		if (dueAt <= endOfDay(now)) return 'today';
+		if (dueAt < startOfDay(now, projectTimeZone)) return 'overdue';
+		if (dueAt <= endOfDay(now, projectTimeZone)) return 'today';
 		return 'upcoming';
 	}
 
@@ -103,8 +112,11 @@
 
 	let recentlyCompletedIds: string[] = $state([]);
 
-	function complete(choreId: string) {
-		emitChoreMove(storeCtx, { id: 'complete-chore', data: { choreId } });
+	function complete(choreId: string, attribution?: 'assignee' | 'self') {
+		emitChoreMove(storeCtx, {
+			id: 'complete-chore',
+			data: { choreId, ...(attribution ? { attribution } : {}) }
+		});
 		const chore = storeCtx.obfuscatedState().choreDefinitions[choreId];
 		if (chore?.kind === 'continuous') {
 			recentlyCompletedIds.push(choreId);
@@ -119,14 +131,29 @@
 
 	let confirmCompleteChoreId: string | null = $state(null);
 	let confirmCompleteAssigneeName: string = $state('');
+	let completeAttribution = $state<'assignee' | 'self'>('assignee');
 	let confirmCompleteChore = $derived(
 		confirmCompleteChoreId
 			? storeCtx.obfuscatedState().choreDefinitions[confirmCompleteChoreId]
 			: null
 	);
+	let isCompletingOthersScheduledChore = $derived(
+		Boolean(
+			confirmCompleteChore &&
+			confirmCompleteChore.kind === 'scheduled' &&
+			confirmCompleteChore.assignee &&
+			userPlayerId !== confirmCompleteChore.assignee
+		)
+	);
+	let confirmCompleteOverdueDays = $derived.by(() => {
+		if (!confirmCompleteChore || confirmCompleteChore.kind !== 'scheduled') return 0;
+		const dueAt = getNextDueDate(confirmCompleteChore);
+		return dueAt !== null ? getOverdueDays(dueAt, now, projectTimeZone) : 0;
+	});
 
 	function handleCompleteClick(chore: ChoreDefinition) {
 		confirmCompleteChoreId = chore.id;
+		completeAttribution = 'assignee';
 		if (chore.kind === 'scheduled' && chore.assignee && userPlayerId !== chore.assignee) {
 			confirmCompleteAssigneeName = getPlayerDisplayName(
 				chore.assignee,
@@ -169,11 +196,13 @@
 
 	function handleReschedule(choreId: string) {
 		if (rescheduleDate) {
-			const nextDueDate = new Date(rescheduleDate + 'T00:00:00').getTime();
-			emitChoreMove(storeCtx, {
-				id: 'reschedule-chore',
-				data: { choreId, nextDueDate }
-			});
+			const nextDueDate = parseDateInputInTimeZone(rescheduleDate, projectTimeZone);
+			if (nextDueDate !== null) {
+				emitChoreMove(storeCtx, {
+					id: 'reschedule-chore',
+					data: { choreId, nextDueDate }
+				});
+			}
 			rescheduleChoreId = null;
 			rescheduleDate = '';
 		}
@@ -330,14 +359,95 @@
 		<AlertDialog.Header>
 			<AlertDialog.Title>Confirm Completion</AlertDialog.Title>
 			<AlertDialog.Description class="space-y-4">
-				{#if confirmCompleteChore && confirmCompleteChore.kind === 'scheduled' && confirmCompleteChore.assignee && userPlayerId !== confirmCompleteChore.assignee}
-					<p>
-						This chore is assigned to <strong>{confirmCompleteAssigneeName}</strong>. Are you sure
-						<strong>you</strong>
-						completed it?
-						<br /><br />
-						By confirming, you will receive the points for completing this chore instead of them.
-					</p>
+				{#if confirmCompleteChore && isCompletingOthersScheduledChore}
+					<div class="space-y-3">
+						<p class="text-foreground/90">
+							This chore is assigned to <strong>{confirmCompleteAssigneeName}</strong>.
+							<strong>You</strong> will always receive the
+							<strong>+{confirmCompleteChore.points} pts</strong> for completing it.
+						</p>
+						<div role="radiogroup" aria-label="Completion attribution" class="space-y-2 text-left">
+							<button
+								type="button"
+								role="radio"
+								aria-checked={completeAttribution === 'assignee'}
+								data-testid="complete-attribution-assignee"
+								onclick={() => (completeAttribution = 'assignee')}
+								class={[
+									'w-full flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
+									completeAttribution === 'assignee'
+										? 'border-primary bg-primary/5 ring-1 ring-primary'
+										: 'border-border hover:bg-muted/50'
+								].join(' ')}
+							>
+								<span
+									class={[
+										'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border',
+										completeAttribution === 'assignee'
+											? 'border-primary bg-primary'
+											: 'border-muted-foreground/50'
+									].join(' ')}
+								>
+									{#if completeAttribution === 'assignee'}
+										<span class="size-1.5 rounded-full bg-primary-foreground"></span>
+									{/if}
+								</span>
+								<div class="min-w-0">
+									<div class="text-sm font-medium text-foreground">
+										Complete for {confirmCompleteAssigneeName}
+									</div>
+									<p class="text-xs text-muted-foreground mt-0.5">
+										{#if confirmCompleteOverdueDays > 0}
+											It was their turn and you covered for them. The {confirmCompleteOverdueDays}d
+											overdue counts toward {confirmCompleteAssigneeName}.
+										{:else}
+											It was their turn and you covered for them. Counts toward {confirmCompleteAssigneeName}'s
+											timeliness stats.
+										{/if}
+									</p>
+								</div>
+							</button>
+
+							<button
+								type="button"
+								role="radio"
+								aria-checked={completeAttribution === 'self'}
+								data-testid="complete-attribution-self"
+								onclick={() => (completeAttribution = 'self')}
+								class={[
+									'w-full flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
+									completeAttribution === 'self'
+										? 'border-primary bg-primary/5 ring-1 ring-primary'
+										: 'border-border hover:bg-muted/50'
+								].join(' ')}
+							>
+								<span
+									class={[
+										'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border',
+										completeAttribution === 'self'
+											? 'border-primary bg-primary'
+											: 'border-muted-foreground/50'
+									].join(' ')}
+								>
+									{#if completeAttribution === 'self'}
+										<span class="size-1.5 rounded-full bg-primary-foreground"></span>
+									{/if}
+								</span>
+								<div class="min-w-0">
+									<div class="text-sm font-medium text-foreground">It was actually my chore</div>
+									<p class="text-xs text-muted-foreground mt-0.5">
+										{#if confirmCompleteOverdueDays > 0}
+											It was wrongly assigned. Reassign to you — the {confirmCompleteOverdueDays}d
+											overdue counts toward you instead.
+										{:else}
+											It was wrongly assigned. Reassign to you — counts toward your timeliness stats
+											instead.
+										{/if}
+									</p>
+								</div>
+							</button>
+						</div>
+					</div>
 				{/if}
 
 				{#if confirmCompleteChore}
@@ -376,7 +486,10 @@
 				variant="default"
 				onclick={() => {
 					if (confirmCompleteChoreId) {
-						complete(confirmCompleteChoreId);
+						complete(
+							confirmCompleteChoreId,
+							isCompletingOthersScheduledChore ? completeAttribution : undefined
+						);
 						confirmCompleteChoreId = null;
 					}
 				}}
@@ -421,7 +534,7 @@
 				<h3 class="font-semibold leading-none truncate">{chore.name}</h3>
 				<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 					{#if isScheduled && dueAt}
-						<span>due {formatDate(dueAt)}</span>
+						<span>due {formatBoardDate(dueAt, projectTimeZone)}</span>
 					{/if}
 					{#if status === 'today'}
 						<Badge
@@ -431,7 +544,7 @@
 							Due today
 						</Badge>
 					{:else if status === 'overdue' && dueAt !== null}
-						{@const daysOverdue = getRawDaysPastDue(dueAt, now)}
+						{@const daysOverdue = getOverdueDays(dueAt, now, projectTimeZone)}
 						<Badge variant="destructive" data-testid={`overdue-badge-${chore.id}`}>
 							{daysOverdue}d overdue
 						</Badge>
@@ -481,7 +594,7 @@
 								data-testid={`reschedule-chore-${chore.id}`}
 								onclick={() => {
 									rescheduleChoreId = chore.id;
-									rescheduleDate = new Date().toISOString().split('T')[0];
+									rescheduleDate = formatDateInputInTimeZone(dueAt ?? now, projectTimeZone);
 								}}
 							>
 								Reschedule
