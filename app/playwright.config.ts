@@ -63,14 +63,25 @@ export default defineConfig({
 		{
 			name: 'e2e-tests',
 			testMatch: /(.+\.)?(test|spec)\.[jt]s/,
+			testIgnore: /showcase\.test\.ts/,
 			dependencies: ['global-setup']
-		}
+		},
+		...(process.env.PLAYWRIGHT_SHOWCASE
+			? [
+					{
+						name: 'showcase',
+						testMatch: /showcase\.test\.ts/,
+						dependencies: ['global-setup']
+					}
+				]
+			: [])
 	],
 	use: {
 		baseURL: 'http://localhost:5173',
 		viewport: { width: 620, height: 900 },
 		screenshot: 'only-on-failure',
 		trace: 'on-first-retry',
+		reducedMotion: 'reduce',
 		launchOptions: {
 			slowMo: isRunningFromVSCode ? 100 : 0 // slow down for debugging in VSCode
 		}
