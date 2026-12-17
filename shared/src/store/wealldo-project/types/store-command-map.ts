@@ -22,6 +22,7 @@ export interface StoreCommandMap {
 					recurrence: Recurrence;
 					anchorDate?: number;
 					schedulingStrategy: 'balanced' | 'score_only';
+					assigneePool?: string[] | null;
 			  }
 			| {
 					kind: 'scheduled';
@@ -54,6 +55,7 @@ export interface StoreCommandMap {
 						schedulingStrategy: 'balanced' | 'score_only';
 						recurrence?: Recurrence;
 						anchorDate?: number;
+						assigneePool?: string[] | null;
 				  }
 				| {
 						kind: 'scheduled';

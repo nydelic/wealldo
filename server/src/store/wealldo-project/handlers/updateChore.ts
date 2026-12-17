@@ -4,6 +4,7 @@ import { isExistingChore } from '../validators/isExistingChore';
 import { isExistingChoreList } from '../validators/isExistingChoreList';
 import { isValidPoints } from '../validators/isValidPoints';
 import { isValidRecurrence } from '../validators/isValidRecurrence';
+import { isValidAssigneePool } from '../validators/isValidAssigneePool';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
@@ -23,6 +24,12 @@ export const updateChore = createCommandHandler<WealldoStores, 'wealldo-project'
 		}
 		if (commandData.patch.listId) {
 			validateCommand(isExistingChoreList(commandData.patch.listId));
+		}
+		if ('assigneePool' in commandData.patch && commandData.patch.assigneePool !== undefined) {
+			validateCommand(isValidAssigneePool(commandData.patch.assigneePool));
+		}
+		if ('assignee' in commandData.patch && commandData.patch.assignee !== undefined) {
+			validateCommand(isPlayerJoined(commandData.patch.assignee));
 		}
 
 		mut(mutUpdateChore, { choreId: commandData.choreId, patch: commandData.patch });
