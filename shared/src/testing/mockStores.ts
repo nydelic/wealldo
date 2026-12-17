@@ -1,5 +1,10 @@
 import { TEST_USERS } from './mockUsers';
-import { GENERIC_CHORES, FAIR_SCHEDULING_CHORES, STATS_CHORES } from './mockChores';
+import {
+	GENERIC_CHORES,
+	FAIR_SCHEDULING_CHORES,
+	STATS_CHORES,
+	SHOWCASE_CHORES
+} from './mockChores';
 
 let counter = 0;
 export function mockUuid(): string {
@@ -58,8 +63,13 @@ export const TEST_STORES = {
 
 	storeShowcase: {
 		id: mockUuid(),
+		name: 'Sunny Flat',
 		users: [TEST_USERS.showcaseUser5, TEST_USERS.showcaseUser6],
-		chores: GENERIC_CHORES
+		chores: SHOWCASE_CHORES,
+		playerPoints: {
+			[TEST_USERS.showcaseUser5.id]: 24,
+			[TEST_USERS.showcaseUser6.id]: 19
+		}
 	},
 
 	storeChoreFilter: {

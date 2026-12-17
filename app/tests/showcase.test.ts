@@ -29,34 +29,32 @@ test.describe('Showcase Screenshots', () => {
 		// --- 1. SETUP CHORES ---
 		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 
-		// Add "Vacuum Living Room"
-		await page.getByTestId('chore-name').fill('Vacuum Living Room');
+		// Add "Take out the trash" (Continuous only — no overlap with scheduled chores)
+		await page.getByTestId('chore-name').fill('Take out the trash');
 		await page
 			.getByTestId('chore-description')
-			.fill('Thoroughly vacuum the living room and hallway');
-		await page.getByTestId('chore-points').fill('15');
-		await page.getByTestId('chore-recurrence').click();
-		await page.getByRole('option', { name: 'Continuous' }).click();
-		await page.getByTestId('chore-submit').click();
-
-		// Add "Take out the trash"
-		await page.getByTestId('chore-name').fill('Take out the trash');
+			.fill('Empty kitchen bins and bring bags to the curb');
 		await page.getByTestId('chore-points').fill('5');
 		await page.getByTestId('chore-recurrence').click();
 		await page.getByRole('option', { name: 'Continuous' }).click();
 		await page.getByTestId('chore-submit').click();
 
-		// Complete one chore to show some points
+		// Complete the continuous chore to reflect active household points and let highlight settle
 		await page.waitForTimeout(500); // Wait for form submission
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
-		await expect(page.getByText('Vacuum Living Room').first()).toBeVisible();
-		await page.getByLabel(`Complete Vacuum Living Room`).click();
+		await expect(page.getByTestId('overdue-list')).toContainText('Clean the bathroom');
+		await expect(page.getByTestId('today-list')).toContainText('Do the dishes');
+		await expect(page.getByTestId('upcoming-list')).toContainText('Vacuum living room');
+		await expect(page.getByTestId('continuous-list')).toContainText('Take out the trash');
+
+		await page.getByLabel('Complete Take out the trash').click();
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeVisible();
 		await page.getByRole('button', { name: 'Yes, I did it' }).click();
 		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
 
-		// Take Chores Screenshot (shows active chores and leaderboard if visible)
-		await page.waitForTimeout(1000); // Wait for UI to settle
+		// Scroll back to top and wait past the 2000ms green flash so all 4 sections frame cleanly
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await page.waitForTimeout(2500);
 		await page.emulateMedia({ colorScheme: 'light' });
 		await page.waitForTimeout(500);
 		await page.screenshot({ path: 'test-results/screenshots/chores-showcase-light.png' });
