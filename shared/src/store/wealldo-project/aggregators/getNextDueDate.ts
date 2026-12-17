@@ -1,7 +1,12 @@
 import type { ChoreDefinition } from '../types/chore-definition';
 import type { Recurrence } from '../types/recurrence';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import {
+	addDaysInTimeZone,
+	calendarDaysBetween,
+	dateToStartOfDayMs,
+	getTimeZoneParts,
+	normalizeTimeZone
+} from '../../../utils/timezone';
 
 /**
  * Compute the next due date (epoch ms) for a chore.
@@ -26,71 +31,83 @@ export function getNextDueDate(chore: ChoreDefinition): number | null {
 }
 
 /**
- * Calculates the next occurrence of a recurrence strictly after `referenceTime`.
+ * Calculates the next occurrence of a recurrence strictly after `referenceTime`,
+ * anchored to midnight in `timeZone` (defaults to UTC).
  */
 export function advanceToNextOccurrence(
 	anchorDate: number,
 	recurrence: Recurrence,
-	referenceTime: number
+	referenceTime: number,
+	timeZone?: string
 ): number {
+	const tz = normalizeTimeZone(timeZone);
+
 	if (recurrence.kind === 'none') {
 		return anchorDate;
 	}
 
 	if (recurrence.kind === 'daily') {
-		const stepMs = Math.max(1, recurrence.interval) * DAY_MS;
-		return advanceBy(anchorDate, referenceTime, stepMs);
+		const stepDays = Math.max(1, recurrence.interval);
+		return advanceByCalendarDays(anchorDate, referenceTime, stepDays, tz);
 	}
 
 	if (recurrence.kind === 'weekly') {
-		const stepMs = Math.max(1, recurrence.interval) * 7 * DAY_MS;
+		const stepDays = Math.max(1, recurrence.interval) * 7;
 		// Without specific weekdays, behave like a simple weekly cadence.
 		if (!recurrence.weekdays || recurrence.weekdays.length === 0) {
-			return advanceBy(anchorDate, referenceTime, stepMs);
+			return advanceByCalendarDays(anchorDate, referenceTime, stepDays, tz);
 		}
 		// With weekdays, find the next matching weekday strictly after reference.
 		const sorted = [...new Set(recurrence.weekdays)].sort((a: number, b: number) => a - b);
 		for (let dayOffset = 1; dayOffset <= 7; dayOffset++) {
-			const candidate = startOfDay(referenceTime) + dayOffset * DAY_MS;
-			if (sorted.includes(new Date(candidate).getDay())) {
+			const candidate = addDaysInTimeZone(referenceTime, dayOffset, tz);
+			if (sorted.includes(getTimeZoneParts(candidate, tz).weekday)) {
 				return candidate;
 			}
 		}
-		return startOfDay(referenceTime) + DAY_MS;
+		return addDaysInTimeZone(referenceTime, 1, tz);
 	}
 
 	if (recurrence.kind === 'monthly') {
-		// monthly
 		const intervalMonths = Math.max(1, recurrence.interval);
-		let next = new Date(anchorDate);
-		if (recurrence.dayOfMonth !== undefined) {
-			next.setDate(recurrence.dayOfMonth);
+		const anchorParts = getTimeZoneParts(anchorDate, tz);
+		const targetDayOfMonth = recurrence.dayOfMonth ?? anchorParts.day;
+
+		let monthOffset = 0;
+		for (let guard = 0; guard < 1000; guard++) {
+			const totalMonths = anchorParts.year * 12 + (anchorParts.month - 1) + monthOffset;
+			const targetYear = Math.floor(totalMonths / 12);
+			const targetMonth = (totalMonths % 12) + 1;
+			const daysInMonth = new Date(Date.UTC(targetYear, targetMonth, 0)).getUTCDate();
+			const clampedDay = Math.min(targetDayOfMonth, daysInMonth);
+			const candidate = dateToStartOfDayMs(targetYear, targetMonth, clampedDay, tz);
+			if (candidate > referenceTime) {
+				return candidate;
+			}
+			monthOffset += intervalMonths;
 		}
-		// Advance month-by-month until strictly after the reference point.
-		let guard = 0;
-		while (next.getTime() <= referenceTime && guard < 1000) {
-			next = new Date(next);
-			next.setMonth(next.getMonth() + intervalMonths);
-			guard++;
-		}
-		return next.getTime();
+		return anchorDate;
 	}
 
 	return anchorDate;
 }
 
-/** Advance `anchor` by whole `stepMs` increments until strictly past `reference`. */
-function advanceBy(anchor: number, reference: number, stepMs: number): number {
+/** Advance `anchor` by whole `stepDays` increments in `tz` until strictly past `reference`. */
+function advanceByCalendarDays(
+	anchor: number,
+	reference: number,
+	stepDays: number,
+	timeZone: string
+): number {
 	if (anchor > reference) {
 		return anchor;
 	}
-	const steps = Math.floor((reference - anchor) / stepMs) + 1;
-	return anchor + steps * stepMs;
-}
-
-/** Truncate an epoch ms timestamp to the start of its local day. */
-function startOfDay(epochMs: number): number {
-	const d = new Date(epochMs);
-	d.setHours(0, 0, 0, 0);
-	return d.getTime();
+	const diffDays = Math.max(0, calendarDaysBetween(anchor, reference, timeZone));
+	let steps = Math.floor(diffDays / stepDays) + 1;
+	let candidate = addDaysInTimeZone(anchor, steps * stepDays, timeZone);
+	while (candidate <= reference) {
+		steps += 1;
+		candidate = addDaysInTimeZone(anchor, steps * stepDays, timeZone);
+	}
+	return candidate;
 }

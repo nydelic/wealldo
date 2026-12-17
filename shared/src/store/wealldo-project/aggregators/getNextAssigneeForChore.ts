@@ -75,7 +75,7 @@ export function getNextAssigneeForChore(
 	}
 
 	if (chore.kind === 'scheduled') {
-		strategy = chore.schedulingStrategy || strategy;
+		strategy = chore.schedulingStrategy;
 	}
 
 	const players = Object.entries(storeState.player).map(([playerId, player]) => ({
@@ -86,7 +86,7 @@ export function getNextAssigneeForChore(
 		throw new Error('No players found in store state - cannot determine next assignee');
 	}
 
-	const completionsByAssignee = chore.completionsByAssignee || {};
+	const completionsByAssignee = chore.completionsByAssignee;
 
 	players.sort((a, b) => {
 		if (strategy === 'balanced') {

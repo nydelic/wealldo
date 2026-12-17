@@ -10,6 +10,7 @@ export const mutResetScores = createMutator<WealldoStores, 'wealldo-project', Mu
 	({ stateDraft }, { resetBy }) => {
 		for (const playerId in stateDraft.player) {
 			stateDraft.player[playerId].points = 0;
+			stateDraft.player[playerId].overdueStats = { completedChores: 0, totalOverdueDays: 0 };
 		}
 		for (const choreId in stateDraft.choreDefinitions) {
 			stateDraft.choreDefinitions[choreId].completionsByAssignee = {};

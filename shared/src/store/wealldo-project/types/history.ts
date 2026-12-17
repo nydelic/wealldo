@@ -5,8 +5,10 @@ export type HistoryEvent =
 	| JoinLeaveUpdateEvent
 	| AnnoyEvent
 	| ScoresResetEvent
+	| OverdueStatsResetEvent
 	| RedistributeChoresEvent
 	| StatsUpdateEvent
+	| TimezoneUpdateEvent
 	| CorkboardUpdateEvent
 	| ShoppingListUpdateEvent
 	| ExpenseUpdateEvent
@@ -39,6 +41,13 @@ export interface ScoresResetEvent {
 	timestamp: number;
 }
 
+export interface OverdueStatsResetEvent {
+	id: string;
+	kind: 'overdue-stats-reset';
+	resetBy: string;
+	timestamp: number;
+}
+
 export interface RedistributeChoresEvent {
 	id: string;
 	kind: 'redistribute-chores';
@@ -50,6 +59,14 @@ export interface StatsUpdateEvent {
 	id: string;
 	kind: 'stats-update';
 	playerId: string;
+	timestamp: number;
+}
+
+export interface TimezoneUpdateEvent {
+	id: string;
+	kind: 'timezone-update';
+	playerId: string;
+	timezone: string;
 	timestamp: number;
 }
 

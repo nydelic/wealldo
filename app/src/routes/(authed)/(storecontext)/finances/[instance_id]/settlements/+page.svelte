@@ -7,9 +7,7 @@
 	const storeCtx = getStoreCtx();
 
 	let storeState = $derived(storeCtx.obfuscatedState());
-	let settlements = $derived(
-		[...(storeState.finances?.settlements || [])].sort((a, b) => b.date - a.date)
-	);
+	let settlements = $derived([...storeState.finances.settlements].sort((a, b) => b.date - a.date));
 
 	function formatMoney(cents: number) {
 		return (cents / 100).toLocaleString(undefined, { style: 'currency', currency: 'USD' });

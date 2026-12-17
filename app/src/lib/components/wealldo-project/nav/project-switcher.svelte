@@ -13,6 +13,8 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Settings from '@lucide/svelte/icons/settings';
 	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import { normalizeTimeZone } from '$shared/utils/timezone';
 	import { resolve } from '$app/paths';
 	import { getActiveStores } from '../../../../routes/activeStores.remote';
 	import { createStore } from '../../../../routes/createStore.remote';
@@ -31,6 +33,11 @@
 	let showCreateDialog = $state(false);
 	let showJoinDialog = $state(false);
 	let inviteToken = $state('');
+	let detectedTimezone = $state('UTC');
+
+	onMount(() => {
+		detectedTimezone = normalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+	});
 
 	$effect(() => {
 		if (inviteToken.length === 8) {
@@ -152,6 +159,7 @@
 			<Dialog.Description>Give your new chore project a name.</Dialog.Description>
 		</Dialog.Header>
 		<form {...createStore}>
+			<input {...createStore.fields.timezone.as('hidden', detectedTimezone)} />
 			<Field.Group class="flex flex-col gap-4">
 				<Field.Field>
 					<Input {...createStore.fields.name.as('text')} placeholder="Project Name" required />

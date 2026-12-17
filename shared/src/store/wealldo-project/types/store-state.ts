@@ -14,7 +14,9 @@ import type { PreviousShoppingItem } from './finances/previous-shopping-item';
  */
 export interface StoreState {
 	/** Store data format version for migrations. */
-	version: 3;
+	version: 4;
+	/** Household IANA timezone used for end-of-day deadlines and overdue calculations. */
+	timezone: string;
 	/** All chore definitions indexed by `choreId`. */
 	choreDefinitions: {
 		[ChoreId in string]: ChoreDefinition;
@@ -30,11 +32,11 @@ export interface StoreState {
 		[PlayerId in string]: Player;
 	};
 	/** Shared corkboard pinned notes (markdown). */
-	corkboardNotes?: {
+	corkboardNotes: {
 		[NoteId in string]: CorkboardNote;
 	};
 	/** External links for the corkboard indexed by linkId. */
-	corkboardLinks?: {
+	corkboardLinks: {
 		[LinkId in string]: CorkboardLink;
 	};
 	/** Finances state for tracking shared expenses and shopping lists. */
@@ -42,6 +44,6 @@ export interface StoreState {
 		expenses: Expense[];
 		shoppingList: ShoppingListItem[];
 		settlements: Settlement[];
-		previousShoppingItems?: PreviousShoppingItem[];
+		previousShoppingItems: PreviousShoppingItem[];
 	};
 }

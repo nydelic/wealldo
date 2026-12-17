@@ -1,5 +1,6 @@
 import type { ChoreDefinition } from '../types/chore-definition';
 import type { StoreState } from '../types/store-state';
+import { endOfDayInTimeZone, startOfDayInTimeZone } from '../../../utils/timezone';
 import { getNextDueDate } from './getNextDueDate';
 
 /** A chore paired with its computed next due date. */
@@ -9,18 +10,14 @@ export interface ScheduledChore {
 	dueAt: number | null;
 }
 
-/** Truncate an epoch ms timestamp to the start of its local day. */
-export function startOfDay(epochMs: number): number {
-	const d = new Date(epochMs);
-	d.setHours(0, 0, 0, 0);
-	return d.getTime();
+/** Truncate an epoch ms timestamp to the start of its day in `timeZone` (defaults to UTC). */
+export function startOfDay(epochMs: number, timeZone?: string): number {
+	return startOfDayInTimeZone(epochMs, timeZone);
 }
 
-/** Return the end of the local day for an epoch ms timestamp. */
-export function endOfDay(epochMs: number): number {
-	const d = new Date(epochMs);
-	d.setHours(23, 59, 59, 999);
-	return d.getTime();
+/** Return the end of the day for an epoch ms timestamp in `timeZone` (defaults to UTC). */
+export function endOfDay(epochMs: number, timeZone?: string): number {
+	return endOfDayInTimeZone(epochMs, timeZone);
 }
 
 /**
@@ -38,21 +35,21 @@ export function getChoreSchedule(storeState: StoreState): ScheduledChore[] {
 }
 
 /**
- * Chores that are due strictly before today (overdue), soonest first.
+ * Chores that are due strictly before today in the store's timezone (overdue), soonest first.
  */
 export function getOverdueChores(storeState: StoreState, now: number): ScheduledChore[] {
-	const todayStart = startOfDay(now);
+	const todayStart = startOfDay(now, storeState.timezone);
 	return getChoreSchedule(storeState).filter(
 		(scheduled) => scheduled.dueAt !== null && scheduled.dueAt < todayStart
 	);
 }
 
 /**
- * Chores that are due today, soonest first.
+ * Chores that are due today in the store's timezone, soonest first.
  */
 export function getTodayChores(storeState: StoreState, now: number): ScheduledChore[] {
-	const todayStart = startOfDay(now);
-	const todayEnd = endOfDay(now);
+	const todayStart = startOfDay(now, storeState.timezone);
+	const todayEnd = endOfDay(now, storeState.timezone);
 	return getChoreSchedule(storeState).filter(
 		(scheduled) =>
 			scheduled.dueAt !== null && scheduled.dueAt >= todayStart && scheduled.dueAt <= todayEnd
@@ -60,10 +57,10 @@ export function getTodayChores(storeState: StoreState, now: number): ScheduledCh
 }
 
 /**
- * Chores that are due after today (upcoming), soonest first.
+ * Chores that are due after today in the store's timezone (upcoming), soonest first.
  */
 export function getUpcomingChores(storeState: StoreState, now: number): ScheduledChore[] {
-	const todayEnd = endOfDay(now);
+	const todayEnd = endOfDay(now, storeState.timezone);
 	return getChoreSchedule(storeState).filter((scheduled) => {
 		if (scheduled.dueAt === null || scheduled.dueAt <= todayEnd) return false;
 		return true;

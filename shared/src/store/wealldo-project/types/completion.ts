@@ -19,4 +19,6 @@ export interface Completion {
 	pointsAwarded: number;
 	/** Epoch ms at which the chore was completed. */
 	completedAt: number;
+	/** Calendar days overdue at completion time for display in history (`null` for continuous/migrated completions). */
+	overdueDays: number | null;
 }

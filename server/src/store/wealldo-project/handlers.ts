@@ -13,7 +13,9 @@ import { reassignChore } from './handlers/reassignChore';
 import { rescheduleChore } from './handlers/rescheduleChore';
 import { redistributeChores } from './handlers/redistributeChores';
 import { resetScores } from './handlers/resetScores';
+import { resetOverdueStats } from './handlers/resetOverdueStats';
 import { updatePlayerStats } from './handlers/updatePlayerStats';
+import { updateTimezone } from './handlers/updateTimezone';
 import {
 	handleAddCorkboardNote,
 	handleUpdateCorkboardNote,
@@ -50,7 +52,9 @@ export const handlers: CommandHandlerMap<WealldoStores, 'wealldo-project'> = {
 	'reschedule-chore': rescheduleChore,
 	'redistribute-chores': redistributeChores,
 	'reset-scores': resetScores,
+	'reset-overdue-stats': resetOverdueStats,
 	'update-player-stats': updatePlayerStats,
+	'update-timezone': updateTimezone,
 	'add-corkboard-note': handleAddCorkboardNote,
 	'update-corkboard-note': handleUpdateCorkboardNote,
 	'delete-corkboard-note': handleDeleteCorkboardNote,

@@ -11,7 +11,7 @@ interface MutCompleteChoreArgs {
 
 /**
  * Record a chore completion: append to history, award points to the player,
- * and update the chore's `lastCompletedAt`. For scheduled chores, advance `anchorDate`.
+ * update overdue stats on scheduled chores, and advance `anchorDate`.
  */
 export const mutCompleteChore = createMutator<
 	WealldoStores,
@@ -29,22 +29,28 @@ export const mutCompleteChore = createMutator<
 
 	chore.lastCompletedAt = completion.completedAt;
 	player.points += completion.pointsAwarded;
-
-	if (chore.completionsByAssignee) {
-		chore.completionsByAssignee[completion.playerId] =
-			(chore.completionsByAssignee[completion.playerId] || 0) + 1;
-	} else {
-		chore.completionsByAssignee = { [completion.playerId]: 1 };
-	}
+	chore.completionsByAssignee[completion.playerId] =
+		(chore.completionsByAssignee[completion.playerId] ?? 0) + 1;
 
 	if (chore.kind === 'scheduled') {
+		if (completion.assigneeId && Object.hasOwn(stateDraft.player, completion.assigneeId)) {
+			const attributedPlayer = stateDraft.player[completion.assigneeId];
+			attributedPlayer.overdueStats.completedChores += 1;
+			attributedPlayer.overdueStats.totalOverdueDays += Math.max(0, completion.overdueDays ?? 0);
+		}
+
 		if (chore.schedulingStrategy !== 'fixed') {
 			const nextAssignee = getNextAssigneeForChore(stateDraft, chore.id);
 			chore.assignee = nextAssignee.playerId;
 		}
 
 		const referenceTime = Math.max(completion.completedAt, chore.anchorDate);
-		chore.anchorDate = advanceToNextOccurrence(chore.anchorDate, chore.recurrence, referenceTime);
+		chore.anchorDate = advanceToNextOccurrence(
+			chore.anchorDate,
+			chore.recurrence,
+			referenceTime,
+			stateDraft.timezone
+		);
 	}
 
 	stateDraft.history.push({ ...completion, kind: 'completion' });

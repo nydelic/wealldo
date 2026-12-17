@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { getRecentHistory } from '$shared/store/wealldo-project/aggregators/getRecentHistory';
+	import { normalizeTimeZone } from '$shared/utils/timezone';
 	import { formatDate } from './chores';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
 
@@ -8,6 +9,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 
 	const storeCtx = getStoreCtx();
+	const projectTimeZone = $derived(normalizeTimeZone(storeCtx.obfuscatedState().timezone));
 	const historyEvents = $derived(getRecentHistory(storeCtx.obfuscatedState(), 100));
 </script>
 
@@ -39,10 +41,17 @@
 												</strong> &bull;
 											</span>
 										{/if}
-										<span>{formatDate(event.completedAt)}</span>
+										<span>{formatDate(event.completedAt, projectTimeZone)}</span>
 									</div>
 								</div>
-								<Badge variant="secondary" class="shrink-0">+{event.pointsAwarded} pts</Badge>
+								<div class="flex items-center gap-1.5 shrink-0">
+									{#if event.overdueDays !== null && event.overdueDays > 0}
+										<Badge variant="destructive" data-testid={`history-late-${event.id}`}>
+											{event.overdueDays}d late
+										</Badge>
+									{/if}
+									<Badge variant="secondary">+{event.pointsAwarded} pts</Badge>
+								</div>
 							</div>
 						</Card.Content>
 					</Card.Root>
@@ -61,7 +70,7 @@
 									<span class="text-muted-foreground"> to do their chore!</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -77,7 +86,23 @@
 									<span class="text-muted-foreground"> reset the scores!</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
+								</span>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{:else if event.kind === 'overdue-stats-reset'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong class="text-destructive">
+										{getPlayerDisplayName(event.resetBy, storeCtx.obfuscatedState())}
+									</strong>
+									<span class="text-muted-foreground"> reset the overdue stats!</span>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -93,7 +118,7 @@
 									<span class="text-muted-foreground"> redistributed all chores!</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -109,7 +134,24 @@
 									<span class="text-muted-foreground"> manually updated player stats</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
+								</span>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{:else if event.kind === 'timezone-update'}
+					<Card.Root size="sm">
+						<Card.Content>
+							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+								<div>
+									<strong class="text-primary">
+										{getPlayerDisplayName(event.playerId, storeCtx.obfuscatedState())}
+									</strong>
+									<span class="text-muted-foreground"> changed the household timezone to </span>
+									<strong>{event.timezone}</strong>
+								</div>
+								<span class="text-muted-foreground whitespace-nowrap">
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -135,7 +177,7 @@
 									</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -157,7 +199,7 @@
 									</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -182,7 +224,7 @@
 									<strong>{event.expenseName}</strong>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -199,7 +241,7 @@
 									<strong>{event.itemName}</strong>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
@@ -215,7 +257,7 @@
 									<span class="text-muted-foreground"> settled up all expenses!</span>
 								</div>
 								<span class="text-muted-foreground whitespace-nowrap">
-									{formatDate(event.timestamp)}
+									{formatDate(event.timestamp, projectTimeZone)}
 								</span>
 							</div>
 						</Card.Content>
