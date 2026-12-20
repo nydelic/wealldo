@@ -164,6 +164,18 @@ settings:
 
 catalogs:
   default:
+    '@nufs/client':
+      specifier: ^0.1.0
+      version: 0.1.0
+    '@nufs/client-svelte':
+      specifier: ^0.1.0
+      version: 0.1.0
+    '@nufs/common':
+      specifier: ^0.1.0
+      version: 0.1.0
+    '@nufs/server':
+      specifier: ^0.1.0
+      version: 0.1.0
     '@types/jsonwebtoken':
       specifier: ^9.0.10
       version: 9.0.10
@@ -227,14 +239,14 @@ importers:
   app:
     dependencies:
       '@nufs/client':
-        specifier: file:../nufs-client-0.0.1.tgz
-        version: file:nufs-client-0.0.1.tgz
+        specifier: 'catalog:'
+        version: 0.1.0(@nufs/common@0.1.0)
       '@nufs/client-svelte':
-        specifier: file:../nufs-client-svelte-0.0.1.tgz
-        version: file:nufs-client-svelte-0.0.1.tgz(@nufs/client@file:nufs-client-0.0.1.tgz)(@nufs/common@file:nufs-common-0.0.1.tgz)(svelte@5.61.0(@typescript-eslint/types@8.71.2))
+        specifier: 'catalog:'
+        version: 0.1.0(@nufs/client@0.1.0(@nufs/common@0.1.0))(@nufs/common@0.1.0)(svelte@5.61.0(@typescript-eslint/types@8.71.2))
       '@nufs/common':
-        specifier: file:../nufs-common-0.0.1.tgz
-        version: file:nufs-common-0.0.1.tgz
+        specifier: 'catalog:'
+        version: 0.1.0
       bcryptjs:
         specifier: 'catalog:'
         version: 3.0.3
@@ -345,11 +357,11 @@ importers:
   server:
     dependencies:
       '@nufs/common':
-        specifier: file:../nufs-common-0.0.1.tgz
-        version: file:nufs-common-0.0.1.tgz
+        specifier: 'catalog:'
+        version: 0.1.0
       '@nufs/server':
-        specifier: file:../nufs-server-0.0.1.tgz
-        version: file:nufs-server-0.0.1.tgz(@nufs/common@file:nufs-common-0.0.1.tgz)
+        specifier: 'catalog:'
+        version: 0.1.0(@nufs/common@0.1.0)
       jsonwebtoken:
         specifier: 'catalog:'
         version: 9.0.3
@@ -409,8 +421,8 @@ importers:
   shared:
     dependencies:
       '@nufs/common':
-        specifier: file:../nufs-common-0.0.1.tgz
-        version: file:nufs-common-0.0.1.tgz
+        specifier: 'catalog:'
+        version: 0.1.0
       jsonwebtoken:
         specifier: 'catalog:'
         version: 9.0.3
@@ -483,27 +495,25 @@ packages:
     peerDependencies:
       svelte: ^5
 
-  '@nufs/client-svelte@file:nufs-client-svelte-0.0.1.tgz':
-    resolution: {integrity: sha512-mofLIofgMH6B4s96ZBLSk104G7EO+2fAy0n/i+l07KFqSnP1V022NbwYPYHy4kGr/6nwUz0ahelZELuSj6iZOw==, tarball: file:nufs-client-svelte-0.0.1.tgz}
-    version: 0.0.1
+  '@nufs/client-svelte@0.1.0':
+    resolution: {integrity: sha512-56bsqRFnlcmQ7q6mRuSubJzzjL0Id0hGb61mwjnUtM1MmQBSJtybwbRseRrgiGruOKRO2kW8BjlZV9jUEVMFIg==}
     peerDependencies:
-      '@nufs/client': 0.0.1
-      '@nufs/common': 0.0.1
+      '@nufs/client': ^0.1.0
+      '@nufs/common': ^0.1.0
       svelte: ^5.0.0
 
-  '@nufs/client@file:nufs-client-0.0.1.tgz':
-    resolution: {integrity: sha512-qyuXqXn8Qeaner9+4uoJLNslAiC0Mh7vMq23lbNFdXJrfIqPMxd6VH4opnFMbBdLvnnXnRPcrVkqnZo2jXbK0Q==, tarball: file:nufs-client-0.0.1.tgz}
-    version: 0.0.1
-
-  '@nufs/common@file:nufs-common-0.0.1.tgz':
-    resolution: {integrity: sha512-8TbHc0ASgbaOBDtmfS3xzgK5RbmnWjrXWNvdb2ubiIUMIm1mk8dlljA2ozQxXZT2tuexLuMaA48ZCki15SDwIg==, tarball: file:nufs-common-0.0.1.tgz}
-    version: 0.0.1
-
-  '@nufs/server@file:nufs-server-0.0.1.tgz':
-    resolution: {integrity: sha512-/Q9fdiXdn7wFrbWQV2GXs6/nyBaesqiLBuZoL+mW0J7vA3TBMMWMZ/pwhWlfrptkJih5T0VY7BWppbwm7nv83w==, tarball: file:nufs-server-0.0.1.tgz}
-    version: 0.0.1
+  '@nufs/client@0.1.0':
+    resolution: {integrity: sha512-MWrPmzsaTpDBInpUmZ/8pbQQfI1WW+KS7WD7e1ReTIi7rfqshEhUZlmW9jbpenzYUhW833ktH7yB6gQ94lRsdQ==}
     peerDependencies:
-      '@nufs/common': 0.0.1
+      '@nufs/common': ^0.1.0
+
+  '@nufs/common@0.1.0':
+    resolution: {integrity: sha512-iuRnwxa5sbpQrYEtPuPAwBhegHx6z1AkGyDbneisAj2p4Kh1DEHF/0Oc2ciazJSHZeSD9AlhlqSqqp18lTN52g==}
+
+  '@nufs/server@0.1.0':
+    resolution: {integrity: sha512-VU89/ZxJGjlY5qbFRH+nZNnzaIdBXRuh9EdZTjs+JhNworI8yQOiAYRCwV8nBOF8ZF2j8QbvXFnP1oBL0gpxYQ==}
+    peerDependencies:
+      '@nufs/common': ^0.1.0
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -2382,19 +2392,21 @@ snapshots:
     dependencies:
       svelte: 5.61.0(@typescript-eslint/types@8.71.2)
 
-  '@nufs/client-svelte@file:nufs-client-svelte-0.0.1.tgz(@nufs/client@file:nufs-client-0.0.1.tgz)(@nufs/common@file:nufs-common-0.0.1.tgz)(svelte@5.61.0(@typescript-eslint/types@8.71.2))':
+  '@nufs/client-svelte@0.1.0(@nufs/client@0.1.0(@nufs/common@0.1.0))(@nufs/common@0.1.0)(svelte@5.61.0(@typescript-eslint/types@8.71.2))':
     dependencies:
-      '@nufs/client': file:nufs-client-0.0.1.tgz
-      '@nufs/common': file:nufs-common-0.0.1.tgz
+      '@nufs/client': 0.1.0(@nufs/common@0.1.0)
+      '@nufs/common': 0.1.0
       svelte: 5.61.0(@typescript-eslint/types@8.71.2)
 
-  '@nufs/client@file:nufs-client-0.0.1.tgz': {}
-
-  '@nufs/common@file:nufs-common-0.0.1.tgz': {}
-
-  '@nufs/server@file:nufs-server-0.0.1.tgz(@nufs/common@file:nufs-common-0.0.1.tgz)':
+  '@nufs/client@0.1.0(@nufs/common@0.1.0)':
     dependencies:
-      '@nufs/common': file:nufs-common-0.0.1.tgz
+      '@nufs/common': 0.1.0
+
+  '@nufs/common@0.1.0': {}
+
+  '@nufs/server@0.1.0(@nufs/common@0.1.0)':
+    dependencies:
+      '@nufs/common': 0.1.0
       fastq: 1.20.3
       immer: 11.1.21
       uuid: 14.0.3

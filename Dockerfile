@@ -13,7 +13,6 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY app/package.json ./app/package.json
 COPY server/package.json ./server/package.json
 COPY shared/package.json ./shared/package.json
-COPY nufs-*.tgz ./
 RUN --mount=type=cache,id=pnpm-${TARGETARCH},target=/pnpm/store,sharing=locked pnpm install --frozen-lockfile --store-dir /pnpm/store
 
 FROM deps AS build
@@ -28,7 +27,6 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY app/package.json ./app/package.json
 COPY server/package.json ./server/package.json
 COPY shared/package.json ./shared/package.json
-COPY nufs-*.tgz ./
 RUN --mount=type=cache,id=pnpm-${TARGETARCH},target=/pnpm/store,sharing=locked pnpm install --prod --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
 
 FROM node:24-slim AS runtime

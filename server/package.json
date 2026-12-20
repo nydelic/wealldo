@@ -18,8 +18,8 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
-		"@nufs/server": "file:../nufs-server-0.0.1.tgz",
+		"@nufs/common": "catalog:",
+		"@nufs/server": "catalog:",
 		"jsonwebtoken": "catalog:",
 		"kysely": "catalog:",
 		"pg": "catalog:",

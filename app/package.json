@@ -26,9 +26,9 @@
 		"generate:og": "node scripts/generate-og.mjs"
 	},
 	"dependencies": {
-		"@nufs/client": "file:../nufs-client-0.0.1.tgz",
-		"@nufs/client-svelte": "file:../nufs-client-svelte-0.0.1.tgz",
-		"@nufs/common": "file:../nufs-common-0.0.1.tgz",
+		"@nufs/client": "catalog:",
+		"@nufs/client-svelte": "catalog:",
+		"@nufs/common": "catalog:",
 		"bcryptjs": "catalog:",
 		"jsonwebtoken": "catalog:",
 		"kysely": "catalog:",
