@@ -145,13 +145,9 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 3d late');
-		await expect(page.getByTestId('overdue-summary-player-1')).toContainText(
-			'1 chore · 1 overdue now'
-		);
+		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('1 overdue now');
 		await expect(page.getByTestId('overdue-stat-player-2')).toBeHidden();
-		await expect(page.getByTestId('overdue-summary-player-2')).toHaveText(
-			'No scheduled chores yet'
-		);
+		await expect(page.getByTestId('overdue-summary-player-2')).toBeHidden();
 		await captureScreenshot(page, testInfo, '02-leaderboard-live-overdue-light');
 		await captureScreenshot(page, testInfo, '02-leaderboard-live-overdue-mobile-dark', {
 			viewport: { width: 390, height: 844 },
@@ -176,7 +172,7 @@ test.describe('Chore Stats UI', () => {
 		// Leaderboard keeps persisted 3d late mean, without "overdue now"
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 3d late');
-		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('1 chore');
+		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 
 		// 5. Create and complete an on-time chore -> mean drops to (3 + 0) / 2 = 1.5d
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
@@ -200,7 +196,7 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 1.5d late');
-		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('2 chores');
+		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await captureScreenshot(page, testInfo, '04-leaderboard-mixed-amber-mobile', {
 			viewport: { width: 390, height: 844 },
 			colorScheme: 'light'
@@ -230,7 +226,7 @@ test.describe('Chore Stats UI', () => {
 		await expect(editDialog).not.toBeVisible();
 
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('On time');
-		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('2 chores');
+		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
 		await captureScreenshot(page, testInfo, '06-leaderboard-on-time-light');
 
@@ -244,9 +240,7 @@ test.describe('Chore Stats UI', () => {
 			.getByRole('button', { name: 'Reset Overdue Stats' })
 			.click();
 		await expect(page.getByTestId('overdue-stat-player-1')).toBeHidden();
-		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText(
-			'No scheduled chores yet'
-		);
+		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
 
 		// Verify overdue-stats-reset appears in History
@@ -331,12 +325,11 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('points-player-1')).toHaveText('5 pts');
-		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText(
-			'No scheduled chores yet'
-		);
+		await expect(page.getByTestId('overdue-stat-player-1')).toBeHidden();
+		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await expect(page.getByTestId('points-player-2')).toHaveText('0 pts');
 		await expect(page.getByTestId('overdue-stat-player-2')).toHaveText('avg 2d late');
-		await expect(page.getByTestId('overdue-summary-player-2')).toHaveText('1 chore');
+		await expect(page.getByTestId('overdue-summary-player-2')).toBeHidden();
 
 		// 11. Second chore (1d overdue -> tests 0 grace period) attributed to self ("It was actually my chore")
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
@@ -389,9 +382,9 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 1d late');
-		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('1 chore');
+		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await expect(page.getByTestId('overdue-stat-player-2')).toHaveText('avg 2d late');
-		await expect(page.getByTestId('overdue-summary-player-2')).toHaveText('1 chore');
+		await expect(page.getByTestId('overdue-summary-player-2')).toBeHidden();
 
 		await page.getByRole('link', { name: 'History', exact: true }).click();
 		const topHistoryCard = page.getByTestId('history-list').locator('> div').first();

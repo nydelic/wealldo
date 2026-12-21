@@ -205,23 +205,14 @@
 							</div>
 						{/if}
 					</div>
-					<p
-						class="text-xs text-muted-foreground mt-0.5"
-						data-testid={`overdue-summary-${entry.playerId}`}
-					>
-						{#if stats && stats.totalChores > 0}
-							{stats.totalChores}
-							{stats.totalChores === 1 ? 'chore' : 'chores'}
-							{#if stats.openOverdueCount > 0}
-								&middot;
-								<span class="text-destructive font-medium whitespace-nowrap">
-									{stats.openOverdueCount} overdue now
-								</span>
-							{/if}
-						{:else}
-							No scheduled chores yet
-						{/if}
-					</p>
+					{#if stats && stats.openOverdueCount > 0}
+						<p
+							class="text-xs text-destructive font-medium whitespace-nowrap mt-0.5"
+							data-testid={`overdue-summary-${entry.playerId}`}
+						>
+							{stats.openOverdueCount} overdue now
+						</p>
+					{/if}
 				</div>
 				<div
 					class="flex flex-col-reverse items-end gap-1 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-2 shrink-0"
