@@ -130,6 +130,52 @@
 	--sidebar-ring: oklch(0.542 0.034 322.5);
 }
 
+.overdue-badge {
+	color: oklch(var(--overdue-fg-l) var(--overdue-fg-c) var(--overdue-h));
+	background-color: oklch(
+		var(--overdue-bg-l) var(--overdue-bg-c) var(--overdue-h) / var(--overdue-bg-alpha)
+	);
+	border-color: oklch(
+		var(--overdue-bg-l) var(--overdue-bg-c) var(--overdue-h) / var(--overdue-border-alpha)
+	);
+}
+
+.dark .overdue-badge {
+	color: oklch(var(--overdue-fg-l-dark) var(--overdue-fg-c-dark) var(--overdue-h-dark));
+	background-color: oklch(
+		var(--overdue-bg-l-dark) var(--overdue-bg-c-dark) var(--overdue-h-dark) /
+			var(--overdue-bg-alpha-dark)
+	);
+	border-color: oklch(
+		var(--overdue-bg-l-dark) var(--overdue-bg-c-dark) var(--overdue-h-dark) /
+			var(--overdue-border-alpha-dark)
+	);
+}
+
+.overdue-card {
+	background-color: color-mix(
+		in oklch,
+		var(--card),
+		oklch(var(--overdue-bg-l) var(--overdue-bg-c) var(--overdue-h)) var(--overdue-card-bg-mix)
+	);
+	--tw-ring-color: oklch(
+		var(--overdue-bg-l) var(--overdue-bg-c) var(--overdue-h) / var(--overdue-card-ring-alpha)
+	);
+}
+
+.dark .overdue-card {
+	background-color: color-mix(
+		in oklch,
+		var(--card),
+		oklch(var(--overdue-bg-l-dark) var(--overdue-bg-c-dark) var(--overdue-h-dark))
+			var(--overdue-card-bg-mix-dark)
+	);
+	--tw-ring-color: oklch(
+		var(--overdue-bg-l-dark) var(--overdue-bg-c-dark) var(--overdue-h-dark) /
+			var(--overdue-card-ring-alpha-dark)
+	);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

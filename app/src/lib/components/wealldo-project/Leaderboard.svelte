@@ -2,6 +2,7 @@
 	import { getStoreCtx } from '#lib/context/wealldo-project/storeContext.js';
 	import { getLeaderboard } from '$shared/store/wealldo-project/aggregators/getLeaderboard';
 	import { getPlayerOverdueStats } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
+	import { getOverdueStyleVars } from '#lib/utils/overdueSeverity.js';
 
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -222,12 +223,9 @@
 						<Tooltip.Root>
 							<Tooltip.Trigger class="cursor-help">
 								<Badge
-									variant={mean > 1.5 ? 'destructive' : 'outline'}
-									class={mean === 0
-										? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
-										: mean <= 1.5
-											? 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10'
-											: ''}
+									variant="outline"
+									class="overdue-badge"
+									style={getOverdueStyleVars(mean)}
 									data-testid={`overdue-stat-${entry.playerId}`}
 								>
 									{formatMeanOverdue(mean)}
