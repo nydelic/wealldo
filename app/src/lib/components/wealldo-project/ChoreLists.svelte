@@ -10,14 +10,7 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import Trash2 from '@lucide/svelte/icons/trash';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import Users from '@lucide/svelte/icons/users';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
-	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
-	import {
-		getEligiblePlayerIds,
-		hasRestrictedAssigneePool
-	} from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
+	import AssigneePoolBadge from './AssigneePoolBadge.svelte';
 	import ChoreForm from './ChoreForm.svelte';
 
 	const storeCtx = getStoreCtx();
@@ -110,30 +103,7 @@
 								<li class="flex items-center gap-2 group">
 									<div class="w-1.5 h-1.5 rounded-full bg-muted-foreground/30 shrink-0"></div>
 									<span class="text-foreground flex-1 truncate">{chore.name}</span>
-									{#if chore.kind === 'scheduled' && hasRestrictedAssigneePool(storeCtx.obfuscatedState(), chore)}
-										{@const eligibleIds = getEligiblePlayerIds(
-											storeCtx.obfuscatedState(),
-											chore.assigneePool
-										)}
-										{@const poolNames = eligibleIds
-											.map((id) => getPlayerDisplayName(id, storeCtx.obfuscatedState()))
-											.join(', ')}
-										<Tooltip.Root>
-											<Tooltip.Trigger
-												type="button"
-												class="inline-flex cursor-default shrink-0"
-												data-testid={`manage-pool-badge-${chore.id}`}
-											>
-												<Badge variant="outline" class="gap-1 text-muted-foreground">
-													<Users class="w-3 h-3" />
-													{eligibleIds.length}
-												</Badge>
-											</Tooltip.Trigger>
-											<Tooltip.Content>
-												<p>Rotation: {poolNames}</p>
-											</Tooltip.Content>
-										</Tooltip.Root>
-									{/if}
+									<AssigneePoolBadge {chore} testId={`manage-pool-badge-${chore.id}`} />
 									<span class="text-muted-foreground/70 text-xs shrink-0">
 										({chore.points} pts)
 									</span>

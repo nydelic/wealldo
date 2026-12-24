@@ -1,5 +1,8 @@
 import { createMutator } from '@nufs/server';
-import { getEligiblePlayerIds } from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
+import {
+	getEligiblePlayerIds,
+	normalizeAssigneePool
+} from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 import { getNextAssigneeForChore } from '$shared/store/wealldo-project/aggregators/getNextAssigneeForChore';
 import type { ScheduledChore } from '$shared/store/wealldo-project/types/chore-definition';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
@@ -23,9 +26,8 @@ export const mutLeaveProject = createMutator<WealldoStores, 'wealldo-project', M
 		// Pass 1: Prune departing player from pools and collect orphaned non-fixed chores
 		for (const chore of Object.values(stateDraft.choreDefinitions)) {
 			if (chore.kind === 'scheduled') {
-				if (chore.assigneePool && chore.assigneePool.includes(playerId)) {
-					const remaining = chore.assigneePool.filter((id) => id !== playerId);
-					chore.assigneePool = remaining.length > 0 ? remaining : null;
+				if (chore.assigneePool !== null) {
+					chore.assigneePool = normalizeAssigneePool(stateDraft, chore.assigneePool);
 				}
 				if (chore.assignee === playerId && chore.schedulingStrategy !== 'fixed') {
 					if (hasRemainingPlayers) {

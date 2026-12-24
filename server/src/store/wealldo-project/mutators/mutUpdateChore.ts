@@ -1,5 +1,8 @@
 import { createMutator } from '@nufs/server';
-import { getEligiblePlayerIds } from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
+import {
+	getEligiblePlayerIds,
+	normalizeAssigneePool
+} from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 import { getNextAssigneeForChore } from '$shared/store/wealldo-project/aggregators/getNextAssigneeForChore';
 import type { ScheduledChore } from '$shared/store/wealldo-project/types/chore-definition';
 import type { StoreCommandMap } from '$shared/store/wealldo-project/types/store-command-map';
@@ -47,6 +50,11 @@ export const mutUpdateChore = createMutator<WealldoStores, 'wealldo-project', Mu
 		const anchorDate =
 			patch.anchorDate ?? (existing.kind === 'scheduled' ? existing.anchorDate : Date.now());
 
+		const previousPool =
+			existing.kind === 'scheduled'
+				? normalizeAssigneePool(stateDraft, existing.assigneePool)
+				: null;
+
 		let assigneePool: string[] | null;
 		let assignee: string;
 
@@ -60,12 +68,9 @@ export const mutUpdateChore = createMutator<WealldoStores, 'wealldo-project', Mu
 						: '';
 		} else {
 			if (patch.assigneePool !== undefined) {
-				assigneePool =
-					patch.assigneePool && patch.assigneePool.length > 0
-						? [...new Set(patch.assigneePool)]
-						: null;
+				assigneePool = normalizeAssigneePool(stateDraft, patch.assigneePool);
 			} else if (existing.kind === 'scheduled') {
-				assigneePool = existing.assigneePool ?? null;
+				assigneePool = normalizeAssigneePool(stateDraft, existing.assigneePool);
 			} else {
 				assigneePool = null;
 			}
@@ -92,8 +97,15 @@ export const mutUpdateChore = createMutator<WealldoStores, 'wealldo-project', Mu
 					draftChore.assignee = getNextAssigneeForChore(stateDraft, choreId).playerId;
 				}
 			} else {
+				const poolChanged =
+					previousPool?.length !== draftChore.assigneePool?.length ||
+					Boolean(previousPool?.some((id, idx) => id !== draftChore.assigneePool?.[idx]));
 				const eligible = getEligiblePlayerIds(stateDraft, draftChore.assigneePool);
-				if (!draftChore.assignee || !eligible.includes(draftChore.assignee)) {
+				if (
+					!draftChore.assignee ||
+					!Object.hasOwn(stateDraft.player, draftChore.assignee) ||
+					(poolChanged && !eligible.includes(draftChore.assignee))
+				) {
 					draftChore.assignee = getNextAssigneeForChore(stateDraft, choreId).playerId;
 				}
 			}

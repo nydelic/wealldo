@@ -34,7 +34,8 @@ const DISHES_CHORE: ChoreDefinition = {
 	checklist: ['Wash', 'Dry', 'Put away'],
 	assignee: 'player-1',
 	completionsByAssignee: {},
-	schedulingStrategy: 'balanced'
+	schedulingStrategy: 'balanced',
+	assigneePool: null
 };
 
 const TRASH_CHORE: ChoreDefinition = {
@@ -51,7 +52,8 @@ const TRASH_CHORE: ChoreDefinition = {
 	checklist: null,
 	assignee: 'player-2',
 	completionsByAssignee: {},
-	schedulingStrategy: 'balanced'
+	schedulingStrategy: 'balanced',
+	assigneePool: null
 };
 
 const BATHROOM_CHORE: ChoreDefinition = {
@@ -68,7 +70,8 @@ const BATHROOM_CHORE: ChoreDefinition = {
 	checklist: ['Scrub sink', 'Scrub toilet', 'Scrub shower'],
 	assignee: 'player-2',
 	completionsByAssignee: {},
-	schedulingStrategy: 'balanced'
+	schedulingStrategy: 'balanced',
+	assigneePool: null
 };
 
 const HEAVY_CHORE_1: ChoreDefinition = {
@@ -85,7 +88,8 @@ const HEAVY_CHORE_1: ChoreDefinition = {
 	checklist: null,
 	assignee: 'player-1',
 	completionsByAssignee: {},
-	schedulingStrategy: 'balanced'
+	schedulingStrategy: 'balanced',
+	assigneePool: null
 };
 
 const HEAVY_CHORE_2: ChoreDefinition = {
@@ -102,7 +106,8 @@ const HEAVY_CHORE_2: ChoreDefinition = {
 	checklist: null,
 	assignee: 'player-1',
 	completionsByAssignee: {},
-	schedulingStrategy: 'balanced'
+	schedulingStrategy: 'balanced',
+	assigneePool: null
 };
 
 const HEAVY_CHORE_3: ChoreDefinition = {
@@ -119,7 +124,8 @@ const HEAVY_CHORE_3: ChoreDefinition = {
 	checklist: null,
 	assignee: 'player-1',
 	completionsByAssignee: {},
-	schedulingStrategy: 'balanced'
+	schedulingStrategy: 'balanced',
+	assigneePool: null
 };
 
 const STATS_CHORE: ChoreDefinition = {
@@ -139,7 +145,8 @@ const STATS_CHORE: ChoreDefinition = {
 		'player-1': 10,
 		'player-2': 5
 	},
-	schedulingStrategy: 'balanced'
+	schedulingStrategy: 'balanced',
+	assigneePool: null
 };
 
 export const GENERIC_CHORES: StoreState['choreDefinitions'] = toChoreDefinitions([
@@ -183,7 +190,8 @@ export function createShowcaseChores(
 				'player-1': 3,
 				'player-2': 2
 			},
-			schedulingStrategy: 'balanced'
+			schedulingStrategy: 'balanced',
+			assigneePool: null
 		},
 		{
 			id: 'showcase-chore-dishes',
@@ -202,7 +210,8 @@ export function createShowcaseChores(
 				'player-1': 5,
 				'player-2': 4
 			},
-			schedulingStrategy: 'balanced'
+			schedulingStrategy: 'balanced',
+			assigneePool: null
 		},
 		{
 			id: 'showcase-chore-vacuum',
@@ -221,7 +230,8 @@ export function createShowcaseChores(
 				'player-1': 2,
 				'player-2': 2
 			},
-			schedulingStrategy: 'balanced'
+			schedulingStrategy: 'balanced',
+			assigneePool: null
 		}
 	]);
 }

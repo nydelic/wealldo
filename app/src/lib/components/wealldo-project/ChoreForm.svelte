@@ -4,6 +4,7 @@
 	import type { Recurrence, RecurrenceKind } from '$shared/store/wealldo-project/types/recurrence';
 	import type { ChoreDefinition } from '$shared/store/wealldo-project/types/chore-definition';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
+	import { normalizeAssigneePool } from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 	import AssigneePoolSelector from './AssigneePoolSelector.svelte';
 	import { emitChoreMove } from './chores';
 	import X from '@lucide/svelte/icons/x';
@@ -101,14 +102,10 @@
 						: 1;
 				schedulingStrategy = target.schedulingStrategy;
 				assigneeId = target.assignee || '';
-				const playerMap = storeCtx.obfuscatedState().player;
-				const validInitialPool =
-					target.schedulingStrategy !== 'fixed' &&
-					target.assigneePool &&
-					target.assigneePool.length > 0
-						? target.assigneePool.filter((id) => Object.hasOwn(playerMap, id))
-						: [];
-				assigneePool = validInitialPool.length > 0 ? validInitialPool : null;
+				assigneePool =
+					target.schedulingStrategy !== 'fixed'
+						? normalizeAssigneePool(storeCtx.obfuscatedState(), target.assigneePool)
+						: null;
 			} else {
 				recurrenceKind = 'continuous';
 				interval = 1;
@@ -192,8 +189,8 @@
 					recurrence: buildRecurrence(),
 					schedulingStrategy,
 					assigneePool:
-						players.length > 1 && validAssigneePool && validAssigneePool.length > 0
-							? [...validAssigneePool]
+						players.length > 1
+							? normalizeAssigneePool(storeCtx.obfuscatedState(), validAssigneePool)
 							: null
 				};
 			}
@@ -434,6 +431,7 @@
 							{players}
 							{userPlayerId}
 							currentAssigneeId={chore?.kind === 'scheduled' ? chore.assignee : null}
+							initialAssigneePool={chore?.kind === 'scheduled' ? chore.assigneePool : null}
 						/>
 					</Field.Field>
 				{/if}

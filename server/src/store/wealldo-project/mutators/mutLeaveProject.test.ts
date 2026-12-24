@@ -94,7 +94,44 @@ describe('mutLeaveProject with assigneePool', () => {
 		}
 	});
 
-	it('preserves explicit pool untouched when an uninvolved player leaves', () => {
+	it('preserves explicit pool when an uninvolved player leaves and a strict subset remains', () => {
+		const state = createState();
+		state.player.p4 = {
+			user: 'u4',
+			displayName: 'Dan',
+			points: 0,
+			overdueStats: { completedChores: 0, totalOverdueDays: 0 }
+		};
+		state.choreDefinitions = {
+			fridge: {
+				id: 'fridge',
+				kind: 'scheduled',
+				listId: null,
+				name: 'Fridge',
+				description: '',
+				checklist: null,
+				points: 5,
+				lastCompletedAt: null,
+				createdBy: 'p1',
+				completionsByAssignee: {},
+				recurrence: { kind: 'weekly', interval: 1 },
+				anchorDate: 1000,
+				assignee: 'p1',
+				schedulingStrategy: 'balanced',
+				assigneePool: ['p1', 'p2']
+			}
+		};
+
+		mutLeaveProject({ stateDraft: state } as any, { playerId: 'p4' });
+
+		const fridge = state.choreDefinitions.fridge;
+		if (fridge.kind === 'scheduled') {
+			expect(fridge.assigneePool).toEqual(['p1', 'p2']);
+			expect(fridge.assignee).toBe('p1');
+		}
+	});
+
+	it('normalizes pool to null when leaving leaves all remaining players in the pool', () => {
 		const state = createState();
 		state.choreDefinitions = {
 			fridge: {
@@ -120,7 +157,7 @@ describe('mutLeaveProject with assigneePool', () => {
 
 		const fridge = state.choreDefinitions.fridge;
 		if (fridge.kind === 'scheduled') {
-			expect(fridge.assigneePool).toEqual(['p1', 'p2']);
+			expect(fridge.assigneePool).toBeNull();
 			expect(fridge.assignee).toBe('p1');
 		}
 	});

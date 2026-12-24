@@ -32,7 +32,6 @@
 	import Check from '@lucide/svelte/icons/check';
 	import MoreHorizontal from '@lucide/svelte/icons/ellipsis';
 	import User from '@lucide/svelte/icons/user';
-	import Users from '@lucide/svelte/icons/users';
 	import { onMount } from 'svelte';
 
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -40,7 +39,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
-	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
+	import AssigneePoolBadge from './AssigneePoolBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import type {
@@ -200,15 +199,22 @@
 	const isReassignRestricted = $derived(
 		reassignChore ? hasRestrictedAssigneePool(storeCtx.obfuscatedState(), reassignChore) : false
 	);
-	const reassignablePlayers = $derived.by(() => {
-		if (reassignChore?.kind === 'scheduled' && reassignChore.schedulingStrategy !== 'fixed') {
-			const eligibleIds = new Set(
-				getEligiblePlayerIds(storeCtx.obfuscatedState(), reassignChore.assigneePool)
-			);
-			return players.filter((p) => eligibleIds.has(p.id));
-		}
-		return players;
-	});
+	const reassignEligibleIds = $derived(
+		reassignChore?.kind === 'scheduled' && isReassignRestricted
+			? new Set(getEligiblePlayerIds(storeCtx.obfuscatedState(), reassignChore.assigneePool))
+			: null
+	);
+	const reassignPoolPlayers = $derived(
+		reassignEligibleIds ? players.filter((p) => reassignEligibleIds.has(p.id)) : players
+	);
+	const reassignOtherPlayers = $derived(
+		reassignEligibleIds ? players.filter((p) => !reassignEligibleIds.has(p.id)) : []
+	);
+	const isReassigningOutsidePool = $derived(
+		Boolean(
+			reassignEligibleIds && reassignAssigneeId && !reassignEligibleIds.has(reassignAssigneeId)
+		)
+	);
 
 	let rescheduleChoreId: string | null = $state(null);
 	let rescheduleDate: string = $state('');
@@ -247,7 +253,7 @@
 			<Dialog.Title>Reassign Chore</Dialog.Title>
 			<Dialog.Description>
 				{isReassignRestricted
-					? "Select a new assignee from this chore's pool."
+					? "Rotation stays within this chore's pool, or pick anyone else for a one-off reassignment."
 					: 'Select a new assignee for this chore.'}
 			</Dialog.Description>
 		</Dialog.Header>
@@ -257,17 +263,39 @@
 				<Select.Trigger>
 					<span>
 						{reassignAssigneeId
-							? reassignablePlayers.find((p) => p.id === reassignAssigneeId)?.displayName ||
-								'Select a user'
+							? players.find((p) => p.id === reassignAssigneeId)?.displayName || 'Select a user'
 							: 'Select a user'}
 					</span>
 				</Select.Trigger>
 				<Select.Content>
-					{#each reassignablePlayers as p (p.id)}
-						<Select.Item value={p.id}>{p.displayName}</Select.Item>
-					{/each}
+					{#if isReassignRestricted}
+						<Select.Group>
+							<Select.GroupHeading>In rotation</Select.GroupHeading>
+							{#each reassignPoolPlayers as p (p.id)}
+								<Select.Item value={p.id}>{p.displayName}</Select.Item>
+							{/each}
+						</Select.Group>
+						{#if reassignOtherPlayers.length > 0}
+							<Select.Separator />
+							<Select.Group>
+								<Select.GroupHeading>Other members</Select.GroupHeading>
+								{#each reassignOtherPlayers as p (p.id)}
+									<Select.Item value={p.id}>{p.displayName}</Select.Item>
+								{/each}
+							</Select.Group>
+						{/if}
+					{:else}
+						{#each players as p (p.id)}
+							<Select.Item value={p.id}>{p.displayName}</Select.Item>
+						{/each}
+					{/if}
 				</Select.Content>
 			</Select.Root>
+			{#if isReassigningOutsidePool}
+				<p class="text-xs text-muted-foreground" data-testid="reassign-outside-pool-note">
+					One-off assignment — automatic rotation will return to this chore's pool after completion.
+				</p>
+			{/if}
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (reassignChoreId = null)}>Cancel</Button>
@@ -317,6 +345,22 @@
 			{#if statsChoreId && storeCtx.obfuscatedState().choreDefinitions[statsChoreId]}
 				{@const chore = storeCtx.obfuscatedState().choreDefinitions[statsChoreId]}
 				{@const completions = chore.completionsByAssignee}
+				{#if chore.kind === 'scheduled' && hasRestrictedAssigneePool(storeCtx.obfuscatedState(), chore)}
+					{@const eligibleIds = getEligiblePlayerIds(
+						storeCtx.obfuscatedState(),
+						chore.assigneePool
+					)}
+					<div class="rounded-md bg-muted/20 p-3 space-y-1.5" data-testid="stats-rotation-pool">
+						<p class="text-xs font-medium text-muted-foreground">Rotation pool</p>
+						<div class="flex flex-wrap gap-1.5">
+							{#each eligibleIds as id (id)}
+								<Badge variant="outline">
+									{getPlayerDisplayName(id, storeCtx.obfuscatedState())}
+								</Badge>
+							{/each}
+						</div>
+					</div>
+				{/if}
 				{#if Object.keys(completions).length === 0}
 					<div class="text-center text-muted-foreground p-4 bg-muted/20 rounded-md">
 						No one has completed this chore yet.
@@ -603,30 +647,7 @@
 							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
 						</Badge>
 					{/if}
-					{#if chore.kind === 'scheduled' && hasRestrictedAssigneePool(storeCtx.obfuscatedState(), chore)}
-						{@const eligibleIds = getEligiblePlayerIds(
-							storeCtx.obfuscatedState(),
-							chore.assigneePool
-						)}
-						{@const poolNames = eligibleIds
-							.map((id) => getPlayerDisplayName(id, storeCtx.obfuscatedState()))
-							.join(', ')}
-						<Tooltip.Root>
-							<Tooltip.Trigger
-								type="button"
-								class="inline-flex cursor-default"
-								data-testid={`chore-pool-badge-${chore.id}`}
-							>
-								<Badge variant="outline" class="gap-1 text-muted-foreground">
-									<Users class="w-3 h-3" />
-									{eligibleIds.length}
-								</Badge>
-							</Tooltip.Trigger>
-							<Tooltip.Content>
-								<p>Rotation: {poolNames}</p>
-							</Tooltip.Content>
-						</Tooltip.Root>
-					{/if}
+					<AssigneePoolBadge {chore} testId={`chore-pool-badge-${chore.id}`} />
 					<Badge variant="secondary">
 						{chore.points} pts
 					</Badge>

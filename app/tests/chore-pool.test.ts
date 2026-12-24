@@ -13,7 +13,6 @@ async function captureScreenshot(
 		viewport?: { width: number; height: number };
 		colorScheme?: 'light' | 'dark';
 		scrollTo?: Locator;
-		hoverTarget?: Locator;
 	} = {}
 ) {
 	fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -30,9 +29,6 @@ async function captureScreenshot(
 				el.scrollIntoView({ block: 'center', behavior: 'instant' })
 			);
 		}
-		if (options.hoverTarget) {
-			await options.hoverTarget.hover();
-		}
 		await page.waitForTimeout(250);
 
 		const noHorizontalOverflow = await page.evaluate(
@@ -44,9 +40,6 @@ async function captureScreenshot(
 		await page.screenshot({ path: filePath });
 		await testInfo.attach(name, { path: filePath, contentType: 'image/png' });
 	} finally {
-		if (options.hoverTarget) {
-			await page.mouse.move(0, 0);
-		}
 		if (options.colorScheme) {
 			await page.emulateMedia({ colorScheme: 'light' });
 		}
@@ -82,7 +75,7 @@ test.describe('Chore Assignee Pools', () => {
 		await Promise.all([u1?.page.context().close(), u2?.page.context().close()]);
 	});
 
-	test('should rotate pooled chores within the subgroup, restrict reassign, and update pools on edit', async () => {
+	test('should rotate pooled chores within the subgroup, allow soft reassignment, and update pools on edit', async () => {
 		const testInfo = test.info();
 		await Promise.all([u1.gotoStore('storeChorePool'), u2.gotoStore('storeChorePool')]);
 		const page = u1.page;
@@ -92,11 +85,11 @@ test.describe('Chore Assignee Pools', () => {
 		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 		await page.getByTestId('chore-name').fill(choreName);
 
-		await page.getByTestId('pool-mode-specific').click();
+		await page.getByTestId('pool-clear').click();
 		await expect(page.getByTestId('pool-error')).toBeVisible();
 		await expect(page.getByTestId('chore-submit')).toBeDisabled();
 		await captureScreenshot(page, testInfo, '01-form-pool-empty-validation-light', {
-			scrollTo: page.getByTestId('pool-mode-specific')
+			scrollTo: page.getByTestId('pool-error')
 		});
 
 		await page.getByTestId('pool-player-player-1').click();
@@ -116,21 +109,22 @@ test.describe('Chore Assignee Pools', () => {
 		await page.getByTestId('chore-submit').click();
 		await expect(page.getByText(choreName).first()).toBeVisible();
 
-		// Verify manage list displays pool badge count and tooltip
+		// Verify manage list displays tap-friendly pool badge popover
 		const manageItem = page.locator('li').filter({ hasText: choreName });
 		const managePoolBadge = manageItem.locator('[data-testid^="manage-pool-badge-"]');
 		await expect(managePoolBadge).toBeVisible();
-		await expect(managePoolBadge).toHaveText('2');
+		await expect(managePoolBadge).toHaveText('2/3');
 		await managePoolBadge.scrollIntoViewIfNeeded();
-		await managePoolBadge.hover();
-		const tooltip = page.locator('[data-slot="tooltip-content"]').last();
-		await expect(tooltip).toContainText('Rotation:');
-		await expect(tooltip).toContainText('playwright_user_1');
-		await expect(tooltip).toContainText('playwright_user_2');
+		await managePoolBadge.click();
+		const popover = page.locator('[data-slot="popover-content"]').last();
+		await expect(popover).toContainText('Rotation (2 of 3)');
+		await expect(popover).toContainText('playwright_user_1');
+		await expect(popover).toContainText('playwright_user_2');
+		await expect(popover).not.toContainText('playwright_user_3');
 		await captureScreenshot(page, testInfo, '03-manage-list-pool-badge-light');
-		await page.mouse.move(0, 0);
+		await page.keyboard.press('Escape');
 
-		// 2. Verify board card displays pool badge, tooltip, and assigns inside pool (never user3)
+		// 2. Verify board card displays pool badge popover and assigns inside pool (never user3)
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
 		const card1 = page.locator('[data-testid^="chore-card-"]').filter({ hasText: choreName });
 		const card2 = u2.page.locator('[data-testid^="chore-card-"]').filter({ hasText: choreName });
@@ -138,18 +132,18 @@ test.describe('Chore Assignee Pools', () => {
 		await expect(card2).toBeVisible();
 		const boardPoolBadge = card1.locator('[data-testid^="chore-pool-badge-"]');
 		await expect(boardPoolBadge).toBeVisible();
-		await expect(boardPoolBadge).toHaveText('2');
+		await expect(boardPoolBadge).toHaveText('2/3');
 		await expect(card1).not.toContainText('playwright_user_3');
-		await boardPoolBadge.hover();
-		await expect(tooltip).toContainText('Rotation:');
-		await expect(tooltip).toContainText('playwright_user_1');
-		await expect(tooltip).toContainText('playwright_user_2');
-		await page.mouse.move(0, 0);
+		await boardPoolBadge.click();
+		await expect(popover).toContainText('Rotation (2 of 3)');
+		await expect(popover).toContainText('playwright_user_1');
+		await expect(popover).toContainText('playwright_user_2');
+		await expect(popover).not.toContainText('playwright_user_3');
 		await captureScreenshot(page, testInfo, '04-board-pool-badge-mobile-light', {
 			viewport: { width: 390, height: 844 },
-			colorScheme: 'light',
-			hoverTarget: boardPoolBadge
+			colorScheme: 'light'
 		});
+		await page.keyboard.press('Escape');
 		await captureScreenshot(page, testInfo, '04-board-pool-badge-mobile-dark', {
 			viewport: { width: 390, height: 844 },
 			colorScheme: 'dark'
@@ -185,33 +179,52 @@ test.describe('Chore Assignee Pools', () => {
 			await expect(card1).not.toContainText('playwright_user_3');
 		}
 
-		// 3. Reassign dialog only lists eligible pool members
+		// 3. View Stats dialog shows rotation pool members
+		await card1.locator('[data-testid^="chore-menu-"]').click();
+		await page.locator('[data-testid^="stats-chore-"]').click();
+		const statsPool = page.getByTestId('stats-rotation-pool');
+		await expect(statsPool).toContainText('playwright_user_1');
+		await expect(statsPool).toContainText('playwright_user_2');
+		await expect(statsPool).not.toContainText('playwright_user_3');
+		await page.getByRole('button', { name: 'Close' }).click();
+
+		// 4. Soft manual reassignment groups pool members first and allows one-off cover outside pool
 		await card1.locator('[data-testid^="chore-menu-"]').click();
 		await page.locator('[data-testid^="reassign-chore-"]').click();
 
 		const reassignDialog = page.getByRole('dialog');
 		await expect(reassignDialog).toBeVisible();
-		await expect(reassignDialog).toContainText("Select a new assignee from this chore's pool.");
+		await expect(reassignDialog).toContainText('one-off reassignment');
 		await reassignDialog.getByRole('button', { name: 'Select a user' }).click();
 
+		await expect(page.getByText('In rotation', { exact: true })).toBeVisible();
+		await expect(page.getByText('Other members', { exact: true })).toBeVisible();
 		await expect(page.getByRole('option', { name: 'playwright_user_1' })).toBeVisible();
 		await expect(page.getByRole('option', { name: 'playwright_user_2' })).toBeVisible();
-		await expect(page.getByRole('option', { name: 'playwright_user_3' })).toHaveCount(0);
-		await captureScreenshot(page, testInfo, '05-reassign-dialog-restricted-light');
+		await page.getByRole('option', { name: 'playwright_user_3' }).click();
+		await expect(reassignDialog.getByTestId('reassign-outside-pool-note')).toBeVisible();
+		await captureScreenshot(page, testInfo, '05-reassign-dialog-soft-override-light');
 
-		await page.keyboard.press('Escape');
-		await reassignDialog.getByRole('button', { name: 'Cancel' }).click();
+		await reassignDialog.getByRole('button', { name: 'Save' }).click();
 		await expect(reassignDialog).toBeHidden();
+		await expect(card1).toContainText('playwright_user_3');
 
-		// 4. Editing pool to exclude current assignee automatically reassigns within the new pool
+		// Completing the soft-reassigned chore rotates back into the pool
+		await page.getByLabel(`Complete ${choreName}`).click();
+		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeVisible();
+		await page.getByRole('button', { name: 'Yes, I did it' }).click();
+		await expect(page.getByRole('heading', { name: 'Confirm Completion' })).toBeHidden();
+		await expect(card1).not.toContainText('playwright_user_3');
+		await expect(card1).toContainText(/playwright_user_[12]/);
+
+		// 5. Editing pool to exclude current assignee automatically reassigns within the new pool
 		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 		await manageItem.getByLabel('Edit chore').click();
 		await expect(page.getByText('Edit a chore')).toBeVisible();
 
 		const editDialog = page.locator('[role="dialog"]');
+		await editDialog.getByTestId('pool-clear').click();
 		await editDialog.getByTestId('pool-player-player-3').click();
-		await editDialog.getByTestId('pool-player-player-1').click();
-		await editDialog.getByTestId('pool-player-player-2').click();
 		await expect(editDialog).toContainText('Only 1 member selected');
 		await expect(editDialog).toContainText(
 			'saving will automatically reassign this chore within the new pool.'
@@ -230,15 +243,15 @@ test.describe('Chore Assignee Pools', () => {
 
 		await page.getByRole('link', { name: 'Chores', exact: true }).click();
 		await expect(card1).toContainText('playwright_user_3');
-		await expect(card1.locator('[data-testid^="chore-pool-badge-"]')).toHaveText('1');
+		await expect(card1.locator('[data-testid^="chore-pool-badge-"]')).toHaveText('1/3');
 		await captureScreenshot(page, testInfo, '07-board-after-narrowing-light');
 
-		// 5. Switching back to Everyone clears the pool badge
+		// 6. Switching back to Everyone clears the pool badge
 		await page.getByRole('link', { name: 'Manage Chores', exact: true }).click();
 		await manageItem.getByLabel('Edit chore').click();
 		await expect(page.getByText('Edit a chore')).toBeVisible();
 
-		await editDialog.getByTestId('pool-mode-everyone').click();
+		await editDialog.getByTestId('pool-select-everyone').click();
 		await editDialog.getByTestId('chore-submit').click();
 		await expect(page.getByText('Edit a chore')).toBeHidden();
 

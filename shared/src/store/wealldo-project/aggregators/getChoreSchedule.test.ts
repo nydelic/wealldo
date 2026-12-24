@@ -12,7 +12,7 @@ import type { ChoreDefinition } from '../types/chore-definition';
 
 function createMockState(chores: Record<string, ChoreDefinition>, timezone = 'UTC'): StoreState {
 	return {
-		version: 4,
+		version: 5,
 		timezone,
 		choreDefinitions: chores,
 		player: {},
@@ -53,7 +53,8 @@ function makeChore(id: string, name: string, dueAt: number | null): ChoreDefinit
 		checklist: null,
 		assignee: 'player-1',
 		completionsByAssignee: {},
-		schedulingStrategy: 'fixed'
+		schedulingStrategy: 'fixed',
+		assigneePool: null
 	};
 }
 

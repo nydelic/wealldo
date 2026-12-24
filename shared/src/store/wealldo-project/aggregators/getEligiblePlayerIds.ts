@@ -2,44 +2,49 @@ import type { ChoreDefinition } from '../types/chore-definition';
 import type { StoreState } from '../types/store-state';
 
 /**
- * Resolve the list of joined `playerId`s eligible to be assigned a chore.
+ * Normalize an assignee pool against the current players in the store.
  *
- * - `null`, `undefined`, or empty pool -> all current players in the store.
- * - Explicit pool -> deduplicated subset filtered to currently joined players.
- * - Defensive fallback -> if none of the pooled players remain in the store,
- *   fall back to all current players so scheduling never crashes.
+ * - Returns `null` when empty, containing no valid players, or covering all current players
+ *   (because "everyone selected" is not a restricted subgroup).
+ * - Otherwise returns a deduplicated strict subset in `Object.keys(storeState.player)` order.
  */
-export function getEligiblePlayerIds(
+export function normalizeAssigneePool(
 	storeState: StoreState,
 	assigneePool?: string[] | null
-): string[] {
-	const allPlayerIds = Object.keys(storeState.player);
+): string[] | null {
 	if (!assigneePool || assigneePool.length === 0) {
-		return allPlayerIds;
+		return null;
 	}
 
-	const seen = new Set<string>();
-	const valid: string[] = [];
-	for (const playerId of assigneePool) {
-		if (Object.hasOwn(storeState.player, playerId) && !seen.has(playerId)) {
-			seen.add(playerId);
-			valid.push(playerId);
-		}
+	const allPlayerIds = Object.keys(storeState.player);
+	const poolSet = new Set(assigneePool);
+	const valid = allPlayerIds.filter((id) => poolSet.has(id));
+
+	if (valid.length === 0 || valid.length >= allPlayerIds.length) {
+		return null;
 	}
 
-	return valid.length > 0 ? valid : allPlayerIds;
+	return valid;
 }
 
 /**
- * Return `true` when a scheduled non-fixed chore is restricted to an explicit
- * non-empty assignee pool containing at least one currently joined player.
+ * Resolve the list of joined `playerId`s eligible to be assigned a chore
+ * in stable `Object.keys(storeState.player)` order.
+ */
+export function getEligiblePlayerIds(
+	storeState: StoreState,
+	assigneePool: string[] | null
+): string[] {
+	return normalizeAssigneePool(storeState, assigneePool) ?? Object.keys(storeState.player);
+}
+
+/**
+ * Return `true` when a scheduled non-fixed chore is restricted to a strict
+ * subset of currently joined household players.
  */
 export function hasRestrictedAssigneePool(storeState: StoreState, chore: ChoreDefinition): boolean {
 	if (chore.kind !== 'scheduled' || chore.schedulingStrategy === 'fixed') {
 		return false;
 	}
-	if (!chore.assigneePool || chore.assigneePool.length === 0) {
-		return false;
-	}
-	return chore.assigneePool.some((id) => Object.hasOwn(storeState.player, id));
+	return normalizeAssigneePool(storeState, chore.assigneePool) !== null;
 }

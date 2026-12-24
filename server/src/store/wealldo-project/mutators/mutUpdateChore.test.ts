@@ -166,4 +166,52 @@ describe('mutUpdateChore with assigneePool', () => {
 			expect(updated.assignee).toBe('p2');
 		}
 	});
+
+	it('normalizes assigneePool to null when all current players are selected', () => {
+		const state = createState();
+		if (state.choreDefinitions.c1.kind === 'scheduled') {
+			state.choreDefinitions.c1.assigneePool = ['p1', 'p2'];
+			state.choreDefinitions.c1.assignee = 'p1';
+		}
+
+		mutUpdateChore({ stateDraft: state } as any, {
+			choreId: 'c1',
+			patch: {
+				kind: 'scheduled',
+				schedulingStrategy: 'balanced',
+				assigneePool: ['p3', 'p1', 'p2']
+			}
+		});
+
+		const updated = state.choreDefinitions.c1;
+		if (updated.kind === 'scheduled') {
+			expect(updated.assigneePool).toBeNull();
+			expect(updated.assignee).toBe('p1');
+		}
+	});
+
+	it('preserves a soft manual assignment outside the pool when editing unrelated fields', () => {
+		const state = createState();
+		if (state.choreDefinitions.c1.kind === 'scheduled') {
+			state.choreDefinitions.c1.assigneePool = ['p1', 'p2'];
+			state.choreDefinitions.c1.assignee = 'p3';
+		}
+
+		mutUpdateChore({ stateDraft: state } as any, {
+			choreId: 'c1',
+			patch: {
+				kind: 'scheduled',
+				schedulingStrategy: 'balanced',
+				description: 'Updated description',
+				assigneePool: ['p2', 'p1']
+			}
+		});
+
+		const updated = state.choreDefinitions.c1;
+		if (updated.kind === 'scheduled') {
+			expect(updated.description).toBe('Updated description');
+			expect(updated.assigneePool).toEqual(['p1', 'p2']);
+			expect(updated.assignee).toBe('p3');
+		}
+	});
 });

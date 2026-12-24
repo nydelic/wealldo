@@ -7,6 +7,7 @@ import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { isValidPoints } from '../validators/isValidPoints';
 import { isValidRecurrence } from '../validators/isValidRecurrence';
 import { isValidAssigneePool } from '../validators/isValidAssigneePool';
+import { normalizeAssigneePool } from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 import { getNextAssigneeForChore } from '$shared/store/wealldo-project/aggregators/getNextAssigneeForChore';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
@@ -33,10 +34,7 @@ export const createChore = createCommandHandler<WealldoStores, 'wealldo-project'
 				validateCommand(isPlayerJoined(initialAssignee));
 			} else {
 				validateCommand(isValidAssigneePool(commandData.assigneePool));
-				normalizedPool =
-					commandData.assigneePool && commandData.assigneePool.length > 0
-						? [...new Set(commandData.assigneePool)]
-						: null;
+				normalizedPool = normalizeAssigneePool(state.current, commandData.assigneePool);
 				initialAssignee = getNextAssigneeForChore(
 					state.current,
 					undefined,

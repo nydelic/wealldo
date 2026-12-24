@@ -1,8 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { getEligiblePlayerIds, hasRestrictedAssigneePool } from './getEligiblePlayerIds';
+import {
+	getEligiblePlayerIds,
+	hasRestrictedAssigneePool,
+	normalizeAssigneePool
+} from './getEligiblePlayerIds';
 import { generateStore } from '../generators/generateStore';
 import type { StoreState } from '../types/store-state';
-import type { ChoreDefinition } from '../types/chore-definition';
+import type { ChoreDefinition, ScheduledChore } from '../types/chore-definition';
 
 function createStateWithPlayers(playerIds: string[]): StoreState {
 	const state = generateStore([]).initial;
@@ -17,7 +21,7 @@ function createStateWithPlayers(playerIds: string[]): StoreState {
 	return state;
 }
 
-function makeScheduledChore(overrides: Partial<ChoreDefinition> = {}): ChoreDefinition {
+function makeScheduledChore(overrides: Partial<ScheduledChore> = {}): ScheduledChore {
 	return {
 		id: 'chore-1',
 		kind: 'scheduled',
@@ -33,21 +37,47 @@ function makeScheduledChore(overrides: Partial<ChoreDefinition> = {}): ChoreDefi
 		anchorDate: 1000,
 		assignee: 'p1',
 		schedulingStrategy: 'balanced',
+		assigneePool: null,
 		...overrides
-	} as ChoreDefinition;
+	};
 }
+
+describe('normalizeAssigneePool', () => {
+	const state = createStateWithPlayers(['p1', 'p2', 'p3']);
+
+	it('returns null for null, undefined, or empty pool', () => {
+		expect(normalizeAssigneePool(state, null)).toBeNull();
+		expect(normalizeAssigneePool(state, undefined)).toBeNull();
+		expect(normalizeAssigneePool(state, [])).toBeNull();
+	});
+
+	it('returns null when all current players are selected', () => {
+		expect(normalizeAssigneePool(state, ['p3', 'p1', 'p2'])).toBeNull();
+	});
+
+	it('returns a deduplicated strict subset in stable store player order', () => {
+		expect(normalizeAssigneePool(state, ['p3', 'p1', 'p3', 'unknown', 'toString'])).toEqual([
+			'p1',
+			'p3'
+		]);
+	});
+
+	it('returns null when no pooled players remain or only prototype keys are provided', () => {
+		expect(normalizeAssigneePool(state, ['departed-1', 'departed-2'])).toBeNull();
+		expect(normalizeAssigneePool(state, ['toString', 'constructor'])).toBeNull();
+	});
+});
 
 describe('getEligiblePlayerIds', () => {
 	const state = createStateWithPlayers(['p1', 'p2', 'p3']);
 
-	it('returns all players when pool is undefined, null, or empty', () => {
-		expect(getEligiblePlayerIds(state)).toEqual(['p1', 'p2', 'p3']);
+	it('returns all players when pool is null or empty', () => {
 		expect(getEligiblePlayerIds(state, null)).toEqual(['p1', 'p2', 'p3']);
 		expect(getEligiblePlayerIds(state, [])).toEqual(['p1', 'p2', 'p3']);
 	});
 
-	it('filters to joined players and deduplicates explicit pools', () => {
-		expect(getEligiblePlayerIds(state, ['p2', 'p1', 'p2', 'unknown'])).toEqual(['p2', 'p1']);
+	it('filters to joined players, deduplicates, and uses stable store player order', () => {
+		expect(getEligiblePlayerIds(state, ['p2', 'p1', 'p2', 'unknown'])).toEqual(['p1', 'p2']);
 	});
 
 	it('falls back to all current players when none of the pooled players remain', () => {
@@ -62,19 +92,19 @@ describe('getEligiblePlayerIds', () => {
 describe('hasRestrictedAssigneePool', () => {
 	const state = createStateWithPlayers(['p1', 'p2', 'p3']);
 
-	it('returns true for scheduled non-fixed chores with valid pooled players', () => {
+	it('returns true for scheduled non-fixed chores with a strict subset of joined players', () => {
 		const chore = makeScheduledChore({ assigneePool: ['p1', 'p2'] });
 		expect(hasRestrictedAssigneePool(state, chore)).toBe(true);
 	});
 
-	it('returns false when pool is null, undefined, or empty', () => {
+	it('returns false when pool is null, empty, or covers all current players', () => {
 		expect(hasRestrictedAssigneePool(state, makeScheduledChore({ assigneePool: null }))).toBe(
 			false
 		);
-		expect(hasRestrictedAssigneePool(state, makeScheduledChore({ assigneePool: undefined }))).toBe(
-			false
-		);
 		expect(hasRestrictedAssigneePool(state, makeScheduledChore({ assigneePool: [] }))).toBe(false);
+		expect(
+			hasRestrictedAssigneePool(state, makeScheduledChore({ assigneePool: ['p1', 'p2', 'p3'] }))
+		).toBe(false);
 	});
 
 	it('returns false when none of the pooled players are in the store', () => {

@@ -102,7 +102,8 @@ describe('getNextAssigneeForChore with assigneePool', () => {
 			recurrence: { kind: 'daily', interval: 1 },
 			anchorDate: 1000,
 			assignee: 'p1',
-			schedulingStrategy: 'balanced'
+			schedulingStrategy: 'balanced',
+			assigneePool: null
 		};
 
 		// p1 has 10 + 5 active = 15, p2 has 10 + 0 active = 10, p3 is excluded

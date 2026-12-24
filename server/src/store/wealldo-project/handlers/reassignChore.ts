@@ -3,7 +3,6 @@ import { mutReassignChore } from '../mutators/mutReassignChore';
 import { isExistingChore } from '../validators/isExistingChore';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { isScheduledChore } from '../validators/isScheduledChore';
-import { isEligibleAssignee } from '../validators/isEligibleAssignee';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 
@@ -17,7 +16,6 @@ export const reassignChore = createCommandHandler<
 	validateCommand(isExistingChore(commandData.choreId));
 	validateCommand(isScheduledChore(commandData.choreId));
 	validateCommand(isPlayerJoined(commandData.assigneeId));
-	validateCommand(isEligibleAssignee(commandData.choreId, commandData.assigneeId));
 
 	mut(mutReassignChore, { choreId: commandData.choreId, assigneeId: commandData.assigneeId });
 });
