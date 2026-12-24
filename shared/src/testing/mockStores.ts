@@ -115,6 +115,12 @@ export const TEST_STORES = {
 		id: mockUuid(),
 		users: [TEST_USERS.user1, TEST_USERS.user2],
 		chores: {}
+	},
+
+	storeChorePool: {
+		id: mockUuid(),
+		users: [TEST_USERS.user1, TEST_USERS.user2, TEST_USERS.user3],
+		chores: {}
 	}
 } as const;
 

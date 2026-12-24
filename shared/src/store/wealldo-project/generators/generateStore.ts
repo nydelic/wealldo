@@ -20,7 +20,7 @@ export function generateStore(
 	return {
 		type: 'wealldo-project',
 		initial: {
-			version: 4,
+			version: 5,
 			timezone: normalizeTimeZone(options?.timezone),
 			choreDefinitions: {},
 			choreLists: {},

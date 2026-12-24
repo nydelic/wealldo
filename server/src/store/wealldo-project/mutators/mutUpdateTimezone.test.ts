@@ -4,7 +4,7 @@ import type { StoreState } from '$shared/store/wealldo-project/types/store-state
 
 function createDraftState(timezone = 'UTC'): StoreState {
 	return {
-		version: 4,
+		version: 5,
 		timezone,
 		choreDefinitions: {},
 		choreLists: {},

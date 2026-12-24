@@ -14,7 +14,7 @@ import type { PreviousShoppingItem } from './finances/previous-shopping-item';
  */
 export interface StoreState {
 	/** Store data format version for migrations. */
-	version: 4;
+	version: 5;
 	/** Household IANA timezone used for end-of-day deadlines and overdue calculations. */
 	timezone: string;
 	/** All chore definitions indexed by `choreId`. */

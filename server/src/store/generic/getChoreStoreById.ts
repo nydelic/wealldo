@@ -9,6 +9,7 @@ interface LegacyChore {
 	completionsByAssignee?: Record<string, number>;
 	overriddenNextDueDate?: number | null;
 	schedulingStrategy?: 'balanced' | 'score_only' | 'fixed';
+	assigneePool?: string[] | null;
 }
 
 interface LegacyHistoryEvent {
@@ -36,7 +37,7 @@ export interface LegacyStoreState {
 }
 
 /**
- * Migrate a persisted `wealldo-project` state object in-place to the current v4 schema.
+ * Migrate a persisted `wealldo-project` state object in-place to the current v5 schema.
  * Returns `true` if any migration step ran.
  */
 export function migrateWealldoProjectState(id: string, state: LegacyStoreState): boolean {
@@ -127,6 +128,29 @@ export function migrateWealldoProjectState(id: string, state: LegacyStoreState):
 		}
 
 		state.version = 4;
+		changed = true;
+	}
+
+	if (state.version === 4) {
+		console.log(`Migrating wealldo-project store "${id}" to version 5`);
+		const playerIds = Object.keys(state.player ?? {});
+		for (const choreId in state.choreDefinitions) {
+			const chore = state.choreDefinitions[choreId];
+			if (chore.kind !== 'scheduled') continue;
+
+			if (
+				chore.schedulingStrategy === 'fixed' ||
+				!Array.isArray(chore.assigneePool) ||
+				chore.assigneePool.length === 0
+			) {
+				chore.assigneePool = null;
+			} else {
+				const poolSet = new Set(chore.assigneePool);
+				const valid = playerIds.filter((playerId) => poolSet.has(playerId));
+				chore.assigneePool = valid.length > 0 && valid.length < playerIds.length ? valid : null;
+			}
+		}
+		state.version = 5;
 		changed = true;
 	}
 

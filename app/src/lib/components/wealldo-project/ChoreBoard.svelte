@@ -8,6 +8,10 @@
 		endOfDay
 	} from '$shared/store/wealldo-project/aggregators/getChoreSchedule';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
+	import {
+		getEligiblePlayerIds,
+		hasRestrictedAssigneePool
+	} from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { getNextDueDate } from '$shared/store/wealldo-project/aggregators/getNextDueDate';
 	import { getOverdueDays } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
@@ -35,6 +39,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
+	import AssigneePoolBadge from './AssigneePoolBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import type {
@@ -188,6 +193,29 @@
 	let reassignChoreId: string | null = $state(null);
 	let reassignAssigneeId: string = $state('');
 
+	const reassignChore = $derived(
+		reassignChoreId ? storeCtx.obfuscatedState().choreDefinitions[reassignChoreId] : null
+	);
+	const isReassignRestricted = $derived(
+		reassignChore ? hasRestrictedAssigneePool(storeCtx.obfuscatedState(), reassignChore) : false
+	);
+	const reassignEligibleIds = $derived(
+		reassignChore?.kind === 'scheduled' && isReassignRestricted
+			? new Set(getEligiblePlayerIds(storeCtx.obfuscatedState(), reassignChore.assigneePool))
+			: null
+	);
+	const reassignPoolPlayers = $derived(
+		reassignEligibleIds ? players.filter((p) => reassignEligibleIds.has(p.id)) : players
+	);
+	const reassignOtherPlayers = $derived(
+		reassignEligibleIds ? players.filter((p) => !reassignEligibleIds.has(p.id)) : []
+	);
+	const isReassigningOutsidePool = $derived(
+		Boolean(
+			reassignEligibleIds && reassignAssigneeId && !reassignEligibleIds.has(reassignAssigneeId)
+		)
+	);
+
 	let rescheduleChoreId: string | null = $state(null);
 	let rescheduleDate: string = $state('');
 
@@ -223,7 +251,11 @@
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Reassign Chore</Dialog.Title>
-			<Dialog.Description>Select a new assignee for this chore.</Dialog.Description>
+			<Dialog.Description>
+				{isReassignRestricted
+					? "Rotation stays within this chore's pool, or pick anyone else for a one-off reassignment."
+					: 'Select a new assignee for this chore.'}
+			</Dialog.Description>
 		</Dialog.Header>
 		<div class="grid gap-4 py-4">
 			<Label>Assignee</Label>
@@ -236,15 +268,43 @@
 					</span>
 				</Select.Trigger>
 				<Select.Content>
-					{#each players as p (p.id)}
-						<Select.Item value={p.id}>{p.displayName}</Select.Item>
-					{/each}
+					{#if isReassignRestricted}
+						<Select.Group>
+							<Select.GroupHeading>In rotation</Select.GroupHeading>
+							{#each reassignPoolPlayers as p (p.id)}
+								<Select.Item value={p.id}>{p.displayName}</Select.Item>
+							{/each}
+						</Select.Group>
+						{#if reassignOtherPlayers.length > 0}
+							<Select.Separator />
+							<Select.Group>
+								<Select.GroupHeading>Other members</Select.GroupHeading>
+								{#each reassignOtherPlayers as p (p.id)}
+									<Select.Item value={p.id}>{p.displayName}</Select.Item>
+								{/each}
+							</Select.Group>
+						{/if}
+					{:else}
+						{#each players as p (p.id)}
+							<Select.Item value={p.id}>{p.displayName}</Select.Item>
+						{/each}
+					{/if}
 				</Select.Content>
 			</Select.Root>
+			{#if isReassigningOutsidePool}
+				<p class="text-xs text-muted-foreground" data-testid="reassign-outside-pool-note">
+					One-off assignment — automatic rotation will return to this chore's pool after completion.
+				</p>
+			{/if}
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (reassignChoreId = null)}>Cancel</Button>
-			<Button onclick={() => reassignChoreId && handleReassign(reassignChoreId)}>Save</Button>
+			<Button
+				disabled={!reassignAssigneeId}
+				onclick={() => reassignChoreId && handleReassign(reassignChoreId)}
+			>
+				Save
+			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
@@ -285,6 +345,22 @@
 			{#if statsChoreId && storeCtx.obfuscatedState().choreDefinitions[statsChoreId]}
 				{@const chore = storeCtx.obfuscatedState().choreDefinitions[statsChoreId]}
 				{@const completions = chore.completionsByAssignee}
+				{#if chore.kind === 'scheduled' && hasRestrictedAssigneePool(storeCtx.obfuscatedState(), chore)}
+					{@const eligibleIds = getEligiblePlayerIds(
+						storeCtx.obfuscatedState(),
+						chore.assigneePool
+					)}
+					<div class="rounded-md bg-muted/20 p-3 space-y-1.5" data-testid="stats-rotation-pool">
+						<p class="text-xs font-medium text-muted-foreground">Rotation pool</p>
+						<div class="flex flex-wrap gap-1.5">
+							{#each eligibleIds as id (id)}
+								<Badge variant="outline">
+									{getPlayerDisplayName(id, storeCtx.obfuscatedState())}
+								</Badge>
+							{/each}
+						</div>
+					</div>
+				{/if}
 				{#if Object.keys(completions).length === 0}
 					<div class="text-center text-muted-foreground p-4 bg-muted/20 rounded-md">
 						No one has completed this chore yet.
@@ -571,6 +647,7 @@
 							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
 						</Badge>
 					{/if}
+					<AssigneePoolBadge {chore} testId={`chore-pool-badge-${chore.id}`} />
 					<Badge variant="secondary">
 						{chore.points} pts
 					</Badge>
@@ -603,7 +680,10 @@
 						{#if isScheduled}
 							<DropdownMenu.Item
 								data-testid={`reassign-chore-${chore.id}`}
-								onclick={() => (reassignChoreId = chore.id)}
+								onclick={() => {
+									reassignChoreId = chore.id;
+									reassignAssigneeId = '';
+								}}
 							>
 								Reassign
 							</DropdownMenu.Item>

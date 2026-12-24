@@ -1,4 +1,8 @@
 import { sendNotification } from '$server/notifications/sendNotification';
+import {
+	getEligiblePlayerIds,
+	hasRestrictedAssigneePool
+} from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import type { ServerHooks } from '@nufs/server';
@@ -13,10 +17,12 @@ async function sendNotificationsToNonUserPlayers(
 	userPlayerId: string,
 	title: string,
 	message: string,
-	url: string
+	url: string,
+	targetPlayerIds?: string[]
 ) {
+	const allowedSet = targetPlayerIds ? new Set(targetPlayerIds) : null;
 	const promises = Object.entries(state.player)
-		.filter(([pId]) => pId !== userPlayerId)
+		.filter(([pId]) => pId !== userPlayerId && (!allowedSet || allowedSet.has(pId)))
 		.map(([_, player]) =>
 			sendNotification(player.user, title, message, url).catch((error) => {
 				console.error(`Failed to send notification to ${player.user}:`, error);
@@ -58,13 +64,18 @@ export const hooks: ServerHooks<WealldoStores> = {
 								const completedUserName = state.player[userPlayerId as string].displayName;
 
 								const chore = state.choreDefinitions[command.data.choreId];
+								const targetPlayerIds =
+									chore && hasRestrictedAssigneePool(state, chore) && chore.kind === 'scheduled'
+										? getEligiblePlayerIds(state, chore.assigneePool)
+										: undefined;
 
 								await sendNotificationsToNonUserPlayers(
 									state,
 									userPlayerId as string,
 									'✅ Chore Completed',
 									`${completedUserName} just completed "${chore.name}"!`,
-									`/chores/${meta.storeId}/history`
+									`/chores/${meta.storeId}/history`,
+									targetPlayerIds
 								);
 							} catch (error) {
 								console.error('Failed to send completion notification:', error);
@@ -217,14 +228,17 @@ export const hooks: ServerHooks<WealldoStores> = {
 						} catch (error) {
 							console.error(`Failed to sync chore reminders after ${command.id}:`, error);
 						}
-					} else if (command.id === 'redistribute-chores') {
+					} else if (
+						command.id === 'redistribute-chores' ||
+						(command.id === 'leave-project' && Object.keys(state.player).length > 0)
+					) {
 						try {
 							const promises = Object.values(state.choreDefinitions)
 								.filter((c) => c.kind === 'scheduled')
 								.map((c) => syncChoreReminders(meta.storeId, c.id, state));
 							await Promise.allSettled(promises);
 						} catch (error) {
-							console.error('Failed to sync chore reminders after redistribute-chores:', error);
+							console.error(`Failed to sync chore reminders after ${command.id}:`, error);
 						}
 					}
 				}

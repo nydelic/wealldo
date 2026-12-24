@@ -6,6 +6,8 @@ import { isExistingChoreList } from '../validators/isExistingChoreList';
 import { isPlayerJoined } from '../validators/isPlayerJoined';
 import { isValidPoints } from '../validators/isValidPoints';
 import { isValidRecurrence } from '../validators/isValidRecurrence';
+import { isValidAssigneePool } from '../validators/isValidAssigneePool';
+import { normalizeAssigneePool } from '$shared/store/wealldo-project/aggregators/getEligiblePlayerIds';
 import { getNextAssigneeForChore } from '$shared/store/wealldo-project/aggregators/getNextAssigneeForChore';
 import type { WealldoStores } from '$shared/store/wealldo-store-map';
 import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
@@ -25,15 +27,19 @@ export const createChore = createCommandHandler<WealldoStores, 'wealldo-project'
 		}
 
 		let initialAssignee: string | undefined;
+		let normalizedPool: string[] | null = null;
 		if (commandData.kind === 'scheduled') {
 			if (commandData.schedulingStrategy === 'fixed') {
 				initialAssignee = commandData.assignee;
 				validateCommand(isPlayerJoined(initialAssignee));
 			} else {
+				validateCommand(isValidAssigneePool(commandData.assigneePool));
+				normalizedPool = normalizeAssigneePool(state.current, commandData.assigneePool);
 				initialAssignee = getNextAssigneeForChore(
 					state.current,
 					undefined,
-					commandData.schedulingStrategy
+					commandData.schedulingStrategy,
+					normalizedPool
 				).playerId;
 			}
 		}
@@ -66,6 +72,7 @@ export const createChore = createCommandHandler<WealldoStores, 'wealldo-project'
 				assignee: initialAssignee!,
 				checklist: commandData.checklist ?? null,
 				schedulingStrategy: commandData.schedulingStrategy,
+				assigneePool: normalizedPool,
 				completionsByAssignee: {}
 			};
 		}

@@ -31,6 +31,11 @@ export interface ScheduledChore extends BaseChore {
 	assignee: string;
 	/** The strategy used for reassigning the chore after completion. */
 	schedulingStrategy: 'balanced' | 'score_only' | 'fixed';
+	/**
+	 * Strict subset of `playerId`s eligible for automatic assignment, or `null`
+	 * when all current (and future) household players are eligible.
+	 */
+	assigneePool: string[] | null;
 }
 
 export interface ContinuousChore extends BaseChore {

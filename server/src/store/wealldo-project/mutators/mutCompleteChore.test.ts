@@ -6,7 +6,7 @@ import type { StoreState } from '$shared/store/wealldo-project/types/store-state
 function createDraftState(timezone = 'Europe/Zurich'): StoreState {
 	const due = parseDateInputInTimeZone('2026-06-10', timezone)!;
 	return {
-		version: 4,
+		version: 5,
 		timezone,
 		choreDefinitions: {
 			'chore-sched': {
@@ -23,7 +23,8 @@ function createDraftState(timezone = 'Europe/Zurich'): StoreState {
 				assignee: 'player-1',
 				checklist: null,
 				completionsByAssignee: {},
-				schedulingStrategy: 'fixed'
+				schedulingStrategy: 'fixed',
+				assigneePool: null
 			},
 			'chore-cont': {
 				id: 'chore-cont',
@@ -152,5 +153,51 @@ describe('mutCompleteChore', () => {
 			completedChores: 0,
 			totalOverdueDays: 0
 		});
+	});
+
+	it('rotates a soft-reassigned pooled chore back into its pool on completion', () => {
+		const stateDraft = createDraftState('UTC');
+		stateDraft.player['player-3'] = {
+			user: 'user-3',
+			displayName: 'Clara',
+			points: 0,
+			overdueStats: { completedChores: 0, totalOverdueDays: 0 }
+		};
+		stateDraft.choreDefinitions['chore-pooled'] = {
+			id: 'chore-pooled',
+			kind: 'scheduled',
+			listId: null,
+			name: 'Fridge',
+			description: '',
+			points: 5,
+			recurrence: { kind: 'weekly', interval: 1 },
+			anchorDate: parseDateInputInTimeZone('2026-06-10', 'UTC')!,
+			lastCompletedAt: null,
+			createdBy: 'player-1',
+			assignee: 'player-3',
+			checklist: null,
+			completionsByAssignee: { 'player-1': 2, 'player-2': 1 },
+			schedulingStrategy: 'balanced',
+			assigneePool: ['player-1', 'player-2']
+		};
+
+		mutCompleteChore({ stateDraft } as any, {
+			completion: {
+				id: 'comp-pool',
+				choreId: 'chore-pooled',
+				choreName: 'Fridge',
+				playerId: 'player-3',
+				assigneeId: 'player-3',
+				pointsAwarded: 5,
+				completedAt: Date.UTC(2026, 5, 10, 12, 0, 0),
+				overdueDays: 0
+			}
+		});
+
+		const chore = stateDraft.choreDefinitions['chore-pooled'];
+		expect(chore.kind).toBe('scheduled');
+		if (chore.kind === 'scheduled') {
+			expect(chore.assignee).toBe('player-2');
+		}
 	});
 });

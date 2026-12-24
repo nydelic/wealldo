@@ -10,6 +10,7 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import Trash2 from '@lucide/svelte/icons/trash';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import AssigneePoolBadge from './AssigneePoolBadge.svelte';
 	import ChoreForm from './ChoreForm.svelte';
 
 	const storeCtx = getStoreCtx();
@@ -101,7 +102,8 @@
 							{#each group.chores as chore (chore.id)}
 								<li class="flex items-center gap-2 group">
 									<div class="w-1.5 h-1.5 rounded-full bg-muted-foreground/30 shrink-0"></div>
-									<span class="text-foreground flex-1">{chore.name}</span>
+									<span class="text-foreground flex-1 truncate">{chore.name}</span>
+									<AssigneePoolBadge {chore} testId={`manage-pool-badge-${chore.id}`} />
 									<span class="text-muted-foreground/70 text-xs shrink-0">
 										({chore.points} pts)
 									</span>
@@ -194,7 +196,9 @@
 			if (!o) editChoreId = null;
 		}}
 	>
-		<Dialog.Content class="sm:max-w-md p-0 border-none bg-transparent shadow-none">
+		<Dialog.Content
+			class="sm:max-w-md p-0 border-none bg-transparent shadow-none max-h-[90vh] overflow-y-auto"
+		>
 			<Dialog.Title class="sr-only">Edit Chore</Dialog.Title>
 			{#if editChoreId}
 				<Card.Root>

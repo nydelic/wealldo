@@ -41,7 +41,8 @@ function makeScheduledChore(
 		assignee,
 		checklist: null,
 		completionsByAssignee: {},
-		schedulingStrategy: 'fixed'
+		schedulingStrategy: 'fixed',
+		assigneePool: null
 	};
 }
 
@@ -52,7 +53,7 @@ function makeState(options: {
 	history?: HistoryEvent[];
 }): StoreState {
 	return {
-		version: 4,
+		version: 5,
 		timezone: options.timezone ?? 'UTC',
 		player: options.players ?? {},
 		choreDefinitions: options.chores ?? {},
