@@ -4,6 +4,10 @@ packages:
   - shared
 
 catalog:
+  '@nufs/client': ^0.1.0
+  '@nufs/client-svelte': ^0.1.0
+  '@nufs/common': ^0.1.0
+  '@nufs/server': ^0.1.0
   '@types/jsonwebtoken': ^9.0.10
   '@types/node': ^26.6.5
   '@types/pg': 8.23.1
@@ -17,3 +21,9 @@ catalog:
   vite-node: ^6.0.0
   vitest: ^5.1.2
   zod: ^4.6.7
+
+minimumReleaseAgeExclude:
+  - '@nufs/client-svelte@0.1.0'
+  - '@nufs/client@0.1.0'
+  - '@nufs/common@0.1.0'
+  - '@nufs/server@0.1.0'
