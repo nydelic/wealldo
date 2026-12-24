@@ -11,6 +11,7 @@
 	import getPlayerIdFromUser from '$shared/store/wealldo-project/aggregators/getPlayerIdFromUser';
 	import { getNextDueDate } from '$shared/store/wealldo-project/aggregators/getNextDueDate';
 	import { getOverdueDays } from '$shared/store/wealldo-project/aggregators/getOverdueStats';
+	import { getOverdueStyleVars } from '#lib/utils/overdueSeverity.js';
 	import {
 		formatDateInputInTimeZone,
 		normalizeTimeZone,
@@ -83,6 +84,15 @@
 
 	const overdue = $derived(
 		getOverdueChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
+	);
+	const maxOverdueDays = $derived(
+		overdue.reduce(
+			(max, scheduled) =>
+				scheduled.dueAt !== null
+					? Math.max(max, getOverdueDays(scheduled.dueAt, now, projectTimeZone))
+					: max,
+			0
+		)
 	);
 	const today = $derived(
 		getTodayChores(storeCtx.obfuscatedState(), now).filter((s) => isMyChore(s.chore))
@@ -506,10 +516,12 @@
 	dueAt: number | null = null
 )}
 	{@const status = getChoreStatus(isScheduled, dueAt)}
+	{@const daysOverdue =
+		status === 'overdue' && dueAt !== null ? getOverdueDays(dueAt, now, projectTimeZone) : 0}
 	<Card.Root
 		class={[
 			status === 'overdue'
-				? 'border-destructive/50 bg-destructive/5'
+				? 'overdue-card'
 				: status === 'today'
 					? 'border-amber-500/30 bg-amber-500/[0.03] dark:border-amber-500/20 dark:bg-amber-500/[0.05]'
 					: '',
@@ -517,6 +529,7 @@
 				? 'border-green-500/50 bg-green-500/10 transition-colors duration-300'
 				: 'transition-colors duration-1000'
 		].join(' ')}
+		style={status === 'overdue' ? getOverdueStyleVars(daysOverdue) : undefined}
 		data-testid={`chore-card-${chore.id}`}
 	>
 		<Card.Content class="flex flex-row items-center gap-4">
@@ -544,8 +557,12 @@
 							Due today
 						</Badge>
 					{:else if status === 'overdue' && dueAt !== null}
-						{@const daysOverdue = getOverdueDays(dueAt, now, projectTimeZone)}
-						<Badge variant="destructive" data-testid={`overdue-badge-${chore.id}`}>
+						<Badge
+							variant="outline"
+							class="overdue-badge"
+							style={getOverdueStyleVars(daysOverdue)}
+							data-testid={`overdue-badge-${chore.id}`}
+						>
 							{daysOverdue}d overdue
 						</Badge>
 					{/if}
@@ -554,7 +571,7 @@
 							{getPlayerDisplayName(chore.assignee, storeCtx.obfuscatedState())}
 						</Badge>
 					{/if}
-					<Badge variant={status === 'overdue' ? 'destructive' : 'secondary'}>
+					<Badge variant="secondary">
 						{chore.points} pts
 					</Badge>
 				</div>
@@ -629,9 +646,15 @@
 
 	{#if overdue.length > 0}
 		<section class="space-y-4">
-			<h2 class="text-xl font-bold flex items-center gap-2 text-destructive">
+			<h2 class="text-xl font-bold flex items-center gap-2">
 				Overdue
-				<Badge variant="destructive">{overdue.length}</Badge>
+				<Badge
+					variant="outline"
+					class="overdue-badge font-semibold"
+					style={getOverdueStyleVars(maxOverdueDays)}
+				>
+					{overdue.length}
+				</Badge>
 			</h2>
 
 			<div class="space-y-3" data-testid="overdue-list">

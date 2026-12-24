@@ -4,6 +4,7 @@
 	import { normalizeTimeZone } from '$shared/utils/timezone';
 	import { formatDate } from './chores';
 	import { getPlayerDisplayName } from '$shared/store/wealldo-project/aggregators/getPlayerDisplayName';
+	import { getOverdueStyleVars } from '#lib/utils/overdueSeverity.js';
 
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -46,7 +47,12 @@
 								</div>
 								<div class="flex items-center gap-1.5 shrink-0">
 									{#if event.overdueDays !== null && event.overdueDays > 0}
-										<Badge variant="destructive" data-testid={`history-late-${event.id}`}>
+										<Badge
+											variant="outline"
+											class="overdue-badge"
+											style={getOverdueStyleVars(event.overdueDays)}
+											data-testid={`history-late-${event.id}`}
+										>
 											{event.overdueDays}d late
 										</Badge>
 									{/if}

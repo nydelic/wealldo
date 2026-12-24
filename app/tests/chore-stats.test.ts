@@ -1,4 +1,4 @@
-import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { UserPage } from './pages/UserPage';
@@ -42,6 +42,14 @@ async function captureScreenshot(
 			await page.setViewportSize(previousViewport);
 		}
 	}
+}
+
+async function expectOverdueHue(locator: Locator, expectedHue: string) {
+	await expect
+		.poll(() =>
+			locator.evaluate((el) => getComputedStyle(el).getPropertyValue('--overdue-h').trim())
+		)
+		.toBe(expectedHue);
 }
 
 function toDateInputInTimeZone(offsetDays: number, timeZone: string): string {
@@ -134,7 +142,12 @@ test.describe('Chore Stats UI', () => {
 			.locator('[data-testid^="chore-card-"]')
 			.filter({ hasText: 'Late Chore' });
 		await expect(overdueCard).toBeVisible();
-		await expect(overdueCard.locator('[data-testid^="overdue-badge-"]')).toHaveText('3d overdue');
+		await expect(overdueCard).toHaveClass(/overdue-card/);
+		await expectOverdueHue(overdueCard, '48');
+		const overdue3dBadge = overdueCard.locator('[data-testid^="overdue-badge-"]');
+		await expect(overdue3dBadge).toHaveText('3d overdue');
+		await expect(overdue3dBadge).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(overdue3dBadge, '48');
 		await captureScreenshot(page, testInfo, '01-board-overdue-badge-light');
 		await captureScreenshot(page, testInfo, '01-board-overdue-badge-mobile-dark', {
 			viewport: { width: 390, height: 844 },
@@ -145,6 +158,8 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 3d late');
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(page.getByTestId('overdue-stat-player-1'), '48');
 		await expect(page.getByTestId('overdue-summary-player-1')).toHaveText('1 overdue now');
 		await expect(page.getByTestId('overdue-stat-player-2')).toBeHidden();
 		await expect(page.getByTestId('overdue-summary-player-2')).toBeHidden();
@@ -167,6 +182,8 @@ test.describe('Chore Stats UI', () => {
 			.locator('[data-testid^="history-late-"]')
 			.first();
 		await expect(lateHistoryBadge).toHaveText('3d late');
+		await expect(lateHistoryBadge).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(lateHistoryBadge, '48');
 		await captureScreenshot(page, testInfo, '03-history-late-badge-light');
 
 		// Leaderboard keeps persisted 3d late mean, without "overdue now"
@@ -196,6 +213,8 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Corkboard', exact: true }).first().click();
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 1.5d late');
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(page.getByTestId('overdue-stat-player-1'), '107');
 		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await captureScreenshot(page, testInfo, '04-leaderboard-mixed-amber-mobile', {
 			viewport: { width: 390, height: 844 },
@@ -226,9 +245,30 @@ test.describe('Chore Stats UI', () => {
 		await expect(editDialog).not.toBeVisible();
 
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('On time');
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(page.getByTestId('overdue-stat-player-1'), '162');
 		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
 		await captureScreenshot(page, testInfo, '06-leaderboard-on-time-light');
+
+		// 6b. Verify >= 5d overdue clamps to deep red (--overdue-h: 24)
+		await page.getByRole('button', { name: 'Open menu' }).click();
+		await page.getByRole('menuitem', { name: /Edit Stats/i }).click();
+		const severeEditDialog = page.getByRole('dialog');
+		await expect(severeEditDialog).toBeVisible();
+		await severeEditDialog.getByTestId('edit-overdue-chores-player-1').fill('1');
+		await severeEditDialog.getByTestId('edit-overdue-days-player-1').fill('6');
+		await severeEditDialog.getByRole('button', { name: 'Save Changes' }).click();
+		await expect(severeEditDialog).not.toBeVisible();
+
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 6d late');
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(page.getByTestId('overdue-stat-player-1'), '24');
+		await captureScreenshot(page, testInfo, '06b-leaderboard-severe-6d-light');
+		await captureScreenshot(page, testInfo, '06b-leaderboard-severe-6d-mobile-dark', {
+			viewport: { width: 390, height: 844 },
+			colorScheme: 'dark'
+		});
 
 		// 7. Reset Overdue Stats clears overdue stats while preserving points
 		await page.getByRole('button', { name: 'Open menu' }).click();
@@ -329,6 +369,8 @@ test.describe('Chore Stats UI', () => {
 		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await expect(page.getByTestId('points-player-2')).toHaveText('0 pts');
 		await expect(page.getByTestId('overdue-stat-player-2')).toHaveText('avg 2d late');
+		await expect(page.getByTestId('overdue-stat-player-2')).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(page.getByTestId('overdue-stat-player-2'), '82');
 		await expect(page.getByTestId('overdue-summary-player-2')).toBeHidden();
 
 		// 11. Second chore (1d overdue -> tests 0 grace period) attributed to self ("It was actually my chore")
@@ -362,9 +404,13 @@ test.describe('Chore Stats UI', () => {
 			.getByTestId('overdue-list')
 			.locator('[data-testid^="chore-card-"]')
 			.filter({ hasText: 'Wrongly Assigned 1d' });
-		await expect(overdueWrongCard.locator('[data-testid^="overdue-badge-"]')).toHaveText(
-			'1d overdue'
-		);
+		await expect(overdueWrongCard).toHaveClass(/overdue-card/);
+		await expectOverdueHue(overdueWrongCard, '132');
+		const overdue1dBadge = overdueWrongCard.locator('[data-testid^="overdue-badge-"]');
+		await expect(overdue1dBadge).toHaveText('1d overdue');
+		await expect(overdue1dBadge).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(overdue1dBadge, '132');
+		await captureScreenshot(page, testInfo, '11-board-overdue-1d-light');
 
 		await page.getByLabel('Complete Wrongly Assigned 1d').click();
 		await page.getByTestId('complete-attribution-self').click();
@@ -382,14 +428,21 @@ test.describe('Chore Stats UI', () => {
 		await page.getByRole('link', { name: 'Leaderboard', exact: true }).click();
 		await expect(page.getByTestId('points-player-1')).toHaveText('10 pts');
 		await expect(page.getByTestId('overdue-stat-player-1')).toHaveText('avg 1d late');
+		await expect(page.getByTestId('overdue-stat-player-1')).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(page.getByTestId('overdue-stat-player-1'), '132');
 		await expect(page.getByTestId('overdue-summary-player-1')).toBeHidden();
 		await expect(page.getByTestId('overdue-stat-player-2')).toHaveText('avg 2d late');
+		await expect(page.getByTestId('overdue-stat-player-2')).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(page.getByTestId('overdue-stat-player-2'), '82');
 		await expect(page.getByTestId('overdue-summary-player-2')).toBeHidden();
 
 		await page.getByRole('link', { name: 'History', exact: true }).click();
 		const topHistoryCard = page.getByTestId('history-list').locator('> div').first();
 		await expect(topHistoryCard).toContainText('Wrongly Assigned 1d');
 		await expect(topHistoryCard).toContainText('1d late');
+		const topHistoryLateBadge = topHistoryCard.locator('[data-testid^="history-late-"]');
+		await expect(topHistoryLateBadge).toHaveClass(/overdue-badge/);
+		await expectOverdueHue(topHistoryLateBadge, '132');
 		await expect(topHistoryCard).not.toContainText('for playwright_user_2');
 	});
 });
