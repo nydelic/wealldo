@@ -182,11 +182,14 @@ test.describe('Chore Assignee Pools', () => {
 		// 3. View Stats dialog shows rotation pool members
 		await card1.locator('[data-testid^="chore-menu-"]').click();
 		await page.locator('[data-testid^="stats-chore-"]').click();
-		const statsPool = page.getByTestId('stats-rotation-pool');
+		const statsDialog = page.getByRole('dialog');
+		await expect(statsDialog).toBeVisible();
+		const statsPool = statsDialog.getByTestId('stats-rotation-pool');
 		await expect(statsPool).toContainText('playwright_user_1');
 		await expect(statsPool).toContainText('playwright_user_2');
 		await expect(statsPool).not.toContainText('playwright_user_3');
-		await page.getByRole('button', { name: 'Close' }).click();
+		await statsDialog.locator('[data-slot="button"]', { hasText: 'Close' }).click();
+		await expect(statsDialog).toBeHidden();
 
 		// 4. Soft manual reassignment groups pool members first and allows one-off cover outside pool
 		await card1.locator('[data-testid^="chore-menu-"]').click();
