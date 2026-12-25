@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/nydelic/wealldo/compare/v0.2.0...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* add per-chore assignee pools for subgroup rotations ([#33](https://github.com/nydelic/wealldo/issues/33)) ([a45eec3](https://github.com/nydelic/wealldo/commit/a45eec3187af5df010541e8b1452a2bd223ec8a6))
+* **chores:** add continuous OKLCH severity gradient for overdue badges ([#53](https://github.com/nydelic/wealldo/issues/53)) ([4ef5c36](https://github.com/nydelic/wealldo/commit/4ef5c363f8c5ccf74b0f4fa395a70ad3296e714a))
+
+
+### Bug Fixes
+
+* **leaderboard:** hide chore count and empty scheduled chores subline ([#52](https://github.com/nydelic/wealldo/issues/52)) ([79cb95c](https://github.com/nydelic/wealldo/commit/79cb95c9a8f4e5ee919c5565ce9d697f04dc3ce2))
+
 ## [0.2.0](https://github.com/nydelic/wealldo/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 
